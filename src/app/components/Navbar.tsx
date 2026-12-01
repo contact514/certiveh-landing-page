@@ -18,8 +18,8 @@ function Icon({ name, size = 20, color = "currentColor" }: { name: string; size?
 const NAV_CSS = `
   /* Barra sólida y plana (estándar visual 2026-11, DESIGN_SYSTEM.md §0): sin transparencia sobre el hero,
      sin desenfoque, sin sombra. La misma en todas las páginas. */
-  /* top: lo que asoma de la franja de la Black Week por arriba (--cv-aviso-y, la publica su script; 0 sin franja).
-     Al bajar, la barra sube con ella hasta el borde. */
+  /* top: --cv-aviso-y es lo que asoma por arriba de un aviso encima de la barra. Hoy no hay ninguno (la franja de la Black
+     Week salió el 1-dic-2026), así que vale su respaldo, 0. */
   .shared-nav {
     position: fixed; top: var(--cv-aviso-y, 0px); left: 0; right: 0; z-index: 100;
     background: var(--cv-bg, #ffffff);
