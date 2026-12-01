@@ -162,7 +162,7 @@ test('el texto dice la verdad: radicar antes del cierre, nunca el certificado es
   // Lo que se pinta: entre el fin del frontmatter y el <style> (el docblock no cuenta).
   const marcado = COMPONENTE.slice(COMPONENTE.indexOf("---", 3) + 3, COMPONENTE.indexOf("<style>"));
   const html = marcado.replace(/\{FECHA_LIMITE_DEL_CIERRE\}/g, FECHA_LIMITE_DEL_CIERRE);
-  for (const debe of ['La UPME recibe solicitudes hasta el 15 de diciembre.', 'Para alcanzar a radicar la tuya',
+  for (const debe of ['La UPME recibe solicitudes hasta el 15 de diciembre.', 'Para que alcancemos a radicar la tuya',
     'a más tardar el miércoles 9 de diciembre', 'hasta 30 días hábiles', 'desde el 1 de febrero']) assert.ok(html.includes(debe), debe);
   assert.doesNotMatch(html, /certificado este año|te lo entregamos|garantiz|descuento|BLACK20|—/i);
   assert.match(COMPONENTE, /<aside id="cv-cu"[^>]* hidden>/);
