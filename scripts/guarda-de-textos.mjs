@@ -174,7 +174,7 @@ export function elPromedioDeLaUpmeSinFuente(frase) {
  */
 export function laVentanaDeLaUpmeQueCaduca(frase) {
   const f = sinTildes(plano(frase));
-  if (/\bsin esperar ciclos\b|\bradica(?:la)? (?:ya|ahora|hoy)\b/.test(f)) return true;
+  if (/\bsin esperar ciclos\b|(?:^|[.!:¡]\s*)radica(?:la)? (?:ya|ahora|hoy)\b(?! que)/.test(f)) return true;
   if (!/\bventana\b/.test(f)) return false;
   // La regla con sus fechas («está abierta del 1 de febrero al 15 de diciembre de cada año») es verdad todo el año.
   const sinLaRegla = f.replace(/\b(?:abierta|activa)\s+(?:desde\s+)?(?:el\s+)?(?:del?\s+)?1 de febrero (?:al|hasta el) 15 de diciembre de cada ano\b/g, 'REGLA');
@@ -269,6 +269,8 @@ function control() {
     'Abierta: la solicitud se radica y entra a evaluación',
     'La ventana de la UPME está abierta del 1 de febrero al 15 de diciembre de cada año.',
     'La ventana sigue activa del 1 de febrero al 15 de diciembre de cada año (Resolución 563 de 2026).',
+    'La UPME la radica ya que tenemos tus documentos.',
+    'Si se radica hoy, entra a evaluación.',
   ]) debe(!laVentanaDeLaUpmeQueCaduca(bien), `laVentanaDeLaUpmeQueCaduca marca una frase cierta: ${bien}`);
   for (const mal of [
     'Desde la radicación hasta el certificado UPME: normalmente unos 15 días hábiles, y el máximo legal son 30.',
