@@ -161,6 +161,24 @@ export function elPromedioDeLaUpmeSinFuente(frase) {
   return false;
 }
 
+// ── La ventana de la UPME que caduca ───────────────────────────────────────────────────────────
+
+/**
+ * 1-dic-2026 · Lo que el HTML estático dice de la ventana de la UPME tiene que seguir siendo verdad el 16 de diciembre.
+ * La Resolución 563 de 2026 (numeral 6.1) fija la recepción del 1 de febrero al 15 de diciembre de cada año. Dos posts
+ * decían «La ventana continua de radicación 2026 está abierta… Radica ahora, sin esperar ciclos»: falso del 16-dic al
+ * 31-ene, y nadie republica el blog ese día. Caza decir que la ventana ESTÁ abierta (o «2026 abierta», «abierta ahora»,
+ * «Ventana… abierta:»), y «sin esperar ciclos». Deja pasar la regla («abierta del 1 de febrero al 15 de diciembre de cada
+ * año») y lo que va atado a una fecha («Abierta de nuevo hasta el 15 de diciembre de 2027»). El estado del día lo pinta la
+ * landing en el navegador (`estadoVentanaUpme`), que sí cambia sola.
+ */
+export function laVentanaDeLaUpmeQueCaduca(frase) {
+  const f = sinTildes(plano(frase));
+  if (/\bsin esperar ciclos\b/.test(f)) return true;
+  if (!/\bventana\b/.test(f)) return false;
+  return /\b(?:esta|sigue|ya esta) abierta\b|\b20\d\d abierta\b|\babierta (?:ahora|hoy|ya)\b|\bventana[^.;:]{0,40}\babierta\s*:/.test(f);
+}
+
 // ── Las seccionales con cita ───────────────────────────────────────────────────────────────────
 
 /**
@@ -204,6 +222,7 @@ const REGLAS = [
   [laVentanaMalDicha, 'el correo de la cita va a la hora exacta o en los 30 minutos siguientes (mejor en los primeros 10), no antes'],
   [elPromedioDeLaUpmeSinFuente, 'un promedio de lo que tarda la UPME sin dato medido detrás, o el procedimiento que la Resolución 563 derogó'],
   [lasSeccionalesConCitaDeAntes, 'las seccionales con cita son seis (con Manizales, Abecé de la DIAN del 9-nov-2026): falta Manizales o dice cinco'],
+  [laVentanaDeLaUpmeQueCaduca, 'la ventana de la UPME no se da por abierta en un texto fijo: del 16-dic al 31-ene es falso (Res. 563, num. 6.1)'],
 ];
 
 // ── El control: cada regla caza lo suyo y deja pasar lo cierto ─────────────────────────────────
@@ -228,6 +247,20 @@ function control() {
     'Desde la radicación hasta el certificado UPME: la UPME tiene hasta 30 días hábiles para resolver de fondo.',
     'Son 50 días hábiles para pagar.',
   ]) debe(!plazoMalDicho(bien), `plazoMalDicho marca una frase cierta: ${bien}`);
+  for (const mal of [
+    'La ventana continua de radicación 2026 está abierta.',
+    'La UPME ahora recibe solicitudes de forma continua del 1 de febrero al 15 de diciembre (Resolución 563 de 2026). Radica ahora, sin esperar ciclos.',
+    'Ventana continua 2026 abierta',
+    'Ventana continua abierta: 1 feb · 15 dic 2026',
+    'La ventana está ABIERTA ahora.',
+  ]) debe(laVentanaDeLaUpmeQueCaduca(mal), `laVentanaDeLaUpmeQueCaduca no caza: ${mal}`);
+  for (const bien of [
+    'La Resolución UPME 563 de 2026 mantuvo la ventana continua de recepción de solicitudes, abierta del 1 de febrero al 15 de diciembre de cada año.',
+    'La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año (Resolución 563 de 2026).',
+    'Ventana UPME: 1 feb · 15 dic de cada año',
+    'Abierta de nuevo hasta el 15 de diciembre de 2027',
+    'Abierta: la solicitud se radica y entra a evaluación',
+  ]) debe(!laVentanaDeLaUpmeQueCaduca(bien), `laVentanaDeLaUpmeQueCaduca marca una frase cierta: ${bien}`);
   for (const mal of [
     'Desde la radicación hasta el certificado UPME: normalmente unos 15 días hábiles, y el máximo legal son 30.',
     'Por ley la UPME tiene hasta 30 días hábiles, aunque en la práctica se demora aproximadamente 15 días hábiles.',
@@ -293,6 +326,7 @@ function control() {
     'Pedimos nosotros tu cita, si tu seccional la exige.',
     'Una cuota de 5 de 34 meses.',
   ]) debe(!lasSeccionalesConCitaDeAntes(bien), `lasSeccionalesConCitaDeAntes marca una frase cierta: ${bien}`);
+  debe(frases(loQueDiceUnHtml('<div class="meta-pill">Ventana continua 2026 abierta</div>')).some((fr) => REGLAS.some(([r]) => r === laVentanaDeLaUpmeQueCaduca && r(fr))), 'las REGLAS no llevan la ventana que caduca (laVentanaDeLaUpmeQueCaduca)');
   // Y va de verdad en las REGLAS que barren (mutante: quitarla de la lista).
   debe(frases(loQueDiceUnHtml('<td><strong>Bogotá, Medellín, Cali, Bucaramanga o Grandes Contribuyentes</strong></td>')).some((fr) => REGLAS.some(([r]) => r === lasSeccionalesConCitaDeAntes && r(fr))), 'las REGLAS no llevan las seccionales con cita (lasSeccionalesConCitaDeAntes)');
   // El lector: ve el texto visible y el JSON-LD, y no los comentarios ni los scripts.
@@ -368,9 +402,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(1);
   }
   if (r.hallazgos.length) {
-    console.error(`[guarda-de-textos] ${r.hallazgos.length} frase(s) dicen mal los plazos de la DIAN, quién hace qué o las seccionales con cita, o llevan un guion largo:`);
+    console.error(`[guarda-de-textos] ${r.hallazgos.length} frase(s) dicen mal los plazos de la DIAN, quién hace qué, las seccionales con cita o la ventana de la UPME, o llevan un guion largo:`);
     for (const h of r.hallazgos) console.error(`  · ${h}`);
     process.exit(1);
   }
-  console.log(`[guarda-de-textos] ${r.paginas} páginas, llms.txt y los copies: los plazos, quién hace qué y las seccionales con cita, bien dichos, y sin guiones largos.`);
+  console.log(`[guarda-de-textos] ${r.paginas} páginas, llms.txt y los copies: los plazos, quién hace qué, las seccionales con cita y la ventana de la UPME, bien dichos, y sin guiones largos.`);
 }
