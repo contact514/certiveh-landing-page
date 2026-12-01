@@ -174,9 +174,11 @@ export function elPromedioDeLaUpmeSinFuente(frase) {
  */
 export function laVentanaDeLaUpmeQueCaduca(frase) {
   const f = sinTildes(plano(frase));
-  if (/\bsin esperar ciclos\b/.test(f)) return true;
+  if (/\bsin esperar ciclos\b|\bradica(?:la)? (?:ya|ahora|hoy)\b/.test(f)) return true;
   if (!/\bventana\b/.test(f)) return false;
-  return /\b(?:esta|sigue|ya esta) abierta\b|\b20\d\d abierta\b|\babierta (?:ahora|hoy|ya)\b|\bventana[^.;:]{0,40}\babierta\s*:/.test(f);
+  // La regla con sus fechas («está abierta del 1 de febrero al 15 de diciembre de cada año») es verdad todo el año.
+  const sinLaRegla = f.replace(/\b(?:abierta|activa)\s+(?:desde\s+)?(?:el\s+)?(?:del?\s+)?1 de febrero (?:al|hasta el) 15 de diciembre de cada ano\b/g, 'REGLA');
+  return /\b(?:esta|sigue|ya esta) (?:abierta|activa)\b|\b20\d\d (?:abierta|activa)\b|\b(?:abierta|activa) (?:ahora|hoy|ya)\b|\bventana[^.;:]{0,40}\b(?:abierta|activa)\s*:|\bya (?:abrio|se abrio|esta activa)\b|\bventana[^.;:]{0,40}\bactiva\b/.test(sinLaRegla);
 }
 
 // ── Las seccionales con cita ───────────────────────────────────────────────────────────────────
@@ -253,6 +255,11 @@ function control() {
     'Ventana continua 2026 abierta',
     'Ventana continua abierta: 1 feb · 15 dic 2026',
     'La ventana está ABIERTA ahora.',
+    'La ventana de radicación de la UPME está activa.',
+    'Ventana UPME activa: radica tu solicitud.',
+    'La ventana de la UPME ya abrió.',
+    'Radica ahora tu certificado UPME.',
+    'La ventana de la UPME está abierta. Radica ya.',
   ]) debe(laVentanaDeLaUpmeQueCaduca(mal), `laVentanaDeLaUpmeQueCaduca no caza: ${mal}`);
   for (const bien of [
     'La Resolución UPME 563 de 2026 mantuvo la ventana continua de recepción de solicitudes, abierta del 1 de febrero al 15 de diciembre de cada año.',
@@ -260,6 +267,8 @@ function control() {
     'Ventana UPME: 1 feb · 15 dic de cada año',
     'Abierta de nuevo hasta el 15 de diciembre de 2027',
     'Abierta: la solicitud se radica y entra a evaluación',
+    'La ventana de la UPME está abierta del 1 de febrero al 15 de diciembre de cada año.',
+    'La ventana sigue activa del 1 de febrero al 15 de diciembre de cada año (Resolución 563 de 2026).',
   ]) debe(!laVentanaDeLaUpmeQueCaduca(bien), `laVentanaDeLaUpmeQueCaduca marca una frase cierta: ${bien}`);
   for (const mal of [
     'Desde la radicación hasta el certificado UPME: normalmente unos 15 días hábiles, y el máximo legal son 30.',
