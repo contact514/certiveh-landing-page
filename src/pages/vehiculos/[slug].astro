@@ -21,6 +21,7 @@ const { vehiculo: v } = Astro.props;
 // La tasa UPME con la misma fórmula de la calculadora y del portal: una sola fuente, `tasa-upme.ts`, con la UVT del año del
 // BUILD. La ficha es estática: si antes del próximo cambio de la UVT (1-ene-2027 a las 00:00 COT) se construye, lleva también las
 // cifras de después en `data-despues` y el script del final las pone en el navegador en ese instante, sin rebuild.
+const fmt = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
 const ahoraDelBuild = new Date();
 const cambioDeLaTasa = proximoCambioDeLaTasa(ahoraDelBuild);
 const costoUPME = tasaUpme(v.precioCOP, ahoraDelBuild);
@@ -42,10 +43,21 @@ const despues = cambioDeLaTasa ? (() => {
   const total = tasa + honorarios + ivaServicio;
   return { costoUPME: tasa, costoTotal: total, neto: totalBeneficio - total, roi: Math.round(totalBeneficio / total * 10) / 10 };
 })() : null;
+/** El último día con la tasa del build y el primero con la de después (hora de Colombia), si hay un cambio por delante. */
+const hastaElCambio = cambioDeLaTasa ? (() => {
+  const ultimo = new Date(cambioDeLaTasa.ms - 5 * 3600 * 1000 - 1);
+  const primero = new Date(cambioDeLaTasa.ms - 5 * 3600 * 1000);
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const dia = (d: Date) => `${d.getUTCDate()}-${MESES[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
+  return { iso: ultimo.toISOString().slice(0, 10), ultimo: dia(ultimo), primero: dia(primero) };
+})() : null;
+/** «… es de $X COP (…) hasta el 31-dic-2026; desde el 1-ene-2027, $Y COP (trámite UPME $B)»: la verdad todo el año, sin JS. */
+const lasDosCifras = despues && hastaElCambio
+  ? ` hasta el ${hastaElCambio.ultimo}; desde el ${hastaElCambio.primero}, ${fmt(despues.costoTotal)} COP (trámite UPME ${fmt(despues.costoUPME)}), porque la tasa de la UPME se calcula con la UVT de ese año`
+  : '';
 /** Los atributos de una cifra que cambia con la tasa: `data-despues` lleva el texto de después del cambio. */
 const conCambio = (texto: string) => (despues ? { 'data-cambio-de-la-tasa': '', 'data-despues': texto } : {});
 
-const fmt = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
 // El ancho de cada barra del desglose: su parte del beneficio total, como en la calculadora de la home.
 const pctIva = (iva / totalBeneficio) * 100;
 const pctRenta = (renta / totalBeneficio) * 100;
@@ -76,6 +88,8 @@ const productLd = JSON.stringify({
     '@type': 'Offer',
     priceCurrency: 'COP',
     price: costoTotal.toString(),
+    // La tasa de la UPME cambia con la UVT del año: este precio vale hasta el día antes del cambio (si lo hay por delante del build).
+    ...(hastaElCambio ? { priceValidUntil: hastaElCambio.iso } : {}),
     availability: 'https://schema.org/InStock',
     url: `https://certiveh.co/vehiculos/${v.slug}/`,
   },
@@ -114,7 +128,7 @@ const faqLd = JSON.stringify({
       name: `¿Cuánto cuesta tramitar el certificado UPME con CertiVeh?`,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: `El costo total para un ${v.marca} ${v.modelo} es de ${fmt(costoTotal)} COP (incluye trámite UPME ${fmt(costoUPME)} + honorarios CertiVeh ${fmt(honorarios)} + IVA sobre honorarios). Es un pago único, sin suscripciones.`,
+        text: `El costo total para un ${v.marca} ${v.modelo} es de ${fmt(costoTotal)} COP (incluye trámite UPME ${fmt(costoUPME)} + honorarios CertiVeh ${fmt(honorarios)} + IVA sobre honorarios)${lasDosCifras}. Es un pago único, sin suscripciones.`,
       },
     },
     {
@@ -251,6 +265,12 @@ const faqLd = JSON.stringify({
               <span>Total</span>
               <span><span {...conCambio(despues ? fmt(despues.costoTotal) : '')}>{fmt(costoTotal)}</span> COP</span>
             </div>
+            {despues && hastaElCambio && (
+              <div class="m" data-solo-antes-del-cambio>
+                <span>Desde el {hastaElCambio.primero} (UVT de ese año)</span>
+                <span>{fmt(despues.costoTotal)} COP</span>
+              </div>
+            )}
           </div>
 
           <div class="res" data-ui>
@@ -301,7 +321,7 @@ const faqLd = JSON.stringify({
           <span>¿Cuánto cuesta tramitar el certificado UPME con CertiVeh?</span>
           <div class="v-faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="2" x2="7" y2="12"/><line x1="2" y1="7" x2="12" y2="7"/></svg></div>
         </button>
-        <div class="v-faq-body" id="v-faq-4">El costo total para un {v.marca} {v.modelo} es de <span {...conCambio(despues ? fmt(despues.costoTotal) : '')}>{fmt(costoTotal)}</span> COP (incluye trámite UPME <span {...conCambio(despues ? fmt(despues.costoUPME) : '')}>{fmt(costoUPME)}</span> + honorarios CertiVeh {fmt(honorarios)} + IVA sobre honorarios). Es un pago único, sin suscripciones.</div>
+        <div class="v-faq-body" id="v-faq-4">El costo total para un {v.marca} {v.modelo} es de <span {...conCambio(despues ? fmt(despues.costoTotal) : '')}>{fmt(costoTotal)}</span> COP (incluye trámite UPME <span {...conCambio(despues ? fmt(despues.costoUPME) : '')}>{fmt(costoUPME)}</span> + honorarios CertiVeh {fmt(honorarios)} + IVA sobre honorarios)<span data-solo-antes-del-cambio>{lasDosCifras}</span>. Es un pago único, sin suscripciones.</div>
       </div>
       <div class="v-faq-item">
         <button class="v-faq-btn" onclick="this.parentElement.classList.toggle('open')" aria-expanded="false" aria-controls="v-faq-5">
@@ -329,6 +349,7 @@ const faqLd = JSON.stringify({
             if (d) el.textContent = d;
             el.removeAttribute('data-cambio-de-la-tasa');
           });
+          document.querySelectorAll('[data-solo-antes-del-cambio]').forEach(function (el) { el.remove(); });
           return true;
         }
         if (!aplicar()) {

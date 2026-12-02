@@ -17,7 +17,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const COPIA = join(RAIZ, 'src/lib/tasa-upme.ts');
 
 /** La huella de las cinco copias. La reescribe el script del portal; nunca a mano. */
-export const SHA_TASA_UPME = 'a830c2c06e9c1619fe620f1cfaaec1320c32107f7f6bda71ebe069198e61efed';
+export const SHA_TASA_UPME = 'd6d0dced6bf5b76c0b6672efe9012055867f68a2f65ca5e266380131f6cb590e';
 
 const sha = (texto) => createHash('sha256').update(texto).digest('hex');
 

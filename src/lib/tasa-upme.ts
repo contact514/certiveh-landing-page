@@ -166,8 +166,8 @@ export function laTasaParaGuardar(cop: number, anio: number): TasaUpmeGuardada {
 }
 
 /**
- * **La tasa guardada en un `billing`, validada.** Solo un objeto con `cop` entero ≥ 0, `anio_uvt` con UVT conocida y `uvt`
- * igual a la de ese año; cualquier otra cosa es `null` (y quien lee cae al cálculo por el instante del cobro).
+ * **La tasa guardada en un `billing`, validada.** Solo un objeto con `cop` entero ≥ 0, `anio_uvt` con UVT conocida y `uvt` entera
+ * positiva (la de aquel cobro, sin compararla con la tabla de hoy); cualquier otra cosa es `null` (y quien lee cae al cálculo por el instante del cobro).
  */
 export function laTasaGuardada(billing: unknown): TasaUpmeGuardada | null {
   if (!billing || typeof billing !== 'object') return null;
@@ -176,7 +176,8 @@ export function laTasaGuardada(billing: unknown): TasaUpmeGuardada | null {
   const { cop, anio_uvt, uvt } = g as Record<string, unknown>;
   if (typeof cop !== 'number' || !Number.isInteger(cop) || cop < 0) return null;
   if (typeof anio_uvt !== 'number' || UVT_DE_LA_TASA_UPME[anio_uvt] === undefined) return null;
-  if (uvt !== UVT_DE_LA_TASA_UPME[anio_uvt].cop) return null;
+  // La UVT guardada es la de AQUEL cobro: no se compara con la tabla de hoy (si la DIAN fija otra cifra, lo ya guardado sigue valiendo).
+  if (typeof uvt !== 'number' || !Number.isInteger(uvt) || uvt <= 0) return null;
   return { cop, anio_uvt, uvt };
 }
 
@@ -189,8 +190,10 @@ function anioEnColombia(ms: number): number {
  * **El año de la UVT con que CertiVeh PAGA la tasa de un trámite** (el COSTO del Gross Profit y de Finanzas).
  *
  * Lo que entra antes del corte del freno de su año se radica ese año; lo que entra desde el corte, el siguiente.
- *  - `sello`: la decisión del freno para ESE corte (`confirmed_data.entro_para_la_ventana.entro`), si la hay. Manda.
- *  - Sin sello, `instanteDeEntrada` (aproximación: el instante del cobro o, sin pagar, ahora) frente al corte.
+ *  - `sello`: la decisión del freno para ESE corte (`confirmed_data.entro_para_la_ventana.entro`), si la hay. Manda. El freno la
+ *    sella en su PRIMERA vuelta tras el corte para todo lo pagado sin radicar (`sellarLaEntrada`): el costo es exacto desde esa vuelta.
+ *  - Sin sello, `instanteDeEntrada` (aproximación: el instante del cobro o, sin pagar, ahora) frente al corte; el instante exacto
+ *    del corte cuenta como dentro (`paid_at <= _corte`, como el SQL del freno).
  * Un año sin UVT cargada se queda en el último que la tiene.
  */
 export function anioDeLaTasaDelCosto(instanteDeEntrada: Date | string | number, sello?: { readonly corte: string; readonly entro: boolean } | null): number {
@@ -208,7 +211,8 @@ export function anioDeLaTasaDelCosto(instanteDeEntrada: Date | string | number, 
   }
   const anio = anioEnColombia(t);
   const corte = CORTES_DE_LA_VENTANA_UPME[anio];
-  return conUvt(corte !== undefined && t >= Date.parse(corte) ? anio + 1 : anio);
+  // `>`: el instante exacto del corte ENTRÓ, como en `entro_antes_del_corte` del freno (`paid_at <= _corte`).
+  return conUvt(corte !== undefined && t > Date.parse(corte) ? anio + 1 : anio);
 }
 
 /** **La tasa que CUESTA un valor** (la que CertiVeh paga a la UPME), sin escalar. */

@@ -2,10 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { tarifaVigente } from '../lib/tipos-de-activo.ts';
 import { cotizacionDeLaHome } from '../lib/precios-de-la-landing.ts';
+import { anioDeLaTasaCobrada } from '../lib/tasa-upme.ts';
 
 // El ejemplo de la respuesta (un eléctrico de $100M sin la gestión del IVA), con la tarifa vigente al construir
 // (ajuste de precios, lote 4): así la documentación no cita un precio que ya no se cobra.
-const ejemplo = cotizacionDeLaHome(100_000_000, false, tarifaVigente(new Date()), new Date());
+// Con un instante FIJO (no el del build): el ejemplo es el mismo todo el año y dice de qué año es la tasa (nota de abajo).
+const INSTANTE_DEL_EJEMPLO = '2026-11-20T12:00:00-05:00';
+const anioDelEjemplo = anioDeLaTasaCobrada(INSTANTE_DEL_EJEMPLO);
+const ejemplo = cotizacionDeLaHome(100_000_000, false, tarifaVigente(new Date()), INSTANTE_DEL_EJEMPLO);
 
 const breadcrumbLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -476,6 +480,7 @@ const webPageLd = JSON.stringify({
       </div>
 
       <h4>Respuesta <code>201</code></h4>
+      <p>Cifras de ejemplo con la tasa de la UPME de {anioDelEjemplo}. La API cotiza con la vigente el día de la solicitud: desde el 1 de enero de 2027, con la UVT de 2027.</p>
       <div class="code-block-wrapper">
         <div class="code-block-header">
           <span class="code-block-label">JSON</span>
