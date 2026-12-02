@@ -5,6 +5,8 @@ import '../styles/marca.css';
 import FranjaDelCierreDeLaUpme from '../app/components/FranjaDelCierreDeLaUpme.astro';
 // Medición de ventas (6-nov-2026): la etiqueta de Google Ads sólo si el build trae `GOOGLE_ADS_TAG_ID` (AW-<dígitos>).
 import { idDeLaEtiquetaDeGoogle } from '../scripts/cv-atrib.ts';
+// El código flash CIERRE20 (11 al 14-dic-2026): la franja sale oculta y la enciende y la apaga el reloj del navegador.
+import FranjaDelCodigoCierre20 from '../app/components/FranjaDelCodigoCierre20.astro';
 const etiquetaDeGoogleAds = idDeLaEtiquetaDeGoogle(import.meta.env.GOOGLE_ADS_TAG_ID);
 
 interface Props {
@@ -15,6 +17,9 @@ interface Props {
   ogDescription?: string;
   ogImage?: string;
   robots?: string;
+  /** La franja del código CIERRE20 (11 al 14-dic-2026). No va en /exotics (un aliado) ni en /api-docs (la documentación
+   *  para los aliados, con su propia barra): CIERRE20 no aplica con aliados. */
+  franjaDelCodigoCierre20?: boolean;
 }
 
 const {
@@ -25,6 +30,7 @@ const {
   ogDescription = description,
   ogImage = 'https://certiveh.co/og/home.jpg',
   robots = 'index, follow',
+  franjaDelCodigoCierre20 = true,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
@@ -207,6 +213,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
   <body style="background:#ffffff">
     <a href="#main-content" class="skip-link">Ir al contenido principal</a>
     <FranjaDelCierreDeLaUpme />
+    {franjaDelCodigoCierre20 && <FranjaDelCodigoCierre20 />}
     <slot />
     <script is:inline>if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0);</script>
     <!-- Anclas que no se quedan cortas. El navegador salta a un #hash (al llegar desde otra página, o al pulsar

@@ -10,7 +10,7 @@ const desde = preciosDesde(tarifa);
 import '../styles/index.css';
 ---
 
-<BaseLayout robots="noindex, nofollow">
+<BaseLayout robots="noindex, nofollow" franjaDelCodigoCierre20={false}>
   <CertiVehLandingComplete client:load portalUrl="https://exotics.portal.certiveh.co" tarifaDelBuild={tarifa.id} instanteDelBuild={Date.now()} />
 
   <!-- Exotics: rewrite all portal links -->
