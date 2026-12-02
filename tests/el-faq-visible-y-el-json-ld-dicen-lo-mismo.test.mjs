@@ -57,11 +57,11 @@ test('🔴 la ficha de cada modelo dice lo mismo que la home en «¿Qué documen
 
 test('🔴 «¿Qué documentos necesito?» separa el certificado UPME de la devolución de IVA y no pide la tarjeta', () => {
   const a = new Map(faqVisible()).get('¿Qué documentos necesito?');
-  assert.match(a, /^Para el certificado UPME, /);
-  assert.match(a, /el RUT de la empresa no se pide para el certificado\./);
-  assert.match(a, /Para la devolución de IVA se suman tu RUT, si todavía no lo has subido, y el certificado bancario/);
+  assert.match(a, /^Certificado UPME: /);
+  assert.match(a, /Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio \(de máximo 30 días\)\./);
+  assert.match(a, /Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura;/);
   assert.match(a, /si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica\./);
-  assert.match(a, /la tarjeta de propiedad no hace falta/);
+  assert.match(a, /La tarjeta de propiedad no hace falta/);
   assert.doesNotMatch(a, /solo se pide para la devolución/);
   assert.doesNotMatch(a, /[—–]/);
 });
