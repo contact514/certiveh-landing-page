@@ -287,7 +287,7 @@ const faqLd = JSON.stringify({
             </div>
             {despues && hastaElCambio && (
               <div class="m" data-solo-antes-del-cambio>
-                <span>{hastaElCambio.desdeCorto}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en ' + cambioDeLaTasa.anio + ')' : ' (UVT de ese año)'}</span>
+                <span>{hastaElCambio.desdeCorto}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en ' + cambioDeLaTasa.anio + ')' : ' (tasa UPME de ' + cambioDeLaTasa?.anio + ')'}</span>
                 <span>{fmt(despues.costoTotal)} COP</span>
               </div>
             )}

@@ -80,6 +80,15 @@ export const CORTES_DE_LA_VENTANA_UPME: Readonly<Record<number, string>> = {
   2026: '2026-12-15T12:00:00-05:00', // Julian, 1-dic-2026 (definitiva): el corte de entrada, a las 12:00 m. COT.
 };
 
+/**
+ * **Cuándo REABRE la ventana de la UPME cada año** (Res. UPME 563 de 2026, art. 6.1: del 1-feb al 15-dic; el mismo valor que
+ * `app_settings.upme_cierre_de_la_ventana.reapertura`). Entre el cierre y la reapertura no se radica ni se paga ninguna tasa: un
+ * comprobante de la UPME fechado en enero es de una tasa pagada en el ciclo ANTERIOR (`anioDelCicloDeUnComprobante`).
+ */
+export const REAPERTURA_DE_LA_VENTANA_UPME: Readonly<Record<number, string>> = {
+  2027: '2027-02-01T00:00:00-05:00',
+};
+
 /** Margen de la frontera para RECONSTRUIR un cobro (nunca para decidir lo que se cobra). Ver `aniosQueExplicanLaTasa`. */
 export const MARGEN_DEL_ANIO_ANTERIOR_MS = 60 * 60 * 1000;
 export const MARGEN_DEL_ANIO_SIGUIENTE_MS = 10 * 60 * 1000;
@@ -193,6 +202,18 @@ export function anioEnQueSeRadicaLoQueEntra(instante: Date | string | number): n
   const anio = anioEnColombia(t);
   const corte = CORTES_DE_LA_VENTANA_UPME[anio];
   return conUvt(corte !== undefined && t > Date.parse(corte) ? anio + 1 : anio);
+}
+
+/**
+ * **El año del CICLO (la UVT) con que se pagó la tasa que respalda un comprobante de la UPME** subido en `instante`: su año civil en
+ * Colombia, salvo si cae ANTES de la reapertura de ese año (`REAPERTURA_DE_LA_VENTANA_UPME`): entonces es del ciclo anterior (la ventana
+ * estaba cerrada desde el 16-dic, y el comprobante es de 2026 aunque se suba el 5-ene-2027). El 1-feb a las 00:00 ya es del año nuevo.
+ */
+export function anioDelCicloDeUnComprobante(instante: Date | string | number): number {
+  const t = instanteOLanza('anioDelCicloDeUnComprobante', instante);
+  const civil = anioEnColombia(t);
+  const reapertura = REAPERTURA_DE_LA_VENTANA_UPME[civil];
+  return reapertura !== undefined && t < Date.parse(reapertura) ? civil - 1 : civil;
 }
 
 /** Lo que se cobra: la tasa, con el año de su UVT y por qué regla salió. `cop` es SIEMPRE `tasaUpmeConUvtDe(valor, anio)`. */
