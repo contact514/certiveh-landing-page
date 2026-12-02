@@ -6,14 +6,14 @@
  *
  * Sale en el HTML con `hidden`: la enciende y la apaga el reloj del navegador con el script incrustado justo detrás
  * (`src/scripts/la-franja-del-cierre-de-la-upme.js`), antes de la primera pintura, y se apaga sola en el corte (el martes 15
- * de diciembre a las 3:00 p. m., hora de Colombia). Sin JavaScript no se ve.
+ * de diciembre a las 12:00 m., hora de Colombia). Sin JavaScript no se ve.
  *
  * Forma: la de la franja de la Black Week (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco
  * (5,48:1), letra `--cv-small`, sin borde, sin sombra, sin píldora, y la flecha en SVG como la de la barra. Va en el flujo
  * de la página, no fija: al bajar se va con ella y la barra fija sube hasta el borde (`--cv-aviso-y`). Los márgenes
  * laterales son los de la barra, para que el texto quede alineado con el logo.
  *
- * La cuenta («Quedan 15 días», «Mañana es el último día», «Hoy, hasta las 3:00 p. m.») va junto a la línea principal, fuera
+ * La cuenta («Quedan 15 días», «Mañana es el último día», «Hoy, hasta las 12:00 m.») va junto a la línea principal, fuera
  * del enlace, en un <time> con el instante del final; sale VACÍA en el HTML y la llena el script antes de la primera
  * pintura. Para un lector de pantalla la cuenta está oculta y el <time> dice una frase fija.
  */
@@ -23,8 +23,8 @@ import {
   ENLACE_DE_LA_FRANJA_DEL_CIERRE,
 } from '../../lib/el-cierre-de-la-upme.ts';
 
-// «3:00 p. m.» sin partirse en dos renglones (espacios duros).
-const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE.replace(' p. m.', '\u00a0p.\u00a0m.');
+// «12:00 m.» sin partirse en dos renglones (espacios duros).
+const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE.replace(' m.', '\u00a0m.');
 // Sin el comentario de cabecera: va en el HTML de cada página.
 const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCierreDeLaUpme(window, ${DESDE_LA_FRANJA_DEL_CIERRE_MS}, ${HASTA_LA_FRANJA_DEL_CIERRE_MS});`;
 ---
