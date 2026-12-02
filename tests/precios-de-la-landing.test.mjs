@@ -19,30 +19,30 @@ const T3 = tarifaPorId('ajuste-oct-2026');
 const VIEJAS = ['599.990', '499.990', '899.990', '113.998', '713.988', '594.988'];
 
 test('la calculadora de la home con T3: 494.000 + IVA 93.860; con el IVA en paquete, 606.000 + 115.140', () => {
-  const sin = cotizacionDeLaHome(120_000_000, false, T3);
+  const sin = cotizacionDeLaHome(120_000_000, false, T3, '2026-06-01T12:00:00-05:00');
   assert.deepEqual([sin.costoUPME, sin.honorariosBase, sin.ivaServicio, sin.costoTotal], [701_812, 494_000, 93_860, 1_289_672]);
-  const con = cotizacionDeLaHome(120_000_000, true, T3);
+  const con = cotizacionDeLaHome(120_000_000, true, T3, '2026-06-01T12:00:00-05:00');
   assert.deepEqual([con.honorariosIvaRefund, con.ivaIvaRefund, con.costoTotal], [606_000, 115_140, 2_010_812]);
   // El tramo del IVA por encima de $200M (§7.4): 300M → 909.000.
-  assert.equal(cotizacionDeLaHome(300_000_000, true, T3).honorariosIvaRefund, 909_000);
+  assert.equal(cotizacionDeLaHome(300_000_000, true, T3, '2026-06-01T12:00:00-05:00').honorariosIvaRefund, 909_000);
 });
 
 test('…y con T2 da lo de siempre (el oráculo de hoy no se mueve)', () => {
-  assert.equal(cotizacionDeLaHome(120_000_000, false, T2).costoTotal, 701_812 + 599_990 + 113_998);
-  assert.equal(cotizacionDeLaHome(300_000_000, true, T2).honorariosIvaRefund, 750_000);
+  assert.equal(cotizacionDeLaHome(120_000_000, false, T2, '2026-06-01T12:00:00-05:00').costoTotal, 701_812 + 599_990 + 113_998);
+  assert.equal(cotizacionDeLaHome(300_000_000, true, T2, '2026-06-01T12:00:00-05:00').honorariosIvaRefund, 750_000);
 });
 
 test('la tasa UPME es la del portal (oráculo de precio-veh-no-se-mueve)', () => {
   for (const [v, tasa] of [[10e6, 62_849], [20e6, 178_072], [50e6, 350_906], [100e6, 701_812], [200e6, 756_292], [300e6, 958_792], [500e6, 1_363_792], [1e9, 2_376_292]]) {
-    assert.equal(tasaUpme(v), tasa, String(v));
+    assert.equal(tasaUpme(v, '2026-06-01T12:00:00-05:00'), tasa, String(v));
   }
 });
 
 test('la calculadora de gas con T3: §7.4 al peso', () => {
   for (const [v, h] of [[120e6, 880_000], [150_000_834, 880_010], [250e6, 1_480_000], [300e6, 1_780_000], [600e6, 2_680_000], [1e9, 3_080_000]]) {
-    assert.equal(cotizacionDeGas(v, T3).honorariosBase, h, String(v));
+    assert.equal(cotizacionDeGas(v, T3, '2026-06-01T12:00:00-05:00').honorariosBase, h, String(v));
   }
-  assert.equal(cotizacionDeGas(120e6, T2).honorariosBase, 899_990);
+  assert.equal(cotizacionDeGas(120e6, T2, '2026-06-01T12:00:00-05:00').honorariosBase, 899_990);
 });
 
 test('las cifras «desde» y la descripción de gas con T3 no dicen nada de T2', () => {
@@ -125,3 +125,13 @@ test('la guarda caza las cifras DERIVADAS de otra tarifa (AUDITORIA-LOTE4-R1, M1
   assert.deepEqual(derivadasViejasEn('<p>$713.988, ~$595K, 0,25%</p>', conT2), []);
 });
 
+
+// ── La tasa con la UVT de cada año (`tasa-upme.ts`, 1-dic-2026): el 31-dic a las 23:59:59 COT, la de 2026; el 1-ene a las 00:00, la de 2027.
+test('la tasa de la landing cambia a la UVT 2027 el 1-ene-2027 a las 00:00 COT', () => {
+  assert.equal(tasaUpme(120_000_000, '2026-12-31T23:59:59-05:00'), 701_812);
+  assert.equal(tasaUpme(120_000_000, '2027-01-01T00:00:00-05:00'), 746_018);
+  assert.equal(tasaUpme(89_000_000, '2027-01-01T00:00:00-05:00'), 373_009);
+  assert.equal(cotizacionDeLaHome(120_000_000, false, T3, '2027-01-01T05:00:00Z').costoUPME, 746_018);
+  assert.equal(cotizacionDeGas(250_000_000, T3, '2027-01-01T05:00:00Z').costoUPME, 879_670);
+  assert.throws(() => tasaUpme(120_000_000, 'no es una fecha'));
+});

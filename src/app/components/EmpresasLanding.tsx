@@ -3,7 +3,7 @@ import { Navbar } from "./Navbar";
 import { SiteFooter } from "./SiteFooter";
 import { AnimatePresence, motion } from "motion/react";
 import { cotizacionDeGas } from '@/lib/precios-de-la-landing.ts';
-import { TarifaDeLaIsla, useTarifa, useTarifaDeLaIsla } from './la-tarifa-de-la-isla.ts';
+import { InstanteDeLaTasaDeLaIsla, TarifaDeLaIsla, useInstanteDeLaTasa, useInstanteDeLaTasaDeLaIsla, useTarifa, useTarifaDeLaIsla } from './la-tarifa-de-la-isla.ts';
 import { CSS_CALC, CSS_CALC_MOVIL, CSS_RIEL, CSS_RIEL_MOVIL, useRielPorScroll } from './piezas-de-la-marca.ts';
 import { CSS_ILUSTRACION, IlustracionDelPaso } from './IlustracionesDelProceso';
 
@@ -449,6 +449,7 @@ function ComoFunciona() {
 // La de la home (`.calc`), montada en el hero. La lógica es la de siempre: `cotizacionDeGas` con la tarifa vigente.
 function Calculadora() {
   const tarifa = useTarifa();
+  const instanteDeLaTasa = useInstanteDeLaTasa();
   const [valor, setValor] = useState(200);
   const [perfil, setPerfil] = useState("empresa");
   const fmt = (n: number) => "$" + Math.round(n).toLocaleString("es-CO") + " COP";
@@ -463,7 +464,7 @@ function Calculadora() {
     const totalBeneficio = iva + renta;
 
     // La tasa UPME (en UVT) y los honorarios de gas de la tarifa: `cotizacionDeGas` (ajuste de precios, lote 4).
-    const { costoUPME, honorariosBase, ivaServicio, costoTotal } = cotizacionDeGas(v, tarifa);
+    const { costoUPME, honorariosBase, ivaServicio, costoTotal } = cotizacionDeGas(v, tarifa, instanteDeLaTasa);
 
     return { iva, renta, totalBeneficio, costoUPME, honorariosBase, ivaServicio, costoTotal, neto: totalBeneficio - costoTotal };
   })();
@@ -700,12 +701,15 @@ function WhatsAppFAB() {
 }
 
 // ── MAIN ──────────────────────────────────────────────────────────────────────
-export default function EmpresasLanding({ tarifaDelBuild }: { tarifaDelBuild?: string } = {}) {
+export default function EmpresasLanding({ tarifaDelBuild, instanteDelBuild }: { tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola a las 00:00 del 1-ene-2027.
+  const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   useEntradas();
   return (
     <TarifaDeLaIsla.Provider value={tarifa}>
+    <InstanteDeLaTasaDeLaIsla.Provider value={instanteDeLaTasa}>
       {/* Como HTML crudo: con <style>{CSS}</style> React escapa el CSS prerenderizado y la hidratación no coincide (ver CertiVehLandingComplete). */}
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <Navbar isHome={false} darkHero vertical="otros-activos" localSections={["#beneficios", "#como-funciona", "#calculadora"]} />
@@ -720,6 +724,7 @@ export default function EmpresasLanding({ tarifaDelBuild }: { tarifaDelBuild?: s
       </main>
       <Footer/>
       <WhatsAppFAB/>
+    </InstanteDeLaTasaDeLaIsla.Provider>
     </TarifaDeLaIsla.Provider>
   );
 }

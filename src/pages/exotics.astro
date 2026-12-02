@@ -11,7 +11,7 @@ import '../styles/index.css';
 ---
 
 <BaseLayout robots="noindex, nofollow">
-  <CertiVehLandingComplete client:load portalUrl="https://exotics.portal.certiveh.co" tarifaDelBuild={tarifa.id} />
+  <CertiVehLandingComplete client:load portalUrl="https://exotics.portal.certiveh.co" tarifaDelBuild={tarifa.id} instanteDelBuild={Date.now()} />
 
   <!-- Exotics: rewrite all portal links -->
   <script is:inline>

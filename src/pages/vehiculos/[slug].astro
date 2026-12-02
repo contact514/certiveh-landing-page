@@ -5,6 +5,7 @@ import { SiteFooter } from '../../app/components/SiteFooter';
 import { vehiculos } from '../../data/vehiculos';
 import { honorariosCertivehSinEscalar, tarifaVigente } from '../../lib/tipos-de-activo.ts';
 import { tasaUpme } from '../../lib/precios-de-la-landing.ts';
+import { proximoCambioDeLaTasa } from '../../lib/tasa-upme.ts';
 // La calculadora de la home (`.calc`): la ficha pinta el desglose del modelo con su mismo CSS (DESIGN_SYSTEM.md §0.5).
 import { CSS_CALC, CSS_CALC_MOVIL } from '../../app/components/piezas-de-la-marca.ts';
 
@@ -17,8 +18,12 @@ export async function getStaticPaths() {
 
 const { vehiculo: v } = Astro.props;
 
-// La tasa UPME con la misma fórmula de la calculadora y del portal: una sola fuente, `precios-de-la-landing.ts`.
-const costoUPME = tasaUpme(v.precioCOP);
+// La tasa UPME con la misma fórmula de la calculadora y del portal: una sola fuente, `tasa-upme.ts`, con la UVT del año del
+// BUILD. La ficha es estática: si antes del próximo cambio de la UVT (1-ene-2027 a las 00:00 COT) se construye, lleva también las
+// cifras de después en `data-despues` y el script del final las pone en el navegador en ese instante, sin rebuild.
+const ahoraDelBuild = new Date();
+const cambioDeLaTasa = proximoCambioDeLaTasa(ahoraDelBuild);
+const costoUPME = tasaUpme(v.precioCOP, ahoraDelBuild);
 // Los honorarios de la tarifa vigente EN EL INSTANTE DEL BUILD (ajuste de precios, lote 4). La ficha es estática:
 // tras T cambia con el rebuild de T+1 min.
 const honorarios = honorariosCertivehSinEscalar('veh', v.precioCOP, tarifaVigente(new Date()));
@@ -31,6 +36,14 @@ const renta = v.precioCOP * 0.50;
 const totalBeneficio = iva + renta;
 const neto = totalBeneficio - costoTotal;
 const roi = Math.round(totalBeneficio / costoTotal * 10) / 10;
+// Las mismas cifras con la tasa de DESPUÉS del cambio (solo si hay un cambio por delante del build).
+const despues = cambioDeLaTasa ? (() => {
+  const tasa = tasaUpme(v.precioCOP, cambioDeLaTasa.ms);
+  const total = tasa + honorarios + ivaServicio;
+  return { costoUPME: tasa, costoTotal: total, neto: totalBeneficio - total, roi: Math.round(totalBeneficio / total * 10) / 10 };
+})() : null;
+/** Los atributos de una cifra que cambia con la tasa: `data-despues` lleva el texto de después del cambio. */
+const conCambio = (texto: string) => (despues ? { 'data-cambio-de-la-tasa': '', 'data-despues': texto } : {});
 
 const fmt = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
 // El ancho de cada barra del desglose: su parte del beneficio total, como en la calculadora de la home.
@@ -224,7 +237,7 @@ const faqLd = JSON.stringify({
             <h2 class="h">Costo total del trámite</h2>
             <div>
               <span>Trámite ante UPME</span>
-              <b>{fmt(costoUPME)} COP</b>
+              <b><span {...conCambio(despues ? fmt(despues.costoUPME) : '')}>{fmt(costoUPME)}</span> COP</b>
             </div>
             <div>
               <span>Honorarios CertiVeh</span>
@@ -236,7 +249,7 @@ const faqLd = JSON.stringify({
             </div>
             <div class="t">
               <span>Total</span>
-              <span>{fmt(costoTotal)} COP</span>
+              <span><span {...conCambio(despues ? fmt(despues.costoTotal) : '')}>{fmt(costoTotal)}</span> COP</span>
             </div>
           </div>
 
@@ -244,8 +257,8 @@ const faqLd = JSON.stringify({
             <div class="big">{fmt(totalBeneficio)}</div>
             <div class="s">Beneficio total estimado para tu {v.marca} {v.modelo} (incluye base gravable en renta)</div>
             <div class="row">
-              <b>Por cada $1 de costo total, un beneficio estimado de ${roi.toLocaleString('es-CO')}</b>
-              <span class="k">Beneficio estimado menos el costo total (incluye base gravable): {fmt(neto)} COP</span>
+              <b>Por cada $1 de costo total, un beneficio estimado de $<span {...conCambio(despues ? despues.roi.toLocaleString('es-CO') : '')}>{roi.toLocaleString('es-CO')}</span></b>
+              <span class="k">Beneficio estimado menos el costo total (incluye base gravable): <span {...conCambio(despues ? fmt(despues.neto) : '')}>{fmt(neto)}</span> COP</span>
             </div>
             <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" class="v-cta cv-btn cv-btn-w">
               Empezar mi trámite ahora
@@ -288,7 +301,7 @@ const faqLd = JSON.stringify({
           <span>¿Cuánto cuesta tramitar el certificado UPME con CertiVeh?</span>
           <div class="v-faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="2" x2="7" y2="12"/><line x1="2" y1="7" x2="12" y2="7"/></svg></div>
         </button>
-        <div class="v-faq-body" id="v-faq-4">El costo total para un {v.marca} {v.modelo} es de {fmt(costoTotal)} COP (incluye trámite UPME {fmt(costoUPME)} + honorarios CertiVeh {fmt(honorarios)} + IVA sobre honorarios). Es un pago único, sin suscripciones.</div>
+        <div class="v-faq-body" id="v-faq-4">El costo total para un {v.marca} {v.modelo} es de <span {...conCambio(despues ? fmt(despues.costoTotal) : '')}>{fmt(costoTotal)}</span> COP (incluye trámite UPME <span {...conCambio(despues ? fmt(despues.costoUPME) : '')}>{fmt(costoUPME)}</span> + honorarios CertiVeh {fmt(honorarios)} + IVA sobre honorarios). Es un pago único, sin suscripciones.</div>
       </div>
       <div class="v-faq-item">
         <button class="v-faq-btn" onclick="this.parentElement.classList.toggle('open')" aria-expanded="false" aria-controls="v-faq-5">
@@ -304,6 +317,28 @@ const faqLd = JSON.stringify({
 
   </main>
 
+  {cambioDeLaTasa && (
+    <script is:inline define:vars={{ desdeDeLaTasa: cambioDeLaTasa.ms }}>
+      // La tasa de la UPME cambia con la UVT del año (1-ene-2027 a las 00:00 COT): las cifras marcadas pasan a las de después en
+      // ese instante, con el reloj del navegador, sin esperar al rebuild. Sin JavaScript se quedan las del build.
+      (function () {
+        function aplicar() {
+          if (Date.now() < desdeDeLaTasa) return false;
+          document.querySelectorAll('[data-cambio-de-la-tasa]').forEach(function (el) {
+            var d = el.getAttribute('data-despues');
+            if (d) el.textContent = d;
+            el.removeAttribute('data-cambio-de-la-tasa');
+          });
+          return true;
+        }
+        if (!aplicar()) {
+          var espera = Math.min(desdeDeLaTasa - Date.now() + 50, 2147483647);
+          setTimeout(aplicar, espera);
+          document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') aplicar(); });
+        }
+      })();
+    </script>
+  )}
   <script is:inline>
     document.querySelectorAll('.v-faq-btn').forEach(function(btn) {
       btn.setAttribute('aria-expanded', 'false');

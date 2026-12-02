@@ -16,7 +16,7 @@ import '../styles/index.css';
   keywords="certificado UPME, incentivos tributarios GEE, beneficios tributarios energía solar Colombia, exclusión de IVA cargadores eléctricos, deducción de renta Ley 1715, certificación UPME empresas, GEE FNCE Colombia, depreciación acelerada energía, cargadores vehículos eléctricos UPME, camiones GNV beneficios tributarios"
   ogImage="https://certiveh.co/og/otros-activos.jpg"
 >
-  <EmpresasLanding client:load tarifaDelBuild={tarifa.id} />
+  <EmpresasLanding client:load tarifaDelBuild={tarifa.id} instanteDelBuild={Date.now()} />
 
   <!-- Structured Data -->
   <script type="application/ld+json" set:html={JSON.stringify({

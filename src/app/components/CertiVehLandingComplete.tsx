@@ -4,7 +4,7 @@ import { SiteFooter } from "./SiteFooter";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Banknote, Calendar, Check, CheckCircle2, ChevronDown, Copy, Download, ExternalLink, FileText, Gift, HelpCircle, Info, Receipt, Users } from "lucide-react";
 import { cotizacionDeLaHome, preciosDesde } from '@/lib/precios-de-la-landing.ts';
-import { TarifaDeLaIsla, useTarifa, useTarifaDeLaIsla } from './la-tarifa-de-la-isla.ts';
+import { InstanteDeLaTasaDeLaIsla, TarifaDeLaIsla, useInstanteDeLaTasa, useInstanteDeLaTasaDeLaIsla, useTarifa, useTarifaDeLaIsla } from './la-tarifa-de-la-isla.ts';
 import { VIGENTE_DESDE, laVigenciaEstaPendiente } from '@/lib/vigencia-de-los-codigos.ts';
 import { CSS_CALC, CSS_CALC_MOVIL, CSS_RIEL, CSS_RIEL_MOVIL, CSS_UI } from './piezas-de-la-marca.ts';
 
@@ -1170,7 +1170,7 @@ function DocDelPortal({ titulo, ayuda, listo }: { titulo: string; ayuda: string;
 
 function PiezaDelPaso({ i }: { i: number }) {
   const tarifa = useTarifa();
-  const c = cotizacionDeLaHome(120_000_000, false, tarifa);
+  const c = cotizacionDeLaHome(120_000_000, false, tarifa, useInstanteDeLaTasa());
   const pz = (n: number) => formatoDelPortal(n);
   switch (i) {
     /* Paso 1 con todo encendido (portal integracion/sinfact: lote 2 + V2): la pregunta con «Sí» marcada, la factura ARRIBA y
@@ -1322,6 +1322,7 @@ function ComoFunciona() {
 function Calculadora() {
   const portalUrl = usePortalUrl();
   const tarifa = useTarifa();
+  const instanteDeLaTasa = useInstanteDeLaTasa();
   const [valor, setValor] = useState(120);
   const [tipo, setTipo] = useState("electrico");
   const [perfil, setPerfil] = useState("natural");
@@ -1339,7 +1340,7 @@ function Calculadora() {
 
     // La tasa UPME (en UVT) y los honorarios de la tarifa: `cotizacionDeLaHome` (ajuste de precios, lote 4).
     const { costoUPME, honorariosBase, ivaServicio, honorariosIvaRefund, ivaIvaRefund, costoTotal } =
-      cotizacionDeLaHome(v, conIva, tarifa);
+      cotizacionDeLaHome(v, conIva, tarifa, instanteDeLaTasa);
 
     return { iva, renta, total, costoUPME, honorariosBase, ivaServicio, honorariosIvaRefund, ivaIvaRefund, costoTotal, neto: total - costoTotal };
   })();
@@ -1726,9 +1727,11 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
 }
 
 // ── MAIN ──────────────────────────────────────────────────────────────────────
-export default function CertiVehLandingComplete({ portalUrl = "https://portal.certiveh.co", tarifaDelBuild }: { portalUrl?: string; tarifaDelBuild?: string } = {}) {
+export default function CertiVehLandingComplete({ portalUrl = "https://portal.certiveh.co", tarifaDelBuild, instanteDelBuild }: { portalUrl?: string; tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola a las 00:00 del 1-ene-2027.
+  const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   const [showUrgencyModal, setShowUrgencyModal] = useState(false);
   useEntradas();
 
@@ -1749,6 +1752,7 @@ export default function CertiVehLandingComplete({ portalUrl = "https://portal.ce
   return (
     <PortalUrlContext.Provider value={portalUrl}>
     <TarifaDeLaIsla.Provider value={tarifa}>
+    <InstanteDeLaTasaDeLaIsla.Provider value={instanteDeLaTasa}>
       {/* ⚠️ **Como HTML crudo, no como hijo de texto.** Con `<style>{CSS}</style>` React escapa el // taste-skill-ignore: signo de aviso dentro de un comentario
           texto en el HTML prerenderizado (`>` sale como `&gt;`, las comillas como `&#x27;`): los
           selectores con `>` y la fuente no valían hasta hidratar, y al hidratar el texto no
@@ -1791,6 +1795,7 @@ export default function CertiVehLandingComplete({ portalUrl = "https://portal.ce
       {showUrgencyModal && <UrgencyModal onClose={() => { setShowUrgencyModal(false); document.body.style.overflow = ''; }} />}
 
       {/* Structured Data moved to index.astro for SSR */}
+    </InstanteDeLaTasaDeLaIsla.Provider>
     </TarifaDeLaIsla.Provider>
     </PortalUrlContext.Provider>
   );

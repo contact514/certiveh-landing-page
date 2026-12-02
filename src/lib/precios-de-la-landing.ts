@@ -18,27 +18,22 @@ import {
   textoDeLaRegla,
   type Tarifa,
 } from './tipos-de-activo.ts';
+import { tasaUpmeCobradaEn } from './tasa-upme.ts';
 
-/** El UVT de 2026 (Resolución DIAN 000238 de 2025): el mismo con el que el portal calcula la tasa. */
-export const UVT_2026 = 52_374;
-
-/** La tasa del trámite ante la UPME (Res. UPME 563 de 2026), en pesos: la misma fórmula del portal. */
-export function tasaUpme(valorSinIva: number): number {
-  const invUVT = valorSinIva / UVT_2026;
-  let pagoUVT: number;
-  if (invUVT < 275) pagoUVT = 1.2;
-  else if (invUVT < 826) pagoUVT = 3.4;
-  else if (invUVT < 1_652) pagoUVT = 6.7;
-  else if (invUVT < 3_305) pagoUVT = 13.4;
-  else pagoUVT = Math.min(13.4 + (invUVT - 3_305) * 0.405 * 0.005, 275);
-  return Math.round(pagoUVT * UVT_2026);
+/**
+ * La tasa del trámite ante la UPME (Res. UPME 563 de 2026), en pesos, con la UVT del año de `instante`: la misma tabla que el
+ * portal (`tasa-upme.ts`, quinta copia byte a byte; la vigila `scripts/guarda-de-la-tasa-upme.mjs`). Desde el 1-ene-2027 a las
+ * 00:00 COT, la UVT 2027. `instante` es OBLIGATORIO: en el build, el del build; en el navegador, el reloj del cliente.
+ */
+export function tasaUpme(valorSinIva: number, instante: Date | string | number): number {
+  return tasaUpmeCobradaEn(valorSinIva, instante);
 }
 
 const iva19 = (x: number) => Math.round(x * 0.19);
 
 /** La calculadora de la home (eléctricos e híbridos), con o sin la gestión de la devolución de IVA. */
-export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tarifa) {
-  const costoUPME = tasaUpme(valorSinIva);
+export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tarifa, instante: Date | string | number) {
+  const costoUPME = tasaUpme(valorSinIva, instante);
   const honorariosBase = honorariosCertivehSinEscalar('veh', valorSinIva, t);
   const ivaServicio = iva19(honorariosBase);
   const honorariosIvaRefund = conIva ? costoIvaBundled(valorSinIva, t) : 0;
@@ -48,8 +43,8 @@ export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tari
 }
 
 /** La calculadora de «otros activos» (gas natural). */
-export function cotizacionDeGas(valorSinIva: number, t: Tarifa) {
-  const costoUPME = tasaUpme(valorSinIva);
+export function cotizacionDeGas(valorSinIva: number, t: Tarifa, instante: Date | string | number) {
+  const costoUPME = tasaUpme(valorSinIva, instante);
   const honorariosBase = honorariosCertivehSinEscalar('gnv', valorSinIva, t);
   const ivaServicio = iva19(honorariosBase);
   return { costoUPME, honorariosBase, ivaServicio, costoTotal: costoUPME + honorariosBase + ivaServicio };

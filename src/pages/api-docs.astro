@@ -5,7 +5,7 @@ import { cotizacionDeLaHome } from '../lib/precios-de-la-landing.ts';
 
 // El ejemplo de la respuesta (un eléctrico de $100M sin la gestión del IVA), con la tarifa vigente al construir
 // (ajuste de precios, lote 4): así la documentación no cita un precio que ya no se cobra.
-const ejemplo = cotizacionDeLaHome(100_000_000, false, tarifaVigente(new Date()));
+const ejemplo = cotizacionDeLaHome(100_000_000, false, tarifaVigente(new Date()), new Date());
 
 const breadcrumbLd = JSON.stringify({
   '@context': 'https://schema.org',

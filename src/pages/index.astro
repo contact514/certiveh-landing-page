@@ -15,7 +15,7 @@ import '../styles/index.css';
 ---
 
 <BaseLayout>
-  <CertiVehLandingComplete client:load tarifaDelBuild={tarifa.id} />
+  <CertiVehLandingComplete client:load tarifaDelBuild={tarifa.id} instanteDelBuild={Date.now()} />
   {avisoDelBorrador && (
     <p role="note" data-borrador-de-la-vigencia style="position:fixed;left:0;right:0;bottom:0;z-index:2147483000;margin:0;padding:12px 16px;background:#fef3c7;color:#78350f;font:600 15px/1.4 var(--cv-font, sans-serif);text-align:center">{avisoDelBorrador}</p>
   )}
