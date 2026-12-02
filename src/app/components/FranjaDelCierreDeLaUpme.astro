@@ -1,25 +1,25 @@
 ---
 /**
  * **La franja del cierre de la UPME** (la ventana de 2026 cierra el 15 de diciembre), arriba en todas las páginas que
- * montan la barra del sitio (`Navbar`). La monta `BaseLayout`. Dice la fecha real del cierre y la fecha que CertiVeh le
- * pide al cliente para alcanzar a radicar (`src/lib/el-cierre-de-la-upme.ts`), y nada más: no trae descuento.
+ * montan la barra del sitio (`Navbar`). La monta `BaseLayout`. Dice la fecha real del cierre y el corte de CertiVeh para entrar
+ * en la radicación de este año (`src/lib/el-cierre-de-la-upme.ts`), y nada más: no trae descuento.
  *
  * Sale en el HTML con `hidden`: la enciende y la apaga el reloj del navegador con el script incrustado justo detrás
- * (`src/scripts/la-franja-del-cierre-de-la-upme.js`), antes de la primera pintura, y se apaga sola al terminar el
- * miércoles 9 de diciembre (hora de Colombia). Sin JavaScript no se ve.
+ * (`src/scripts/la-franja-del-cierre-de-la-upme.js`), antes de la primera pintura, y se apaga sola en el corte (el martes 15
+ * de diciembre a las 6:00 p. m., hora de Colombia). Sin JavaScript no se ve.
  *
  * Forma: la de la franja de la Black Week (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco
  * (5,48:1), letra `--cv-small`, sin borde, sin sombra, sin píldora, y la flecha en SVG como la de la barra. Va en el flujo
  * de la página, no fija: al bajar se va con ella y la barra fija sube hasta el borde (`--cv-aviso-y`). Los márgenes
  * laterales son los de la barra, para que el texto quede alineado con el logo.
  *
- * La cuenta («Quedan 9 días», «Mañana es el último día», «Hoy es el último día») va junto a la línea principal, fuera
+ * La cuenta («Quedan 15 días», «Mañana es el último día», «Hoy, hasta las 6:00 p. m.») va junto a la línea principal, fuera
  * del enlace, en un <time> con el instante del final; sale VACÍA en el HTML y la llena el script antes de la primera
  * pintura. Para un lector de pantalla la cuenta está oculta y el <time> dice una frase fija.
  */
 import laFranja from '../../scripts/la-franja-del-cierre-de-la-upme.js?raw';
 import {
-  DESDE_LA_FRANJA_DEL_CIERRE_MS, HASTA_LA_FRANJA_DEL_CIERRE, HASTA_LA_FRANJA_DEL_CIERRE_MS, FECHA_LIMITE_DEL_CIERRE,
+  DESDE_LA_FRANJA_DEL_CIERRE_MS, HASTA_LA_FRANJA_DEL_CIERRE, HASTA_LA_FRANJA_DEL_CIERRE_MS, CORTE_DEL_CIERRE,
   ENLACE_DE_LA_FRANJA_DEL_CIERRE,
 } from '../../lib/el-cierre-de-la-upme.ts';
 
@@ -29,10 +29,10 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCier
 
 <aside id="cv-cu" class="cv-cu" aria-label="Cierre de la UPME" hidden>
   <div class="cv-cu-linea">
-    <a class="cv-cu-enlace" href={ENLACE_DE_LA_FRANJA_DEL_CIERRE} target="_blank" rel="noopener noreferrer"><strong>La UPME recibe solicitudes hasta el 15 de diciembre.</strong> Para que alcancemos a radicar la tuya, paga y sube tus documentos completos a más tardar el {FECHA_LIMITE_DEL_CIERRE}<svg class="cv-cu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-    <time class="cv-cu-fin" datetime={HASTA_LA_FRANJA_DEL_CIERRE}><span class="cv-cu-cuenta" aria-hidden="true"></span><span class="cv-cu-para-lectores">El último día es el {FECHA_LIMITE_DEL_CIERRE}, hasta las 11:59 p. m.</span></time>
+    <a class="cv-cu-enlace" href={ENLACE_DE_LA_FRANJA_DEL_CIERRE} target="_blank" rel="noopener noreferrer"><strong>La UPME recibe solicitudes hasta el 15 de diciembre.</strong> Paga y completa tu trámite antes del {CORTE_DEL_CIERRE} para que entre en la radicación de este año<svg class="cv-cu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    <time class="cv-cu-fin" datetime={HASTA_LA_FRANJA_DEL_CIERRE}><span class="cv-cu-cuenta" aria-hidden="true"></span><span class="cv-cu-para-lectores">Para entrar en la radicación de este año, antes del {CORTE_DEL_CIERRE}</span></time>
   </div>
-  <p class="cv-cu-letra">La UPME tiene hasta 30 días hábiles para responder desde que radicamos. Lo que no alcancemos a radicar, lo radicamos desde el 1 de febrero.</p>
+  <p class="cv-cu-letra">Lo que entre después lo radicamos desde el 1 de febrero.</p>
 </aside>
 <script is:inline set:html={encender}></script>
 

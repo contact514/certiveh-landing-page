@@ -626,8 +626,10 @@ function Ticker() {
 // ⚠️ La 563 (5-ago-2026) DEROGÓ la 400 de 2026 y la 135 de 2025 y mantuvo la misma ventana. Citar
 // la 400 como vigente es citar una norma derogada.
 // La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año; las que llegan
-// fuera de ese plazo «se entienden como no presentadas». La cuenta regresiva va contra el fin
-// del 15 de diciembre mientras está abierta, y contra el 1 de febrero mientras está cerrada.
+// fuera de ese plazo «se entienden como no presentadas». Regla de CertiVeh (1-dic-2026): lo que entre pagado y completo
+// antes del 15 de diciembre a las 6:00 p. m. entra en la radicación de ese año; lo que entre después, desde el 1 de febrero.
+// Por eso la cuenta regresiva va contra las 6:00 p. m. del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de
+// ese día, y eso va en la letra pequeña) y, desde ahí, contra el 1 de febrero.
 //
 // ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año,
 // 11, 15)` un visitante en Madrid veía cerrar la ventana seis horas antes que la UPME. Colombia
@@ -637,8 +639,8 @@ const DESFASE_BOGOTA_MS = 5 * 3_600_000;
 function estadoVentanaUpme(ahoraMs: number) {
   const anio = new Date(ahoraMs - DESFASE_BOGOTA_MS).getUTCFullYear();
   const abre = Date.UTC(anio, 1, 1) + DESFASE_BOGOTA_MS;    // 1 de febrero, 00:00 en Bogotá
-  const cierra = Date.UTC(anio, 11, 16) + DESFASE_BOGOTA_MS; // fin del 15 de diciembre en Bogotá
-  if (ahoraMs >= abre && ahoraMs < cierra) return { abierta: true, objetivo: cierra };
+  const corte = Date.UTC(anio, 11, 15, 18) + DESFASE_BOGOTA_MS; // 15 de diciembre, 6:00 p. m. en Bogotá: nuestro corte
+  if (ahoraMs >= abre && ahoraMs < corte) return { abierta: true, objetivo: corte };
   const reabre = ahoraMs < abre ? abre : Date.UTC(anio + 1, 1, 1) + DESFASE_BOGOTA_MS;
   return { abierta: false, objetivo: reabre };
 }
@@ -671,15 +673,15 @@ function VentanaUPME() {
     <section id="ventana-upme" className="win" aria-labelledby="ventana-upme-titulo">
       <div className="h-wrap">
         <h2 id="ventana-upme-titulo" className="h-h2 cv-sec-title">
-          {cerrada ? <>La UPME vuelve a recibir solicitudes el 1 de febrero</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
+          {cerrada ? <>Lo que entre ahora lo radicamos desde el 1 de febrero</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
         </h2>
         <p className="s cv-sec-intro">
           {cerrada
-            ? "La UPME recibe solicitudes de certificado del 1 de febrero al 15 de diciembre de cada año. Puedes preparar tu trámite desde ahora y lo radicamos apenas se abra la ventana."
-            : "Después de esa fecha, la UPME no recibe más solicitudes de certificado hasta el 1 de febrero. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
+            ? "La UPME recibe solicitudes de certificado del 1 de febrero al 15 de diciembre de cada año. Puedes preparar tu trámite desde ahora y lo radicamos desde el 1 de febrero."
+            : "Si tu trámite está pagado y completo antes del 15 de diciembre a las 6:00 p. m., entra en la radicación de este año; lo que entre después, lo radicamos desde el 1 de febrero. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
         </p>
-        <p className="clock-k">{cerrada ? "La ventana abre en" : "La ventana cierra en"}</p>
-        <div className="clock" role="timer" aria-label={cerrada ? "Tiempo para que abra la ventana de radicación" : "Tiempo para que cierre la ventana de radicación"}>
+        <p className="clock-k">{cerrada ? "Radicamos de nuevo en" : "Para radicar este año quedan"}</p>
+        <div className="clock" role="timer" aria-label={cerrada ? "Tiempo para que volvamos a radicar ante la UPME" : "Tiempo que queda para radicar este año"}>
           {unidades.map((u) => (
             <div key={u.label}><b>{pad(u.val)}</b><span>{u.label}</span></div>
           ))}
@@ -688,7 +690,11 @@ function VentanaUPME() {
           <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">
             {cerrada ? "Preparar mi trámite ahora" : "Empezar mi trámite ahora"} <Arr />
           </a>
-          <span className="fine">Resolución UPME 563 de 2026 · Hora de Colombia</span>
+          <span className="fine">
+            {cerrada
+              ? "Resolución UPME 563 de 2026 · Hora de Colombia"
+              : "Nuestro corte: 15 de diciembre, 6:00 p. m. · La UPME recibe hasta el final del 15 de diciembre (Resolución UPME 563 de 2026) · Hora de Colombia"}
+          </span>
           <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>
         </div>
       </div>
