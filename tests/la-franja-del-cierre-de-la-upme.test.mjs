@@ -92,9 +92,9 @@ for (const [que, ahora, ve] of [
 
 test('la cuenta, por el día de Colombia', () => {
   for (const [iso, texto] of [
-    ['2026-12-01T00:00:00', 'Quedan 15 días'],
-    ['2026-12-03T23:59:00', 'Quedan 13 días'],
-    ['2026-12-11T09:00:00', 'Quedan 5 días'],
+    ['2026-12-01T00:00:00', 'Quedan 14 días'],
+    ['2026-12-03T23:59:00', 'Quedan 12 días'],
+    ['2026-12-11T09:00:00', 'Quedan 4 días'],
     ['2026-12-14T00:00:00', 'Mañana es el último día'],
     ['2026-12-15T00:00:00', 'Hoy, hasta las 12:00 m.'],
     ['2026-12-15T11:59:00', 'Hoy, hasta las 12:00 m.'],
@@ -108,7 +108,7 @@ test('la cuenta, por el día de Colombia', () => {
 test('con la página abierta: cambia la cuenta a medianoche y se apaga sola a las 12:00 m. del 15', () => {
   const p = pagina({ ahora: bogota('2026-12-13T20:00:00') });
   conLaFuente(p);
-  assert.equal(p.cuenta.textContent, 'Quedan 3 días');
+  assert.equal(p.cuenta.textContent, 'Quedan 2 días');
   p.avanzarA(bogota('2026-12-14T00:00:01'));
   assert.equal(p.cuenta.textContent, 'Mañana es el último día');
   p.avanzarA(bogota('2026-12-15T08:00:00'));

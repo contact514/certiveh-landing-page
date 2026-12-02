@@ -629,7 +629,7 @@ function Ticker() {
 // fuera de ese plazo «se entienden como no presentadas». Regla de CertiVeh (1-dic-2026): lo que entre pagado y completo
 // antes del 15 de diciembre a las 12:00 m. entra en la radicación de ese año; lo que entre después, desde el 1 de febrero.
 // Por eso la cuenta regresiva va contra las 12:00 m. del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de
-// ese día, y eso va en la letra pequeña) y, desde ahí, contra el 1 de febrero.
+// ese día) y, desde ahí, contra el 1 de febrero.
 //
 // ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año,
 // 11, 15)` un visitante en Madrid veía cerrar la ventana seis horas antes que la UPME. Colombia
@@ -690,11 +690,7 @@ function VentanaUPME() {
           <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">
             {cerrada ? "Preparar mi trámite ahora" : "Empezar mi trámite ahora"} <Arr />
           </a>
-          <span className="fine">
-            {cerrada
-              ? "Resolución UPME 563 de 2026 · Hora de Colombia"
-              : "Nuestro corte: 15 de diciembre, 12:00\u00a0m. · La UPME recibe hasta el final del 15 de diciembre (Resolución UPME 563 de 2026) · Hora de Colombia"}
-          </span>
+          <span className="fine">Resolución UPME 563 de 2026 · Hora de Colombia</span>
           <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>
         </div>
       </div>

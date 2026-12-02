@@ -17,7 +17,8 @@
  * - Como los demás botones al portal, conserva las UTM con que llegó la visita; si no trae, lleva las suyas.
  * - La cuenta (el <span> visible dentro del <time>, vacío en el HTML) la escribe `cuentaDelCierre`, por la FECHA de
  *   Colombia (UTC-5 fijo, sin horario de verano):
- *     · hasta el antepenúltimo día: «Quedan N días» (los días de Colombia que faltan, contando el último);
+ *     · hasta el antepenúltimo día: «Quedan N días» (los días de Colombia que faltan hasta el del corte; cuadra con los días
+ *       del reloj de la ventana, que cuenta hasta las 12:00 m. del 15);
  *     · el penúltimo: «Mañana es el último día»;
  *     · el último (el día del corte, que es a las 12:00 m.): «Hoy, hasta las 12:00 m.».
  *   Se vuelve a mirar al cambiar el día en Colombia (temporizador al siguiente medianoche, 1 ms después). Sin aria-live:
@@ -33,7 +34,7 @@ function diaDeColombia(t) {
 
 function cuentaDelCierre(ahora, hasta) {
   var antes = diaDeColombia(hasta - 1) - diaDeColombia(ahora);
-  if (antes >= 2) return 'Quedan ' + (antes + 1) + ' días';
+  if (antes >= 2) return 'Quedan ' + antes + ' días';
   if (antes === 1) return 'Mañana es el último día';
   return 'Hoy, hasta las 12:00 m.';
 }
