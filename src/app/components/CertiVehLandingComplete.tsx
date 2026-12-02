@@ -1730,7 +1730,7 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
 export default function CertiVehLandingComplete({ portalUrl = "https://portal.certiveh.co", tarifaDelBuild, instanteDelBuild }: { portalUrl?: string; tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
-  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola a las 00:00 del 1-ene-2027.
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el corte del 15-dic y el 1-ene-2027).
   const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   const [showUrgencyModal, setShowUrgencyModal] = useState(false);
   useEntradas();

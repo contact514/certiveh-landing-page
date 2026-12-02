@@ -21,9 +21,10 @@ import {
 import { tasaUpmeCobradaEn } from './tasa-upme.ts';
 
 /**
- * La tasa del trámite ante la UPME (Res. UPME 563 de 2026), en pesos, con la UVT del año de `instante`: la misma tabla que el
+ * La tasa del trámite ante la UPME (Res. UPME 563 de 2026), en pesos, la que se COBRA en `instante`: la misma regla que el
  * portal (`tasa-upme.ts`, quinta copia byte a byte; la vigila `scripts/guarda-de-la-tasa-upme.mjs`). Desde el 1-ene-2027 a las
- * 00:00 COT, la UVT 2027. `instante` es OBLIGATORIO: en el build, el del build; en el navegador, el reloj del cliente.
+ * 00:00 COT, la UVT 2027; entre el corte de entrada (15-dic-2026, 12:00 m.) y el 31-dic, la menor de las dos para cada valor.
+ * `instante` es OBLIGATORIO: en el build, el del build; en el navegador, el reloj del cliente.
  */
 export function tasaUpme(valorSinIva: number, instante: Date | string | number): number {
   return tasaUpmeCobradaEn(valorSinIva, instante);

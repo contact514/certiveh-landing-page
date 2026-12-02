@@ -1,6 +1,6 @@
 /**
  * **La tasa de la UPME de la landing** (`tasa-upme.ts`, 1-dic-2026): la quinta copia es la de los dos repos (su guarda), y la isla
- * cambia SOLA a la UVT 2027 a las 00:00 del 1-ene-2027 (temporizador), sin rebuild. El reloj, fingido.
+ * cambia SOLA en cada cambio de la tasa (el corte del 15-dic y las 00:00 del 1-ene-2027: temporizador), sin rebuild. El reloj, fingido.
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,8 +24,8 @@ test('la isla: con el instante del build al pintar, el reloj al hidratar y el ca
     },
   });
   const { useInstanteDeLaTasaDeLaIsla } = await import('../src/app/components/la-tarifa-de-la-isla.ts');
-  const { anioDeLaTasaCobrada } = await import('../src/lib/tasa-upme.ts');
-  mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-31T23:59:58-05:00') });
+  const { anioDeLaUvtVigente } = await import('../src/lib/tasa-upme.ts');
+  mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-31T23:59:58-05:00') }); // el último cambio por delante es el 1-ene
   try {
     const build = Date.parse('2026-12-20T10:00:00-05:00');
     i = 0; const pintado = useInstanteDeLaTasaDeLaIsla(build);
@@ -33,13 +33,13 @@ test('la isla: con el instante del build al pintar, el reloj al hidratar y el ca
     const fx = efectos; efectos = [];
     const limpiezas = fx.map((f) => f()).filter(Boolean);
     i = 0; const hidratado = useInstanteDeLaTasaDeLaIsla(build);
-    assert.equal(anioDeLaTasaCobrada(hidratado), 2026);
+    assert.equal(anioDeLaUvtVigente(hidratado), 2026);
     // El efecto del temporizador, con el estado nuevo.
     const fx2 = efectos; efectos = [];
     fx2.map((f) => f());
     mock.timers.tick(2_100);
     i = 0; const tras = useInstanteDeLaTasaDeLaIsla(build);
-    assert.equal(anioDeLaTasaCobrada(tras), 2027, 'a las 00:00:00 del 1-ene el temporizador la pasa a la UVT 2027');
+    assert.equal(anioDeLaUvtVigente(tras), 2027, 'a las 00:00:00 del 1-ene el temporizador la pasa a la UVT 2027');
     limpiezas.forEach((l) => typeof l === 'function' && l());
   } finally {
     mock.timers.reset();

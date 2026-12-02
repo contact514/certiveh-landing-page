@@ -135,3 +135,18 @@ test('la tasa de la landing cambia a la UVT 2027 el 1-ene-2027 a las 00:00 COT',
   assert.equal(cotizacionDeGas(250_000_000, T3, '2027-01-01T05:00:00Z').costoUPME, 879_670);
   assert.throws(() => tasaUpme(120_000_000, 'no es una fecha'));
 });
+
+// ── 2-dic-2026 · Desde el corte de entrada (15-dic 12:00 m. COT) la landing dice la MENOR de las dos tasas, solo asegurada (decisión de Julian).
+test('la tasa de la landing desde el corte: los tramos que bajan dicen la de 2027; los que suben y la zona gris, la de 2026', () => {
+  const CORTE = '2026-12-15T12:00:00-05:00', TRAS = '2026-12-15T12:00:00.001-05:00', VENTANA = '2026-12-20T10:00:00-05:00';
+  assert.equal(tasaUpme(89_000_000, CORTE), 701_812);
+  assert.equal(tasaUpme(89_000_000, TRAS), 373_009);
+  assert.equal(tasaUpme(89_000_000, VENTANA), 373_009);
+  assert.equal(tasaUpme(15_000_000, VENTANA), 66_808);
+  assert.equal(tasaUpme(44_000_000, VENTANA), 189_288);
+  assert.equal(tasaUpme(120_000_000, VENTANA), 701_812);
+  assert.equal(tasaUpme(15_200_000, VENTANA), 178_072); // zona gris: espera a la UVT oficial
+  assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoUPME, 373_009);
+  assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoTotal, 373_009 + 494_000 + 93_860);
+  assert.equal(cotizacionDeGas(89_000_000, T3, VENTANA).costoUPME, 373_009);
+});

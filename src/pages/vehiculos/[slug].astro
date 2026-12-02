@@ -5,7 +5,7 @@ import { SiteFooter } from '../../app/components/SiteFooter';
 import { vehiculos } from '../../data/vehiculos';
 import { honorariosCertivehSinEscalar, tarifaVigente } from '../../lib/tipos-de-activo.ts';
 import { tasaUpme } from '../../lib/precios-de-la-landing.ts';
-import { proximoCambioDeLaTasa } from '../../lib/tasa-upme.ts';
+import { proximoCambioDeLaTasaDe } from '../../lib/tasa-upme.ts';
 // La calculadora de la home (`.calc`): la ficha pinta el desglose del modelo con su mismo CSS (DESIGN_SYSTEM.md §0.5).
 import { CSS_CALC, CSS_CALC_MOVIL } from '../../app/components/piezas-de-la-marca.ts';
 
@@ -18,12 +18,13 @@ export async function getStaticPaths() {
 
 const { vehiculo: v } = Astro.props;
 
-// La tasa UPME con la misma fórmula de la calculadora y del portal: una sola fuente, `tasa-upme.ts`, con la UVT del año del
-// BUILD. La ficha es estática: si antes del próximo cambio de la UVT (1-ene-2027 a las 00:00 COT) se construye, lleva también las
-// cifras de después en `data-despues` y el script del final las pone en el navegador en ese instante, sin rebuild.
+// La tasa UPME con la misma regla de la calculadora y del portal: una sola fuente, `tasa-upme.ts`, la que se cobra en el instante
+// del BUILD. La ficha es estática: si por delante del build hay un cambio de la tasa de ESTE vehículo (el corte de entrada del
+// 15-dic-2026 a las 12:00 m. para los tramos que bajan, o el 1-ene-2027 a las 00:00 COT para el resto), lleva también las cifras de
+// después en `data-despues` y el script del final las pone en el navegador en ese instante, sin rebuild.
 const fmt = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
 const ahoraDelBuild = new Date();
-const cambioDeLaTasa = proximoCambioDeLaTasa(ahoraDelBuild);
+const cambioDeLaTasa = proximoCambioDeLaTasaDe(v.precioCOP, ahoraDelBuild);
 const costoUPME = tasaUpme(v.precioCOP, ahoraDelBuild);
 // Los honorarios de la tarifa vigente EN EL INSTANTE DEL BUILD (ajuste de precios, lote 4). La ficha es estática:
 // tras T cambia con el rebuild de T+1 min.
@@ -43,17 +44,36 @@ const despues = cambioDeLaTasa ? (() => {
   const total = tasa + honorarios + ivaServicio;
   return { costoUPME: tasa, costoTotal: total, neto: totalBeneficio - total, roi: Math.round(totalBeneficio / total * 10) / 10 };
 })() : null;
-/** El último día con la tasa del build y el primero con la de después (hora de Colombia), si hay un cambio por delante. */
+/**
+ * El último instante con la tasa del build y el primero con la de después (hora de Colombia), si hay un cambio por delante. Un cambio
+ * a medianoche se dice por días («hasta el 31-dic-2026; desde el 1-ene-2027»); el corte de entrada, con su hora («hasta el 15-dic-2026
+ * a las 12:00 m.; desde ese momento»).
+ */
 const hastaElCambio = cambioDeLaTasa ? (() => {
   const ultimo = new Date(cambioDeLaTasa.ms - 5 * 3600 * 1000 - 1);
   const primero = new Date(cambioDeLaTasa.ms - 5 * 3600 * 1000);
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const dia = (d: Date) => `${d.getUTCDate()}-${MESES[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
-  return { iso: ultimo.toISOString().slice(0, 10), ultimo: dia(ultimo), primero: dia(primero) };
+  const h = primero.getUTCHours(), m = primero.getUTCMinutes();
+  const aMedianoche = h === 0 && m === 0;
+  const hora = h === 12 && m === 0 ? '12:00 m.' : `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  return {
+    // El precio vale hasta el final de ese día si el cambio es a medianoche; si es a media jornada, hasta ese mismo día.
+    iso: (aMedianoche ? ultimo : primero).toISOString().slice(0, 10),
+    hasta: aMedianoche ? `hasta el ${dia(ultimo)}` : `hasta el ${dia(ultimo)} a las ${hora}`,
+    desde: aMedianoche ? `desde el ${dia(primero)}` : 'desde ese momento',
+    desdeCorto: aMedianoche ? `Desde el ${dia(primero)}` : `Desde el ${dia(primero)} a las ${hora}`,
+  };
 })() : null;
-/** «… es de $X COP (…) hasta el 31-dic-2026; desde el 1-ene-2027, $Y COP (trámite UPME $B)»: la verdad todo el año, sin JS. */
+/** Por qué cambia: con la UVT del año nuevo (sube) o porque lo que entra desde el corte se radica el año siguiente y su tasa es menor. */
+const elPorque = cambioDeLaTasa
+  ? cambioDeLaTasa.motivo === 'corte_de_entrada'
+    ? `porque las solicitudes que entran desde entonces se radican en ${cambioDeLaTasa.anio} y para este vehículo la tasa de la UPME de ese año es menor`
+    : 'porque la tasa de la UPME se calcula con la UVT de ese año'
+  : '';
+/** «… es de $X COP (…) hasta el 31-dic-2026; desde el 1-ene-2027, $Y COP (trámite UPME $B), porque …»: la verdad todo el año, sin JS. */
 const lasDosCifras = despues && hastaElCambio
-  ? ` hasta el ${hastaElCambio.ultimo}; desde el ${hastaElCambio.primero}, ${fmt(despues.costoTotal)} COP (trámite UPME ${fmt(despues.costoUPME)}), porque la tasa de la UPME se calcula con la UVT de ese año`
+  ? ` ${hastaElCambio.hasta}; ${hastaElCambio.desde}, ${fmt(despues.costoTotal)} COP (trámite UPME ${fmt(despues.costoUPME)}), ${elPorque}`
   : '';
 /** Los atributos de una cifra que cambia con la tasa: `data-despues` lleva el texto de después del cambio. */
 const conCambio = (texto: string) => (despues ? { 'data-cambio-de-la-tasa': '', 'data-despues': texto } : {});
@@ -88,7 +108,7 @@ const productLd = JSON.stringify({
     '@type': 'Offer',
     priceCurrency: 'COP',
     price: costoTotal.toString(),
-    // La tasa de la UPME cambia con la UVT del año: este precio vale hasta el día antes del cambio (si lo hay por delante del build).
+    // La tasa de la UPME de este vehículo cambia en un instante conocido: este precio vale hasta ese día (si lo hay por delante del build).
     ...(hastaElCambio ? { priceValidUntil: hastaElCambio.iso } : {}),
     availability: 'https://schema.org/InStock',
     url: `https://certiveh.co/vehiculos/${v.slug}/`,
@@ -267,7 +287,7 @@ const faqLd = JSON.stringify({
             </div>
             {despues && hastaElCambio && (
               <div class="m" data-solo-antes-del-cambio>
-                <span>Desde el {hastaElCambio.primero} (UVT de ese año)</span>
+                <span>{hastaElCambio.desdeCorto}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en ' + cambioDeLaTasa.anio + ')' : ' (UVT de ese año)'}</span>
                 <span>{fmt(despues.costoTotal)} COP</span>
               </div>
             )}
@@ -339,8 +359,9 @@ const faqLd = JSON.stringify({
 
   {cambioDeLaTasa && (
     <script is:inline define:vars={{ desdeDeLaTasa: cambioDeLaTasa.ms }}>
-      // La tasa de la UPME cambia con la UVT del año (1-ene-2027 a las 00:00 COT): las cifras marcadas pasan a las de después en
-      // ese instante, con el reloj del navegador, sin esperar al rebuild. Sin JavaScript se quedan las del build.
+      // La tasa de la UPME de este vehículo cambia en un instante conocido (el corte de entrada del 15-dic-2026 a las 12:00 m. o el
+      // 1-ene-2027 a las 00:00 COT): las cifras marcadas pasan a las de después en ese instante, con el reloj del navegador, sin
+      // esperar al rebuild. Sin JavaScript se quedan las del build.
       (function () {
         function aplicar() {
           if (Date.now() < desdeDeLaTasa) return false;
