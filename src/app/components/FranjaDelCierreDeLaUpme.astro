@@ -22,11 +22,20 @@ import {
   DESDE_LA_FRANJA_DEL_CIERRE_MS, HASTA_LA_FRANJA_DEL_CIERRE, HASTA_LA_FRANJA_DEL_CIERRE_MS, CORTE_DEL_CIERRE,
   ENLACE_DE_LA_FRANJA_DEL_CIERRE,
 } from '../../lib/el-cierre-de-la-upme.ts';
+import { DESDE_EL_CODIGO_CIERRE20_MS, HASTA_EL_CODIGO_CIERRE20_MS } from '../../lib/el-codigo-cierre20.ts';
+
+interface Props {
+  /** Si la página monta también la franja de CIERRE20 (BaseLayout): entonces esta se aparta durante su ventana. */
+  conLaFranjaDeCierre20?: boolean;
+}
+const { conLaFranjaDeCierre20 = false } = Astro.props;
+// Durante la ventana de CIERRE20 se ve la franja del código y esta se aparta; donde no va (/exotics, /api-docs) no.
+const apartada = conLaFranjaDeCierre20 ? `, ${DESDE_EL_CODIGO_CIERRE20_MS}, ${HASTA_EL_CODIGO_CIERRE20_MS}` : '';
 
 // «12:00 m.» sin partirse en dos renglones (espacios duros).
 const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE.replace(' m.', '\u00a0m.');
 // Sin el comentario de cabecera: va en el HTML de cada página.
-const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCierreDeLaUpme(window, ${DESDE_LA_FRANJA_DEL_CIERRE_MS}, ${HASTA_LA_FRANJA_DEL_CIERRE_MS});`;
+const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCierreDeLaUpme(window, ${DESDE_LA_FRANJA_DEL_CIERRE_MS}, ${HASTA_LA_FRANJA_DEL_CIERRE_MS}${apartada});`;
 ---
 
 <aside id="cv-cu" class="cv-cu" aria-label="Cierre de la UPME" hidden>

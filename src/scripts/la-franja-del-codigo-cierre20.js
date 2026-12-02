@@ -74,6 +74,11 @@ function laFranjaDelCodigoCierre20(w, desde, hasta) {
   function publicar() {
     pendiente = false;
     var y = el.hidden ? 0 : Math.max(0, alto - (w.scrollY || w.pageYOffset || 0));
+    // Dos franjas (la del cierre de la UPME y la de CIERRE20) comparten --cv-aviso-y y nunca se ven a la vez: la que se
+    // ve se queda con la variable (y la reescribe al tomarla) y la oculta no la pisa con su 0 si es de la otra, sea cual
+    // sea el orden en que disparen sus temporizadores en el mismo instante.
+    if (!el.hidden && w.cvAvisoDe !== el.id) { w.cvAvisoDe = el.id; puesto = null; }
+    if (el.hidden && w.cvAvisoDe && w.cvAvisoDe !== el.id) return;
     if (y === puesto) return;
     puesto = y;
     raiz.style.setProperty('--cv-aviso-y', y + 'px');

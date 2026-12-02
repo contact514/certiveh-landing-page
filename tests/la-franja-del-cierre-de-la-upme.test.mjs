@@ -177,7 +177,7 @@ test('el HTML construido (si hay dist/): la franja oculta en la home, con los in
   // El <script> que va detrás de la franja: desde su apertura hasta la llamada (el código lleva «<», así que no vale [^<]*).
   const fin = html.indexOf("</aside>", html.indexOf("id=\"cv-cu\""));
   const ini = html.indexOf("<script>", fin) + "<script>".length;
-  const m = html.slice(ini, html.indexOf("</script>", ini)).match(/^([\s\S]*laFranjaDelCierreDeLaUpme\(window, (\d+), (\d+)\);)$/);
+  const m = html.slice(ini, html.indexOf("</script>", ini)).match(/^([\s\S]*laFranjaDelCierreDeLaUpme\(window, (\d+), (\d+)(?:, \d+, \d+)?\);)$/);
   assert.ok(m, 'no está el script de la franja en la home');
   assert.equal(Number(m[2]), D);
   assert.equal(Number(m[3]), H);
