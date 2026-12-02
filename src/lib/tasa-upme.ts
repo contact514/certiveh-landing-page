@@ -185,8 +185,11 @@ function anioEnColombia(ms: number): number {
   return new Date(ms - 5 * 60 * 60 * 1000).getUTCFullYear();
 }
 
-/** El año con UVT que corresponde a `a`: él mismo si la tiene; si no, el último anterior que la tenga (o el primero). */
-function conUvt(a: number): number {
+/**
+ * **El año con UVT cargada que corresponde a `a`**: él mismo si la tiene; si no, el último anterior que la tenga (o el primero). Es el
+ * respaldo de todo lo que deriva un año de una fecha (el costo, el ciclo de un comprobante, Finanzas): un año sin UVT nunca lanza aquí.
+ */
+export function anioConUvt(a: number): number {
   const anios = aniosConUvt();
   if (a < anios[0]) return anios[0];
   return UVT_DE_LA_TASA_UPME[a] !== undefined ? a : anios.filter((x) => x <= a).pop() ?? anios[0];
@@ -201,7 +204,7 @@ export function anioEnQueSeRadicaLoQueEntra(instante: Date | string | number): n
   const t = instanteOLanza('anioEnQueSeRadicaLoQueEntra', instante);
   const anio = anioEnColombia(t);
   const corte = CORTES_DE_LA_VENTANA_UPME[anio];
-  return conUvt(corte !== undefined && t > Date.parse(corte) ? anio + 1 : anio);
+  return anioConUvt(corte !== undefined && t > Date.parse(corte) ? anio + 1 : anio);
 }
 
 /**
@@ -354,7 +357,7 @@ export function anioDeLaTasaDelCosto(instanteDeEntrada: Date | string | number, 
   if (sello && typeof sello.entro === 'boolean') {
     const ciclo = Object.keys(CORTES_DE_LA_VENTANA_UPME).map(Number)
       .find((c) => Date.parse(CORTES_DE_LA_VENTANA_UPME[c]) === Date.parse(sello.corte));
-    if (ciclo !== undefined) return conUvt(sello.entro ? ciclo : ciclo + 1);
+    if (ciclo !== undefined) return anioConUvt(sello.entro ? ciclo : ciclo + 1);
   }
   return anioEnQueSeRadicaLoQueEntra(t);
 }
