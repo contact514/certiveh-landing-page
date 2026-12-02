@@ -627,8 +627,8 @@ function Ticker() {
 // la 400 como vigente es citar una norma derogada.
 // La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año; las que llegan
 // fuera de ese plazo «se entienden como no presentadas». Regla de CertiVeh (1-dic-2026): lo que entre pagado y completo
-// antes del 15 de diciembre a las 6:00 p. m. entra en la radicación de ese año; lo que entre después, desde el 1 de febrero.
-// Por eso la cuenta regresiva va contra las 6:00 p. m. del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de
+// antes del 15 de diciembre a las 3:00 p. m. entra en la radicación de ese año; lo que entre después, desde el 1 de febrero.
+// Por eso la cuenta regresiva va contra las 3:00 p. m. del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de
 // ese día, y eso va en la letra pequeña) y, desde ahí, contra el 1 de febrero.
 //
 // ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año,
@@ -639,7 +639,7 @@ const DESFASE_BOGOTA_MS = 5 * 3_600_000;
 function estadoVentanaUpme(ahoraMs: number) {
   const anio = new Date(ahoraMs - DESFASE_BOGOTA_MS).getUTCFullYear();
   const abre = Date.UTC(anio, 1, 1) + DESFASE_BOGOTA_MS;    // 1 de febrero, 00:00 en Bogotá
-  const corte = Date.UTC(anio, 11, 15, 18) + DESFASE_BOGOTA_MS; // 15 de diciembre, 6:00 p. m. en Bogotá: nuestro corte
+  const corte = Date.UTC(anio, 11, 15, 15) + DESFASE_BOGOTA_MS; // 15 de diciembre, 3:00 p. m. en Bogotá: nuestro corte
   if (ahoraMs >= abre && ahoraMs < corte) return { abierta: true, objetivo: corte };
   const reabre = ahoraMs < abre ? abre : Date.UTC(anio + 1, 1, 1) + DESFASE_BOGOTA_MS;
   return { abierta: false, objetivo: reabre };
@@ -678,7 +678,7 @@ function VentanaUPME() {
         <p className="s cv-sec-intro">
           {cerrada
             ? "La UPME recibe solicitudes de certificado del 1 de febrero al 15 de diciembre de cada año. Puedes preparar tu trámite desde ahora y lo radicamos desde el 1 de febrero."
-            : "Si tu trámite está pagado y completo antes del 15 de diciembre a las 6:00 p. m., entra en la radicación de este año; lo que entre después, lo radicamos desde el 1 de febrero. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
+            : "Si tu trámite está pagado y completo antes del 15 de diciembre a las 3:00\u00a0p.\u00a0m., entra en la radicación de este año; lo que entre después, lo radicamos desde el 1 de febrero. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
         </p>
         <p className="clock-k">{cerrada ? "Radicamos de nuevo en" : "Para radicar este año quedan"}</p>
         <div className="clock" role="timer" aria-label={cerrada ? "Tiempo para que volvamos a radicar ante la UPME" : "Tiempo que queda para radicar este año"}>
@@ -693,7 +693,7 @@ function VentanaUPME() {
           <span className="fine">
             {cerrada
               ? "Resolución UPME 563 de 2026 · Hora de Colombia"
-              : "Nuestro corte: 15 de diciembre, 6:00 p. m. · La UPME recibe hasta el final del 15 de diciembre (Resolución UPME 563 de 2026) · Hora de Colombia"}
+              : "Nuestro corte: 15 de diciembre, 3:00\u00a0p.\u00a0m. · La UPME recibe hasta el final del 15 de diciembre (Resolución UPME 563 de 2026) · Hora de Colombia"}
           </span>
           <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>
         </div>

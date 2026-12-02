@@ -8,7 +8,7 @@
  *   laFranjaDelCierreDeLaUpme(window, desdeMs, hastaMs)
  *
  * - Se ve si desde <= ahora < hasta. Fuera, `hidden` (como viene en el HTML). `hasta` es el corte que se
- *   le pide al cliente (el corte: martes 15-dic a las 6:00 p. m. de Colombia): ese instante se apaga sola.
+ *   le pide al cliente (el corte: martes 15-dic a las 3:00 p. m. de Colombia): ese instante se apaga sola.
  * - Si la página sigue abierta, se enciende a la hora de empezar y se apaga sola a la de terminar (temporizador, y se
  *   vuelve a mirar al volver a la pestaña o al salir de la caché de atrás y adelante, que congelan los temporizadores).
  * - Mientras se ve, publica en <html> `--cv-aviso-y`: lo que asoma de la franja por arriba (su alto menos lo bajado,
@@ -19,7 +19,7 @@
  *   Colombia (UTC-5 fijo, sin horario de verano):
  *     · hasta el antepenúltimo día: «Quedan N días» (los días de Colombia que faltan, contando el último);
  *     · el penúltimo: «Mañana es el último día»;
- *     · el último (el día del corte, que es a las 6:00 p. m.): «Hoy, hasta las 6:00 p. m.».
+ *     · el último (el día del corte, que es a las 3:00 p. m.): «Hoy, hasta las 3:00 p. m.».
  *   Se vuelve a mirar al cambiar el día en Colombia (temporizador al siguiente medianoche, 1 ms después). Sin aria-live:
  *   el lector de pantalla lee el texto fijo del <time>.
  */
@@ -35,7 +35,7 @@ function cuentaDelCierre(ahora, hasta) {
   var antes = diaDeColombia(hasta - 1) - diaDeColombia(ahora);
   if (antes >= 2) return 'Quedan ' + (antes + 1) + ' días';
   if (antes === 1) return 'Mañana es el último día';
-  return 'Hoy, hasta las 6:00 p. m.';
+  return 'Hoy, hasta las 3:00 p. m.';
 }
 
 function laFranjaDelCierreDeLaUpme(w, desde, hasta) {

@@ -1,6 +1,6 @@
 /**
- * **La franja del cierre de la UPME se ve del 1 de diciembre al corte del martes 15 a las 6:00 p. m.** (hora de Colombia;
- * `2026-12-01T05:00:00.000Z` incluido, `2026-12-15T23:00:00.000Z` excluido) y se apaga sola.
+ * **La franja del cierre de la UPME se ve del 1 de diciembre al corte del martes 15 a las 3:00 p. m.** (hora de Colombia;
+ * `2026-12-01T05:00:00.000Z` incluido, `2026-12-15T20:00:00.000Z` excluido) y se apaga sola.
  *
  * Corre los MISMOS bytes que van al navegador: `src/scripts/la-franja-del-cierre-de-la-upme.js` (que el componente
  * incrusta tal cual) y, si hay `dist/` (tras el build), el <script> que de verdad quedó en el HTML de la home, con los
@@ -65,19 +65,19 @@ const correr = (codigo, p) => vm.runInNewContext(codigo, { window: p.w });
 const conLaFuente = (p) => correr(`${FUENTE}\nlaFranjaDelCierreDeLaUpme(window, ${D}, ${H});`, p);
 const bogota = (iso) => Date.parse(`${iso}-05:00`);
 
-test('los instantes: del 1-dic 00:00 al corte del 15-dic a las 6:00 p. m. de Colombia, y el corte que se le dice al cliente', () => {
+test('los instantes: del 1-dic 00:00 al corte del 15-dic a las 3:00 p. m. de Colombia, y el corte que se le dice al cliente', () => {
   assert.equal(DESDE_LA_FRANJA_DEL_CIERRE, '2026-12-01T05:00:00.000Z');
-  assert.equal(HASTA_LA_FRANJA_DEL_CIERRE, '2026-12-15T23:00:00.000Z');
-  assert.equal(CORTE_DEL_CIERRE, 'martes 15 de diciembre a las 6:00 p. m.');
-  assert.equal(new Date(H).toISOString(), new Date(bogota('2026-12-15T18:00:00')).toISOString()); // las 6:00 p. m. del 15 en Colombia
+  assert.equal(HASTA_LA_FRANJA_DEL_CIERRE, '2026-12-15T20:00:00.000Z');
+  assert.equal(CORTE_DEL_CIERRE, 'martes 15 de diciembre a las 3:00 p. m.');
+  assert.equal(new Date(H).toISOString(), new Date(bogota('2026-12-15T15:00:00')).toISOString()); // las 3:00 p. m. del 15 en Colombia
 });
 
 for (const [que, ahora, ve] of [
   ['el 30-nov a las 23:59:59.999 de Colombia', D - 1, false],
   ['el 1-dic a las 00:00 de Colombia', D, true],
   ['el jueves 3-dic al mediodía', bogota('2026-12-03T12:00:00'), true],
-  ['el martes 15-dic a las 5:59:59.999 p. m.', H - 1, true],
-  ['el martes 15-dic a las 6:00 p. m.', H, false],
+  ['el martes 15-dic a las 2:59:59.999 p. m.', H - 1, true],
+  ['el martes 15-dic a las 3:00 p. m.', H, false],
   ['el miércoles 9-dic (ya no es fecha de nada)', bogota('2026-12-09T23:59:00'), true],
   ['el 16-dic', bogota('2026-12-16T10:00:00'), false],
 ]) {
@@ -96,8 +96,8 @@ test('la cuenta, por el día de Colombia', () => {
     ['2026-12-03T23:59:00', 'Quedan 13 días'],
     ['2026-12-11T09:00:00', 'Quedan 5 días'],
     ['2026-12-14T00:00:00', 'Mañana es el último día'],
-    ['2026-12-15T00:00:00', 'Hoy, hasta las 6:00 p. m.'],
-    ['2026-12-15T17:59:00', 'Hoy, hasta las 6:00 p. m.'],
+    ['2026-12-15T00:00:00', 'Hoy, hasta las 3:00 p. m.'],
+    ['2026-12-15T14:59:00', 'Hoy, hasta las 3:00 p. m.'],
   ]) {
     const p = pagina({ ahora: bogota(iso) });
     conLaFuente(p);
@@ -105,14 +105,14 @@ test('la cuenta, por el día de Colombia', () => {
   }
 });
 
-test('con la página abierta: cambia la cuenta a medianoche y se apaga sola a las 6:00 p. m. del 15', () => {
+test('con la página abierta: cambia la cuenta a medianoche y se apaga sola a las 3:00 p. m. del 15', () => {
   const p = pagina({ ahora: bogota('2026-12-13T20:00:00') });
   conLaFuente(p);
   assert.equal(p.cuenta.textContent, 'Quedan 3 días');
   p.avanzarA(bogota('2026-12-14T00:00:01'));
   assert.equal(p.cuenta.textContent, 'Mañana es el último día');
   p.avanzarA(bogota('2026-12-15T08:00:00'));
-  assert.equal(p.cuenta.textContent, 'Hoy, hasta las 6:00 p. m.');
+  assert.equal(p.cuenta.textContent, 'Hoy, hasta las 3:00 p. m.');
   assert.equal(p.franja.hidden, false);
   p.avanzarA(H + 1);
   assert.equal(p.franja.hidden, true);
@@ -121,7 +121,7 @@ test('con la página abierta: cambia la cuenta a medianoche y se apaga sola a la
 });
 
 test('al volver a la pestaña dormida después del final, se apaga', () => {
-  const p = pagina({ ahora: bogota('2026-12-15T17:00:00') });
+  const p = pagina({ ahora: bogota('2026-12-15T14:00:00') });
   conLaFuente(p);
   assert.equal(p.franja.hidden, false);
   p.cambiarLaHora(H + 3600000);
@@ -162,9 +162,10 @@ test('al bajar, publica lo que asoma (nunca menos de 0)', () => {
 test('el texto dice la verdad: radicar antes del cierre, nunca el certificado este año, sin descuento', () => {
   // Lo que se pinta: entre el fin del frontmatter y el <style> (el docblock no cuenta).
   const marcado = COMPONENTE.slice(COMPONENTE.indexOf("---", 3) + 3, COMPONENTE.indexOf("<style>"));
-  const html = marcado.replace(/\{CORTE_DEL_CIERRE\}/g, CORTE_DEL_CIERRE);
-  for (const debe of ['La UPME recibe solicitudes hasta el 15 de diciembre.', 'Paga y completa tu trámite antes del martes 15 de diciembre a las 6:00 p. m. para que entre en la radicación de este año',
-    'Lo que entre después lo radicamos desde el 1 de febrero.', 'antes del martes 15 de diciembre a las 6:00 p. m.']) assert.ok(html.includes(debe), debe);
+  const html = marcado.replace(/\{CORTE_EN_LA_FRANJA\}/g, CORTE_DEL_CIERRE);
+  assert.match(COMPONENTE, /const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE\.replace\(' p\. m\.', '\\u00a0p\.\\u00a0m\.'\);/);
+  for (const debe of ['La UPME recibe solicitudes hasta el 15 de diciembre.', 'Paga y completa tu trámite antes del martes 15 de diciembre a las 3:00 p. m. para que entre en la radicación de este año',
+    'Lo que entre después lo radicamos desde el 1 de febrero.', 'antes del martes 15 de diciembre a las 3:00 p. m.']) assert.ok(html.includes(debe), debe);
   assert.doesNotMatch(html, /9 de diciembre|miércoles 9/);
   assert.doesNotMatch(html, /certificado este año|te lo entregamos|garantiz|descuento|BLACK20|—/i);
   assert.match(COMPONENTE, /<aside id="cv-cu"[^>]* hidden>/);

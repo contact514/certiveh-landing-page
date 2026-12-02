@@ -6,14 +6,14 @@
  *
  * Sale en el HTML con `hidden`: la enciende y la apaga el reloj del navegador con el script incrustado justo detrás
  * (`src/scripts/la-franja-del-cierre-de-la-upme.js`), antes de la primera pintura, y se apaga sola en el corte (el martes 15
- * de diciembre a las 6:00 p. m., hora de Colombia). Sin JavaScript no se ve.
+ * de diciembre a las 3:00 p. m., hora de Colombia). Sin JavaScript no se ve.
  *
  * Forma: la de la franja de la Black Week (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco
  * (5,48:1), letra `--cv-small`, sin borde, sin sombra, sin píldora, y la flecha en SVG como la de la barra. Va en el flujo
  * de la página, no fija: al bajar se va con ella y la barra fija sube hasta el borde (`--cv-aviso-y`). Los márgenes
  * laterales son los de la barra, para que el texto quede alineado con el logo.
  *
- * La cuenta («Quedan 15 días», «Mañana es el último día», «Hoy, hasta las 6:00 p. m.») va junto a la línea principal, fuera
+ * La cuenta («Quedan 15 días», «Mañana es el último día», «Hoy, hasta las 3:00 p. m.») va junto a la línea principal, fuera
  * del enlace, en un <time> con el instante del final; sale VACÍA en el HTML y la llena el script antes de la primera
  * pintura. Para un lector de pantalla la cuenta está oculta y el <time> dice una frase fija.
  */
@@ -23,14 +23,16 @@ import {
   ENLACE_DE_LA_FRANJA_DEL_CIERRE,
 } from '../../lib/el-cierre-de-la-upme.ts';
 
+// «3:00 p. m.» sin partirse en dos renglones (espacios duros).
+const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE.replace(' p. m.', '\u00a0p.\u00a0m.');
 // Sin el comentario de cabecera: va en el HTML de cada página.
 const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCierreDeLaUpme(window, ${DESDE_LA_FRANJA_DEL_CIERRE_MS}, ${HASTA_LA_FRANJA_DEL_CIERRE_MS});`;
 ---
 
 <aside id="cv-cu" class="cv-cu" aria-label="Cierre de la UPME" hidden>
   <div class="cv-cu-linea">
-    <a class="cv-cu-enlace" href={ENLACE_DE_LA_FRANJA_DEL_CIERRE} target="_blank" rel="noopener noreferrer"><strong>La UPME recibe solicitudes hasta el 15 de diciembre.</strong> Paga y completa tu trámite antes del {CORTE_DEL_CIERRE} para que entre en la radicación de este año<svg class="cv-cu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-    <time class="cv-cu-fin" datetime={HASTA_LA_FRANJA_DEL_CIERRE}><span class="cv-cu-cuenta" aria-hidden="true"></span><span class="cv-cu-para-lectores">Para entrar en la radicación de este año, antes del {CORTE_DEL_CIERRE}</span></time>
+    <a class="cv-cu-enlace" href={ENLACE_DE_LA_FRANJA_DEL_CIERRE} target="_blank" rel="noopener noreferrer"><strong>La UPME recibe solicitudes hasta el 15 de diciembre.</strong> Paga y completa tu trámite antes del {CORTE_EN_LA_FRANJA} para que entre en la radicación de este año<svg class="cv-cu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    <time class="cv-cu-fin" datetime={HASTA_LA_FRANJA_DEL_CIERRE}><span class="cv-cu-cuenta" aria-hidden="true"></span><span class="cv-cu-para-lectores">Para entrar en la radicación de este año, antes del {CORTE_EN_LA_FRANJA}</span></time>
   </div>
   <p class="cv-cu-letra">Lo que entre después lo radicamos desde el 1 de febrero.</p>
 </aside>
