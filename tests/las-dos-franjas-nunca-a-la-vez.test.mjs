@@ -179,6 +179,19 @@ test('donde no va la franja de CIERRE20 (/exotics: el cierre se monta sin aparta
   assert.deepEqual(p.visibles(), ['cv-cu']);
 });
 
+// H6 de la auditoría (2-dic-2026): lo que hace que el cierre se aparte es UNA prop en BaseLayout. Si alguien la quita al resolver un
+// conflicto, las pruebas de arriba (que corren los scripts a mano) seguirían en verde: por eso se mira el fuente.
+test('🔴 BaseLayout monta el cierre con `conLaFranjaDeCierre20={franjaDelCodigoCierre20}` y la de CIERRE20 solo con la prop', () => {
+  const layout = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+  assert.match(layout, /<FranjaDelCierreDeLaUpme conLaFranjaDeCierre20=\{franjaDelCodigoCierre20\} \/>/, 'el cierre recibe la prop');
+  assert.match(layout, /\{franjaDelCodigoCierre20 && <FranjaDelCodigoCierre20 \/>\}/, 'CIERRE20 solo donde va');
+  assert.equal((layout.match(/<FranjaDelCierreDeLaUpme/g) ?? []).length, 1, 'el cierre se monta una vez');
+  assert.equal((layout.match(/<FranjaDelCodigoCierre20/g) ?? []).length, 1, 'CIERRE20 se monta una vez');
+  // Y la prop llega al script: la llamada del cierre lleva la ventana de CIERRE20 solo cuando la prop viene.
+  const cierre = readFileSync(new URL('../src/app/components/FranjaDelCierreDeLaUpme.astro', import.meta.url), 'utf8');
+  assert.match(cierre, /conLaFranjaDeCierre20 \? `, \$\{DESDE_EL_CODIGO_CIERRE20_MS\}, \$\{HASTA_EL_CODIGO_CIERRE20_MS\}` : ''/);
+});
+
 const HOME = new URL('../dist/index.html', import.meta.url);
 test('en el dist: la home monta las dos ocultas, el cierre con la ventana de CIERRE20 para apartarse, y sus scripts no se pisan', { skip: !existsSync(HOME) && 'sin dist/' }, () => {
   const html = readFileSync(HOME, 'utf8');
