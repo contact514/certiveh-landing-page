@@ -62,7 +62,8 @@ const hastaElCambio = cambioDeLaTasa ? (() => {
     iso: (aMedianoche ? ultimo : primero).toISOString().slice(0, 10),
     hasta: aMedianoche ? `hasta el ${dia(ultimo)}` : `hasta el ${dia(ultimo)} a las ${hora}`,
     desde: aMedianoche ? `desde el ${dia(primero)}` : 'desde ese momento',
-    desdeCorto: aMedianoche ? `Desde el ${dia(primero)}` : `Desde el ${dia(primero)} a las ${hora}`,
+    /** En minúscula, detrás de «Total»: «Total desde el 1-ene-2027». */
+    desdeCortoEnFrase: aMedianoche ? `desde el ${dia(primero)}` : `desde el ${dia(primero)} a las ${hora}`,
   };
 })() : null;
 /** Por qué cambia: con la UVT del año nuevo (sube) o porque lo que entra desde el corte se radica el año siguiente y su tasa es menor. */
@@ -287,7 +288,9 @@ const faqLd = JSON.stringify({
             </div>
             {despues && hastaElCambio && (
               <div class="m" data-solo-antes-del-cambio>
-                <span>{hastaElCambio.desdeCorto}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en ' + cambioDeLaTasa.anio + ')' : ' (tasa UPME de ' + cambioDeLaTasa?.anio + ')'}</span>
+                {/* Pulido (3-dic-2026): «Total desde el …», no «Desde el … (tasa UPME de 2027)»: bajo «Total», la fila se leía como si la
+                    cifra fuera la tasa. Las dos gemelas con el mismo patrón: la UVT («con la tasa UPME de 2027») y el corte («se radica en 2027»). */}
+                <span>Total {hastaElCambio.desdeCortoEnFrase}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en ' + cambioDeLaTasa.anio + ')' : ' (con la tasa UPME de ' + cambioDeLaTasa?.anio + ')'}</span>
                 <span>{fmt(despues.costoTotal)} COP</span>
               </div>
             )}
