@@ -289,8 +289,9 @@ const faqLd = JSON.stringify({
             {despues && hastaElCambio && (
               <div class="m" data-solo-antes-del-cambio>
                 {/* Pulido (3-dic-2026): «Total desde el …», no «Desde el … (tasa UPME de 2027)»: bajo «Total», la fila se leía como si la
-                    cifra fuera la tasa. Las dos gemelas con el mismo patrón: la UVT («con la tasa UPME de 2027») y el corte («se radica en 2027»). */}
-                <span>Total {hastaElCambio.desdeCortoEnFrase}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en ' + cambioDeLaTasa.anio + ')' : ' (con la tasa UPME de ' + cambioDeLaTasa?.anio + ')'}</span>
+                    cifra fuera la tasa. Las dos gemelas con el mismo patrón: la UVT («con la tasa UPME de 2027») y el corte («se radica en 2027»). El año va pegado
+                    con un espacio de no separación: a 390 «2027)» quedaba huérfano en su renglón. */}
+                <span>Total {hastaElCambio.desdeCortoEnFrase}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en\u00a0' + cambioDeLaTasa.anio + ')' : ' (con la tasa UPME de\u00a0' + cambioDeLaTasa?.anio + ')'}</span>
                 <span>{fmt(despues.costoTotal)} COP</span>
               </div>
             )}

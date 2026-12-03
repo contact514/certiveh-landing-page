@@ -13,7 +13,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const FICHA = readFileSync(new URL('../src/pages/vehiculos/[slug].astro', import.meta.url), 'utf8');
 
 test('el fuente de la ficha compone la fila como «Total desde el …» con el motivo entre paréntesis', () => {
-  assert.match(FICHA, /<span>Total \{hastaElCambio\.desdeCortoEnFrase\}\{cambioDeLaTasa\?\.motivo === 'corte_de_entrada' \? ' \(se radica en ' \+ cambioDeLaTasa\.anio \+ '\)' : ' \(con la tasa UPME de ' \+ cambioDeLaTasa\?\.anio \+ '\)'\}<\/span>/);
+  // El año pegado con un espacio de no separación (a 390 «2027)» quedaba huérfano).
+  assert.match(FICHA, /<span>Total \{hastaElCambio\.desdeCortoEnFrase\}\{cambioDeLaTasa\?\.motivo === 'corte_de_entrada' \? ' \(se radica en\\u00a0' \+ cambioDeLaTasa\.anio \+ '\)' : ' \(con la tasa UPME de\\u00a0' \+ cambioDeLaTasa\?\.anio \+ '\)'\}<\/span>/);
   assert.match(FICHA, /desdeCortoEnFrase: aMedianoche \? `desde el \$\{dia\(primero\)\}` : `desde el \$\{dia\(primero\)\} a las \$\{hora\}`/);
   // La forma vieja no vuelve: ni «Desde el» con mayúscula en la fila, ni «(tasa UPME de» sin «con la».
   assert.ok(!/\{hastaElCambio\.desdeCorto\}/.test(FICHA), 'la fila ya no usa `desdeCorto` (empezaba por «Desde el»)');
@@ -32,10 +33,10 @@ test('en dist/, cada fila de después del cambio empieza por «Total desde el» 
   }
   assert.ok(filas.length > 0, 'ningún vehículo con un cambio de tasa por delante en dist/ (el build es de después del 1-ene-2027?)');
   for (const f of filas) {
-    assert.match(f.texto, /^Total desde el \d{1,2}-[a-z]{3}-\d{4}( a las \d{1,2}:\d{2} (a\. m\.|p\. m\.|m\.))? \((se radica en \d{4}|con la tasa UPME de \d{4})\)$/, `${f.slug}: ${f.texto}`);
+    assert.match(f.texto, /^Total desde el \d{1,2}-[a-z]{3}-\d{4}( a las \d{1,2}:\d{2} (a\. m\.|p\. m\.|m\.))? \((se radica en\u00a0\d{4}|con la tasa UPME de\u00a0\d{4})\)$/, `${f.slug}: ${f.texto}`);
     assert.match(f.cifra, /^\$[\d.]+ COP$/, `${f.slug}: ${f.cifra}`);
   }
   // Las dos gemelas salen (el corte de entrada en los tramos que bajan; la UVT en el resto).
-  assert.ok(filas.some((f) => f.texto.includes('(se radica en ')), 'falta la gemela del corte de entrada');
-  assert.ok(filas.some((f) => f.texto.includes('(con la tasa UPME de ')), 'falta la gemela de la UVT');
+  assert.ok(filas.some((f) => f.texto.includes('(se radica en\u00a0')), 'falta la gemela del corte de entrada');
+  assert.ok(filas.some((f) => f.texto.includes('(con la tasa UPME de\u00a0')), 'falta la gemela de la UVT');
 });
