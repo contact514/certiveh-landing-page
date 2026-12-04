@@ -138,7 +138,8 @@ Cada página calcula los beneficios tributarios de ese modelo.
 
 ## Optional
 
-- [Ley de Rescate y el IVA de los carros eléctricos](https://certiveh.co/blog/ley-de-rescate-iva-carros-electricos-hibridos-ley-1715/): qué propone el proyecto de ley y por qué la Ley 1715 no cambia (proyecto en trámite).
+- [Artículo 66 de la Ley de Rescate](https://certiveh.co/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos/): la ponencia quitaría la exclusión del IVA y la deducción en renta de la Ley 1715 a los carros eléctricos e híbridos livianos de uso particular (proyecto en trámite).
+- [Ley de Rescate: el texto radicado y el IVA de los carros eléctricos](https://certiveh.co/blog/ley-de-rescate-iva-carros-electricos-hibridos-ley-1715/): lo que proponía el texto radicado y lo que cambió la ponencia del 2 de diciembre (proyecto en trámite).
 - [Vehículos eléctricos e híbridos elegibles en 2026](https://certiveh.co/blog/vehiculos-electricos-hibridos-elegibles-beneficios-tributarios-2026/)
 - [Resolución UPME 400 de 2026](https://certiveh.co/blog/resolucion-upme-400-2026-ventana-continua-certificado/): antecedente histórico. La 400 eliminó los ciclos y hoy está derogada por la Resolución UPME 563 de 2026.
 - [Programa de aliados](https://certiveh.co/aliados/): para concesionarios y empresas que refieren clientes.
