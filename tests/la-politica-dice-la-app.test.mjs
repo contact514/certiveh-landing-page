@@ -27,6 +27,8 @@ test('🔴 lo nuevo de la 2.4 está', () => {
     'siempre que no tengan un trámite en curso',
     'Wompi y Mercado Pago (pasarelas de pago)',
     'PostHog, Inc. (analítica de producto)',
+    // `analytics.ts` del portal no arranca fuera de *.certiveh.co, y la build de la app no lleva su clave (`.env.app`).
+    'no se usa en las aplicaciones móviles',
     'Google LLC (Firebase Cloud Messaging)',
     '13.2 Transferencia a la UPME y a la DIAN',
     'la solicitud de devolución la remite el propio titular a la DIAN',
