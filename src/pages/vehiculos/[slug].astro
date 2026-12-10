@@ -19,8 +19,8 @@ export async function getStaticPaths() {
 const { vehiculo: v } = Astro.props;
 
 // La tasa UPME con la misma regla de la calculadora y del portal: una sola fuente, `tasa-upme.ts`, la que se cobra en el instante
-// del BUILD. La ficha es estática: si por delante del build hay un cambio de la tasa de ESTE vehículo (el corte de entrada del
-// 15-dic-2026 a las 12:00 m. para los tramos que bajan, o el 1-ene-2027 a las 00:00 COT para el resto), lleva también las cifras de
+// del BUILD. La ficha es estática: si por delante del build hay un cambio de la tasa de ESTE vehículo (el 1-ene-2027 a las 00:00
+// COT; el corte de entrada dejó de ser un cambio el 9-dic-2026, al retirarse la regla de la tasa menor), lleva también las cifras de
 // después en `data-despues` y el script del final las pone en el navegador en ese instante, sin rebuild.
 const fmt = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
 const ahoraDelBuild = new Date();
@@ -46,8 +46,8 @@ const despues = cambioDeLaTasa ? (() => {
 })() : null;
 /**
  * El último instante con la tasa del build y el primero con la de después (hora de Colombia), si hay un cambio por delante. Un cambio
- * a medianoche se dice por días («hasta el 31-dic-2026; desde el 1-ene-2027»); el corte de entrada, con su hora («hasta el 15-dic-2026
- * a las 12:00 m.; desde ese momento»).
+ * a medianoche se dice por días («hasta el 31-dic-2026; desde el 1-ene-2027»); uno a otra hora, con su hora («hasta el … a las …;
+ * desde ese momento»). Hoy solo hay cambios a medianoche.
  */
 const hastaElCambio = cambioDeLaTasa ? (() => {
   const ultimo = new Date(cambioDeLaTasa.ms - 5 * 3600 * 1000 - 1);
@@ -66,12 +66,8 @@ const hastaElCambio = cambioDeLaTasa ? (() => {
     desdeCortoEnFrase: aMedianoche ? `desde el ${dia(primero)}` : `desde el ${dia(primero)} a las ${hora}`,
   };
 })() : null;
-/** Por qué cambia: con la UVT del año nuevo (sube) o porque lo que entra desde el corte se radica el año siguiente y su tasa es menor. */
-const elPorque = cambioDeLaTasa
-  ? cambioDeLaTasa.motivo === 'corte_de_entrada'
-    ? `porque las solicitudes que entran desde entonces se radican en ${cambioDeLaTasa.anio} y para este vehículo la tasa de la UPME de ese año es menor`
-    : 'porque la tasa de la UPME se calcula con la UVT de ese año'
-  : '';
+/** Por qué cambia: con la UVT del año nuevo (el único cambio desde el 9-dic-2026: la regla de la tasa menor se retiró). */
+const elPorque = cambioDeLaTasa ? 'porque la tasa de la UPME se calcula con la UVT de ese año' : '';
 /** «… es de $X COP (…) hasta el 31-dic-2026; desde el 1-ene-2027, $Y COP (trámite UPME $B), porque …»: la verdad todo el año, sin JS. */
 const lasDosCifras = despues && hastaElCambio
   ? ` ${hastaElCambio.hasta}; ${hastaElCambio.desde}, ${fmt(despues.costoTotal)} COP (trámite UPME ${fmt(despues.costoUPME)}), ${elPorque}`
@@ -289,9 +285,9 @@ const faqLd = JSON.stringify({
             {despues && hastaElCambio && (
               <div class="m" data-solo-antes-del-cambio>
                 {/* Pulido (3-dic-2026): «Total desde el …», no «Desde el … (tasa UPME de 2027)»: bajo «Total», la fila se leía como si la
-                    cifra fuera la tasa. Las dos gemelas con el mismo patrón: la UVT («con la tasa UPME de 2027») y el corte («se radica en 2027»). El año va pegado
+                    cifra fuera la tasa. «Total desde el 1-ene-2027 (con la tasa UPME de 2027)»; la gemela del corte («se radica en 2027») se fue con la regla de la tasa menor (9-dic-2026). El año va pegado
                     con un espacio de no separación: a 390 «2027)» quedaba huérfano en su renglón. */}
-                <span>Total {hastaElCambio.desdeCortoEnFrase}{cambioDeLaTasa?.motivo === 'corte_de_entrada' ? ' (se radica en\u00a0' + cambioDeLaTasa.anio + ')' : ' (con la tasa UPME de\u00a0' + cambioDeLaTasa?.anio + ')'}</span>
+                <span>Total {hastaElCambio.desdeCortoEnFrase}{' (con la tasa UPME de\u00a0' + cambioDeLaTasa?.anio + ')'}</span>
                 <span>{fmt(despues.costoTotal)} COP</span>
               </div>
             )}
@@ -363,8 +359,8 @@ const faqLd = JSON.stringify({
 
   {cambioDeLaTasa && (
     <script is:inline define:vars={{ desdeDeLaTasa: cambioDeLaTasa.ms }}>
-      // La tasa de la UPME de este vehículo cambia en un instante conocido (el corte de entrada del 15-dic-2026 a las 12:00 m. o el
-      // 1-ene-2027 a las 00:00 COT): las cifras marcadas pasan a las de después en ese instante, con el reloj del navegador, sin
+      // La tasa de la UPME de este vehículo cambia en un instante conocido (el 1-ene-2027 a las 00:00 COT): las cifras marcadas
+      // pasan a las de después en ese instante, con el reloj del navegador, sin
       // esperar al rebuild. Sin JavaScript se quedan las del build.
       (function () {
         function aplicar() {

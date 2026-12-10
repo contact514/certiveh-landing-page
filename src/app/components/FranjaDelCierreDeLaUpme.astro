@@ -2,25 +2,27 @@
 /**
  * **La franja del cierre de la UPME** (la ventana de 2026 cierra el 15 de diciembre), arriba en todas las páginas que
  * montan la barra del sitio (`Navbar`). La monta `BaseLayout`. Dice la fecha real del cierre y el corte de CertiVeh para entrar
- * en la radicación de este año (`src/lib/el-cierre-de-la-upme.ts`), y nada más: no trae descuento.
+ * en la radicación de este año (`src/lib/el-cierre-de-la-upme.ts`), y en la letra pequeña la urgencia legal (9-dic-2026: el
+ * proyecto de Ley de Rescate, con «podría» y sin prometer protección, con el enlace al artículo del blog) y que la Devolución
+ * de IVA sigue. No trae descuento.
  *
  * Sale en el HTML con `hidden`: la enciende y la apaga el reloj del navegador con el script incrustado justo detrás
- * (`src/scripts/la-franja-del-cierre-de-la-upme.js`), antes de la primera pintura, y se apaga sola en el corte (el martes 15
- * de diciembre a las 12:00 m., hora de Colombia). Sin JavaScript no se ve.
+ * (`src/scripts/la-franja-del-cierre-de-la-upme.js`), antes de la primera pintura, y se apaga sola en el corte (el 15 de
+ * diciembre a las 00:00, hora de Colombia: el lunes 14 a las 11:59 p. m.). Sin JavaScript no se ve.
  *
  * Forma: la de la franja de la Black Week (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco
  * (5,48:1), letra `--cv-small`, sin borde, sin sombra, sin píldora, y la flecha en SVG como la de la barra. Va en el flujo
  * de la página, no fija: al bajar se va con ella y la barra fija sube hasta el borde (`--cv-aviso-y`). Los márgenes
  * laterales son los de la barra, para que el texto quede alineado con el logo.
  *
- * La cuenta («Quedan 14 días», «Mañana es el último día», «Hoy, hasta las 12:00 m.») va junto a la línea principal, fuera
+ * La cuenta («Quedan 14 días», «Mañana es el último día», «Hoy es el último día») va junto a la línea principal, fuera
  * del enlace, en un <time> con el instante del final; sale VACÍA en el HTML y la llena el script antes de la primera
  * pintura. Para un lector de pantalla la cuenta está oculta y el <time> dice una frase fija.
  */
 import laFranja from '../../scripts/la-franja-del-cierre-de-la-upme.js?raw';
 import {
   DESDE_LA_FRANJA_DEL_CIERRE_MS, HASTA_LA_FRANJA_DEL_CIERRE, HASTA_LA_FRANJA_DEL_CIERRE_MS, CORTE_DEL_CIERRE,
-  ENLACE_DE_LA_FRANJA_DEL_CIERRE,
+  ENLACE_DE_LA_FRANJA_DEL_CIERRE, ENLACE_DEL_ARTICULO_66,
 } from '../../lib/el-cierre-de-la-upme.ts';
 import { DESDE_EL_CODIGO_CIERRE20_MS, HASTA_EL_CODIGO_CIERRE20_MS } from '../../lib/el-codigo-cierre20.ts';
 
@@ -32,8 +34,8 @@ const { conLaFranjaDeCierre20 = false } = Astro.props;
 // Durante la ventana de CIERRE20 se ve la franja del código y esta se aparta; donde no va (/exotics, /api-docs) no.
 const apartada = conLaFranjaDeCierre20 ? `, ${DESDE_EL_CODIGO_CIERRE20_MS}, ${HASTA_EL_CODIGO_CIERRE20_MS}` : '';
 
-// «12:00 m.» sin partirse en dos renglones (espacios duros).
-const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE.replace(' m.', '\u00a0m.');
+// «11:59 p. m.» sin partirse en dos renglones (espacios duros).
+const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE.replace('11:59 p. m.', '11:59\u00a0p.\u00a0m.');
 // Sin el comentario de cabecera: va en el HTML de cada página.
 const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCierreDeLaUpme(window, ${DESDE_LA_FRANJA_DEL_CIERRE_MS}, ${HASTA_LA_FRANJA_DEL_CIERRE_MS}${apartada});`;
 ---
@@ -43,7 +45,7 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCier
     <a class="cv-cu-enlace" href={ENLACE_DE_LA_FRANJA_DEL_CIERRE} target="_blank" rel="noopener noreferrer"><strong>La UPME recibe solicitudes hasta el 15 de diciembre.</strong> Paga y completa tu trámite antes del {CORTE_EN_LA_FRANJA} para que entre en la radicación de este año<svg class="cv-cu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
     <time class="cv-cu-fin" datetime={HASTA_LA_FRANJA_DEL_CIERRE}><span class="cv-cu-cuenta" aria-hidden="true"></span><span class="cv-cu-para-lectores">Para entrar en la radicación de este año, antes del {CORTE_EN_LA_FRANJA}</span></time>
   </div>
-  <p class="cv-cu-letra">Lo que entre después lo radicamos desde el 1 de febrero.</p>
+  <p class="cv-cu-letra">El Congreso discute una ley que podría quitar estos beneficios: con tu certificado UPME emitido antes, tu caso queda mejor parado. <a class="cv-cu-mas" href={ENLACE_DEL_ARTICULO_66}>Qué dice el proyecto</a>. La Devolución de IVA (5% del valor del vehículo) sigue disponible.</p>
 </aside>
 <script is:inline set:html={encender}></script>
 
@@ -75,6 +77,8 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCier
     overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
   }
   .cv-cu-letra { margin: 0; padding: 0; font-weight: 400; color: #fff; text-wrap: pretty; }
+  .cv-cu-mas { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; border-radius: var(--cv-r); }
+  .cv-cu-mas:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   /* Los mismos márgenes que la barra (Navbar): 48, 32 y 20 px. */
   @media (max-width: 1400px) { .cv-cu { padding-inline: 32px; } }
   @media (max-width: 1100px) { .cv-cu { padding-inline: 20px; } }

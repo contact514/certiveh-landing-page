@@ -704,7 +704,7 @@ function WhatsAppFAB() {
 export default function EmpresasLanding({ tarifaDelBuild, instanteDelBuild }: { tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
-  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el corte del 15-dic y el 1-ene-2027).
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el 1-ene-2027).
   const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   useEntradas();
   return (

@@ -3,7 +3,7 @@
  *
  * Bajo «Total», una fila «Desde el 1-ene-2027 (tasa UPME de 2027)  $1.333.878 COP» invitaba a leer la cifra como la tasa de la
  * UPME. Las dos gemelas con el mismo patrón: la de la UVT («Total desde el 1-ene-2027 (con la tasa UPME de 2027)») y la del corte
- * de entrada («Total desde el 15-dic-2026 a las 12:00 m. (se radica en 2027)»). Se mira el fuente de la ficha y, si hay `dist/`
+ * de entrada («Total desde el … (se radica en 2027)»; desde el 9-dic-2026 no sale: la regla de la tasa menor se retiró). Se mira el fuente de la ficha y, si hay `dist/`
  * (tras el build), lo que de verdad quedó en el HTML de cada vehículo con un cambio por delante.
  */
 import { test } from 'node:test';
@@ -14,7 +14,7 @@ const FICHA = readFileSync(new URL('../src/pages/vehiculos/[slug].astro', import
 
 test('el fuente de la ficha compone la fila como «Total desde el …» con el motivo entre paréntesis', () => {
   // El año pegado con un espacio de no separación (a 390 «2027)» quedaba huérfano).
-  assert.match(FICHA, /<span>Total \{hastaElCambio\.desdeCortoEnFrase\}\{cambioDeLaTasa\?\.motivo === 'corte_de_entrada' \? ' \(se radica en\\u00a0' \+ cambioDeLaTasa\.anio \+ '\)' : ' \(con la tasa UPME de\\u00a0' \+ cambioDeLaTasa\?\.anio \+ '\)'\}<\/span>/);
+  assert.match(FICHA, /<span>Total \{hastaElCambio\.desdeCortoEnFrase\}\{' \(con la tasa UPME de\\u00a0' \+ cambioDeLaTasa\?\.anio \+ '\)'\}<\/span>/);
   assert.match(FICHA, /desdeCortoEnFrase: aMedianoche \? `desde el \$\{dia\(primero\)\}` : `desde el \$\{dia\(primero\)\} a las \$\{hora\}`/);
   // La forma vieja no vuelve: ni «Desde el» con mayúscula en la fila, ni «(tasa UPME de» sin «con la».
   assert.ok(!/\{hastaElCambio\.desdeCorto\}/.test(FICHA), 'la fila ya no usa `desdeCorto` (empezaba por «Desde el»)');
@@ -36,7 +36,7 @@ test('en dist/, cada fila de después del cambio empieza por «Total desde el» 
     assert.match(f.texto, /^Total desde el \d{1,2}-[a-z]{3}-\d{4}( a las \d{1,2}:\d{2} (a\. m\.|p\. m\.|m\.))? \((se radica en\u00a0\d{4}|con la tasa UPME de\u00a0\d{4})\)$/, `${f.slug}: ${f.texto}`);
     assert.match(f.cifra, /^\$[\d.]+ COP$/, `${f.slug}: ${f.cifra}`);
   }
-  // Las dos gemelas salen (el corte de entrada en los tramos que bajan; la UVT en el resto).
-  assert.ok(filas.some((f) => f.texto.includes('(se radica en\u00a0')), 'falta la gemela del corte de entrada');
+  // Desde el 9-dic-2026 (la regla de la tasa menor se retiró) el único cambio por delante es la UVT del 1-ene: la gemela del corte no sale.
+  assert.ok(filas.every((f) => !f.texto.includes('(se radica en\u00a0')), 'la gemela del corte de entrada no debería salir: la regla de la tasa menor se retiró el 9-dic-2026');
   assert.ok(filas.some((f) => f.texto.includes('(con la tasa UPME de\u00a0')), 'falta la gemela de la UVT');
 });

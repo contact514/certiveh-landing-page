@@ -101,12 +101,12 @@ function comprobar(p, t, que = '') {
   assert.equal(p.variables['--cv-aviso-y'], `${toca ? ALTO[toca] : 0}px`, `--cv-aviso-y ${iso}`);
 }
 
-test('las ventanas: CIERRE20 cae entera dentro de la del cierre y la parte en dos', () => {
+test('las ventanas: CIERRE20 cae dentro de la del cierre y las dos terminan en el MISMO instante (el corte, 15-dic 00:00 COT; 9-dic-2026)', () => {
   assert.equal(new Date(CU_D).toISOString(), '2026-12-01T05:00:00.000Z');
-  assert.equal(new Date(CU_H).toISOString(), '2026-12-15T17:00:00.000Z');
+  assert.equal(new Date(CU_H).toISOString(), '2026-12-15T05:00:00.000Z');
   assert.equal(new Date(C20_D).toISOString(), '2026-12-11T16:30:00.000Z');
   assert.equal(new Date(C20_H).toISOString(), '2026-12-15T05:00:00.000Z');
-  assert.ok(CU_D < C20_D && C20_H < CU_H);
+  assert.ok(CU_D < C20_D && C20_H === CU_H);
 });
 
 const BORDES = [CU_D, C20_D, C20_H, CU_H];
@@ -118,15 +118,14 @@ for (const borde of BORDES) {
   });
 }
 
-test('el viernes 11 a las 11:30 y el martes 15 a las 00:00 en punto siempre hay una (sin hueco)', () => {
-  for (const t of [C20_D, C20_H]) {
-    const p = cargar(pagina(t));
-    assert.equal(p.visibles().length, 1, new Date(t).toISOString());
-  }
+test('el viernes 11 a las 11:30 hay una (sin hueco); el martes 15 a las 00:00 en punto es el corte y ya no hay ninguna (9-dic-2026)', () => {
+  assert.equal(cargar(pagina(C20_D)).visibles().length, 1, new Date(C20_D).toISOString());
   assert.deepEqual(cargar(pagina(C20_D - 1)).visibles(), ['cv-cu']);
   assert.deepEqual(cargar(pagina(C20_D)).visibles(), ['cv-c20']);
   assert.deepEqual(cargar(pagina(C20_H - 1)).visibles(), ['cv-c20']);
-  assert.deepEqual(cargar(pagina(C20_H)).visibles(), ['cv-cu']);
+  // Las dos terminan en el mismo instante (el corte de CertiVeh): desde ahí no se ve ninguna, ni la del cierre.
+  assert.deepEqual(cargar(pagina(C20_H)).visibles(), []);
+  assert.deepEqual(cargar(pagina(CU_H)).visibles(), []);
 });
 
 for (const [nombre, c20Primero, alReves] of [

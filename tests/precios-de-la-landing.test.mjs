@@ -136,17 +136,21 @@ test('la tasa de la landing cambia a la UVT 2027 el 1-ene-2027 a las 00:00 COT',
   assert.throws(() => tasaUpme(120_000_000, 'no es una fecha'));
 });
 
-// ── 2-dic-2026 · Desde el corte de entrada (15-dic 12:00 m. COT) la landing dice la MENOR de las dos tasas, solo asegurada (decisión de Julian).
-test('la tasa de la landing desde el corte: los tramos que bajan dicen la de 2027; los que suben y la zona gris, la de 2026', () => {
-  const CORTE = '2026-12-15T12:00:00-05:00', TRAS = '2026-12-15T12:00:00.001-05:00', VENTANA = '2026-12-20T10:00:00-05:00';
-  assert.equal(tasaUpme(89_000_000, CORTE), 701_812);
-  assert.equal(tasaUpme(89_000_000, TRAS), 373_009);
-  assert.equal(tasaUpme(89_000_000, VENTANA), 373_009);
-  assert.equal(tasaUpme(15_000_000, VENTANA), 66_808);
-  assert.equal(tasaUpme(44_000_000, VENTANA), 189_288);
-  assert.equal(tasaUpme(120_000_000, VENTANA), 701_812);
-  assert.equal(tasaUpme(15_200_000, VENTANA), 178_072); // zona gris: espera a la UVT oficial
-  assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoUPME, 373_009);
-  assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoTotal, 373_009 + 494_000 + 93_860);
-  assert.equal(cotizacionDeGas(89_000_000, T3, VENTANA).costoUPME, 373_009);
+// ── 9-dic-2026 · La regla de la tasa MENOR (2-dic) se RETIRÓ: desde el corte no se crea ni se paga ningún UPME. La landing cobra la de 2026
+// hasta el 31-dic a las 23:59:59 y la de 2027 desde el 1-ene, en TODOS los tramos (también los que bajan).
+test('la tasa de la landing: la de 2026 hasta el 31-dic en todos los tramos (el corte de entrada no la cambia); la de 2027 desde el 1-ene', () => {
+  const CORTE = '2026-12-15T00:00:00-05:00', TRAS = '2026-12-15T00:00:00.001-05:00', VENTANA = '2026-12-20T10:00:00-05:00', ULTIMO = '2026-12-31T23:59:59-05:00', ENERO = '2027-01-01T00:00:00-05:00';
+  for (const i of [CORTE, TRAS, VENTANA, ULTIMO]) {
+    assert.equal(tasaUpme(89_000_000, i), 701_812, i);
+    assert.equal(tasaUpme(15_000_000, i), 178_072, i);
+    assert.equal(tasaUpme(44_000_000, i), 350_906, i);
+    assert.equal(tasaUpme(120_000_000, i), 701_812, i);
+  }
+  assert.equal(tasaUpme(89_000_000, ENERO), 373_009);
+  assert.equal(tasaUpme(15_000_000, ENERO), 66_808);
+  assert.equal(tasaUpme(120_000_000, ENERO), 746_018);
+  assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoUPME, 701_812);
+  assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoTotal, 701_812 + 494_000 + 93_860);
+  assert.equal(cotizacionDeGas(89_000_000, T3, VENTANA).costoUPME, 701_812);
+  assert.equal(cotizacionDeGas(89_000_000, T3, ENERO).costoUPME, 373_009);
 });

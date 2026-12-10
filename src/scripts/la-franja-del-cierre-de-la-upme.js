@@ -8,7 +8,7 @@
  *   laFranjaDelCierreDeLaUpme(window, desdeMs, hastaMs, apartadaDesdeMs, apartadaHastaMs)
  *
  * - Se ve si desde <= ahora < hasta. Fuera, `hidden` (como viene en el HTML). `hasta` es el corte que se
- *   le pide al cliente (el corte: martes 15-dic a las 12:00 m. de Colombia): ese instante se apaga sola.
+ *   le pide al cliente (el corte: el 15-dic a las 00:00 de Colombia, el lunes 14 a las 11:59 p. m.): ese instante se apaga sola.
  * - Se APARTA (oculta) si apartadaDesde <= ahora < apartadaHasta: la ventana del código CIERRE20 (11-dic 11:30 a. m. al
  *   14-dic 11:59:59 p. m. de Colombia), en la que se ve la franja de CIERRE20 en su sitio. Las dos nunca se ven a la vez,
  *   y en las fronteras no queda un instante sin ninguna. Sin los dos últimos argumentos (o sin la franja de CIERRE20 en
@@ -21,10 +21,10 @@
  * - Como los demás botones al portal, conserva las UTM con que llegó la visita; si no trae, lleva las suyas.
  * - La cuenta (el <span> visible dentro del <time>, vacío en el HTML) la escribe `cuentaDelCierre`, por la FECHA de
  *   Colombia (UTC-5 fijo, sin horario de verano):
- *     · hasta el antepenúltimo día: «Quedan N días» (los días de Colombia que faltan hasta el del corte; cuadra con los días
- *       del reloj de la ventana, que cuenta hasta las 12:00 m. del 15);
+ *     · hasta el antepenúltimo día: «Quedan N días» (los días de Colombia que faltan hasta el último, el lunes 14; cuadra con
+ *       los días del reloj de la ventana, que cuenta hasta las 00:00 del 15);
  *     · el penúltimo: «Mañana es el último día»;
- *     · el último (el día del corte, que es a las 12:00 m.): «Hoy, hasta las 12:00 m.».
+ *     · el último (el lunes 14, hasta las 11:59 p. m.): «Hoy es el último día».
  *   Se vuelve a mirar al cambiar el día en Colombia (temporizador al siguiente medianoche, 1 ms después). Sin aria-live:
  *   el lector de pantalla lee el texto fijo del <time>.
  */
@@ -40,7 +40,7 @@ function cuentaDelCierre(ahora, hasta) {
   var antes = diaDeColombia(hasta - 1) - diaDeColombia(ahora);
   if (antes >= 2) return 'Quedan ' + antes + ' días';
   if (antes === 1) return 'Mañana es el último día';
-  return 'Hoy, hasta las 12:00 m.';
+  return 'Hoy es el último día';
 }
 
 function laFranjaDelCierreDeLaUpme(w, desde, hasta, apartadaDesde, apartadaHasta) {

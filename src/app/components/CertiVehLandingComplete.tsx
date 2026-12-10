@@ -626,10 +626,10 @@ function Ticker() {
 // ⚠️ La 563 (5-ago-2026) DEROGÓ la 400 de 2026 y la 135 de 2025 y mantuvo la misma ventana. Citar
 // la 400 como vigente es citar una norma derogada.
 // La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año; las que llegan
-// fuera de ese plazo «se entienden como no presentadas». Regla de CertiVeh (1-dic-2026): lo que entre pagado y completo
-// antes del 15 de diciembre a las 12:00 m. entra en la radicación de ese año; lo que entre después, desde el 1 de febrero.
-// Por eso la cuenta regresiva va contra las 12:00 m. del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de
-// ese día) y, desde ahí, contra el 1 de febrero.
+// fuera de ese plazo «se entienden como no presentadas». Regla de CertiVeh (9-dic-2026): lo que entre pagado y completo
+// antes del 15 de diciembre a las 00:00 (el lunes 14 a las 11:59 p. m.) entra en la radicación de ese año. Por eso la cuenta
+// regresiva va contra las 00:00 del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de ese día). Desde ahí NO hay
+// cuenta ni «radicamos de nuevo en»: solo el hecho (cerrada hasta el 1 de febrero) y que la Devolución de IVA sigue.
 //
 // ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año,
 // 11, 15)` un visitante en Madrid veía cerrar la ventana seis horas antes que la UPME. Colombia
@@ -639,7 +639,7 @@ const DESFASE_BOGOTA_MS = 5 * 3_600_000;
 function estadoVentanaUpme(ahoraMs: number) {
   const anio = new Date(ahoraMs - DESFASE_BOGOTA_MS).getUTCFullYear();
   const abre = Date.UTC(anio, 1, 1) + DESFASE_BOGOTA_MS;    // 1 de febrero, 00:00 en Bogotá
-  const corte = Date.UTC(anio, 11, 15, 12) + DESFASE_BOGOTA_MS; // 15 de diciembre, 12:00 m. en Bogotá: nuestro corte
+  const corte = Date.UTC(anio, 11, 15, 0) + DESFASE_BOGOTA_MS; // 15 de diciembre, 00:00 en Bogotá: nuestro corte (el lunes 14 a las 11:59 p. m.)
   if (ahoraMs >= abre && ahoraMs < corte) return { abierta: true, objetivo: corte };
   const reabre = ahoraMs < abre ? abre : Date.UTC(anio + 1, 1, 1) + DESFASE_BOGOTA_MS;
   return { abierta: false, objetivo: reabre };
@@ -673,22 +673,26 @@ function VentanaUPME() {
     <section id="ventana-upme" className="win" aria-labelledby="ventana-upme-titulo">
       <div className="h-wrap">
         <h2 id="ventana-upme-titulo" className="h-h2 cv-sec-title">
-          {cerrada ? <>Lo que entre ahora lo radicamos desde el 1 de febrero</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
+          {cerrada ? <>Ventana de la UPME cerrada hasta el 1 de febrero</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
         </h2>
         <p className="s cv-sec-intro">
           {cerrada
-            ? "La UPME recibe solicitudes de certificado del 1 de febrero al 15 de diciembre de cada año. Puedes preparar tu trámite desde ahora y lo radicamos desde el 1 de febrero."
-            : "Si tu trámite está pagado y completo antes del 15 de diciembre a las 12:00\u00a0m., entra en la radicación de este año; lo que entre después, lo radicamos desde el 1 de febrero. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
+            ? "La UPME recibe solicitudes de certificado del 1 de febrero al 15 de diciembre de cada año. Mientras tanto no se puede empezar un trámite del certificado UPME; la Devolución de IVA (5% del valor del vehículo) sigue disponible."
+            : "Si tu trámite está pagado y completo antes del lunes 14 de diciembre a las 11:59\u00a0p.\u00a0m., entra en la radicación de este año. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
         </p>
-        <p className="clock-k">{cerrada ? "Radicamos de nuevo en" : "Para radicar este año quedan"}</p>
-        <div className="clock" role="timer" aria-label={cerrada ? "Tiempo para que volvamos a radicar ante la UPME" : "Tiempo que queda para radicar este año"}>
-          {unidades.map((u) => (
-            <div key={u.label}><b>{pad(u.val)}</b><span>{u.label}</span></div>
-          ))}
-        </div>
+        {!cerrada && (
+          <>
+            <p className="clock-k">Para radicar este año quedan</p>
+            <div className="clock" role="timer" aria-label="Tiempo que queda para radicar este año">
+              {unidades.map((u) => (
+                <div key={u.label}><b>{pad(u.val)}</b><span>{u.label}</span></div>
+              ))}
+            </div>
+          </>
+        )}
         <div className="acts">
           <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">
-            {cerrada ? "Preparar mi trámite ahora" : "Empezar mi trámite ahora"} <Arr />
+            {cerrada ? "Pedir mi Devolución de IVA" : "Empezar mi trámite ahora"} <Arr />
           </a>
           <span className="fine">Resolución UPME 563 de 2026 · Hora de Colombia</span>
           <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>
@@ -1730,7 +1734,7 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
 export default function CertiVehLandingComplete({ portalUrl = "https://portal.certiveh.co", tarifaDelBuild, instanteDelBuild }: { portalUrl?: string; tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
-  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el corte del 15-dic y el 1-ene-2027).
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el 1-ene-2027).
   const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   const [showUrgencyModal, setShowUrgencyModal] = useState(false);
   useEntradas();

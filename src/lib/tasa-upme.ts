@@ -18,19 +18,16 @@
  *
  * Las cifras salen SIN escalar: `scaleCop` (el divisor de precios del ambiente de pruebas) vive en cada orilla.
  *
- * ── Las decisiones de Julian (1 y 2-dic-2026) ──
+ * ── Las decisiones de Julian (1, 2 y 9-dic-2026) ──
  *
  *  1. Lo que se COBRA y se factura como ingreso para terceros (`laTasaCobradaEn`): la tasa con la UVT del año del instante en que
  *     el servidor inicia el cobro (`CAMBIOS_DE_LA_TASA_UPME`): hasta el 31-dic-2026 a las 23:59:59 COT la UVT 2026 y desde el
- *     1-ene-2027 a las 00:00 COT la UVT 2027... SALVO lo que entra desde el corte de entrada (`CORTES_DE_LA_VENTANA_UPME`, 15-dic-2026
- *     a las 12:00 m. COT) hasta el 31-dic, que se radica el año siguiente: a eso se le cobra **la MENOR** de las dos tasas (2-dic-2026:
- *     «siempre cobrarle el valor menor, solo si te aseguras de que en realidad va a pagar menos»). Si la de 2027 es mayor, se cobra la
- *     de 2026 y la diferencia la pone CertiVeh; si es menor (los tres tramos que bajan), se cobra la de 2027, y solo si está ASEGURADA
- *     (`tasaAseguradaConUvtDe`: con la UVT oficial, o con el margen de un proyecto). Lo que se pagó con la de 2026 no paga más.
+ *     1-ene-2027 a las 00:00 COT la UVT 2027. Nada más. (La regla del 2-dic «la MENOR de las dos desde el corte» se RETIRÓ el
+ *     9-dic-2026, decisión de Julian, junto con su devolución por la tasa menor: desde el corte no se crea ni se paga ningún
+ *     trámite UPME, así que no hay a quién aplicársela.)
  *  2. Lo que CUESTA (Gross Profit, Finanzas): la tasa del año en que se radica. Lo que «entra» (pagado y sin nada pendiente
- *     del cliente) desde el corte de entrada se radica el año siguiente (`anioDeLaTasaDelCosto`).
- *  3. Quien pagó la tasa de 2026 y se radica en 2027 con una tasa MENOR recibe la diferencia con una nota crédito (el panel:
- *     `tasaRealDeLaNota` y la cola de devoluciones por la tasa menor). Nunca paga más.
+ *     del cliente) desde el corte de entrada (`CORTES_DE_LA_VENTANA_UPME`, el 15-dic-2026 a las 00:00 COT desde el 9-dic) se
+ *     radica el año siguiente (`anioDeLaTasaDelCosto`).
  */
 
 /** Una UVT. `oficial: false` = la cifra de un PROYECTO de resolución: se cobra con ella, pero el 010 no la acepta. */
@@ -42,23 +39,12 @@ export interface UvtDeUnAnio {
 
 /**
  * **La UVT de cada año. ÚNICO sitio donde se cambia.** Cuando la DIAN firme la de 2027: su cifra, `oficial: true` y la
- * resolución en `fuente` (y `scripts/copiar-la-tasa-upme.sh`). Con `oficial: true` la acepta también el formulario 010 y la
- * tasa menor se asegura con el borde exacto (`uvtPisoDeLaTasa`).
+ * resolución en `fuente` (y `scripts/copiar-la-tasa-upme.sh`). Con `oficial: true` la acepta también el formulario 010.
  */
 export const UVT_DE_LA_TASA_UPME: Readonly<Record<number, UvtDeUnAnio>> = {
   2026: { cop: 52_374, oficial: true, fuente: 'Res. DIAN 000238 del 15-dic-2025' },
   2027: { cop: 55_673, oficial: false, fuente: 'Proyecto de resolución DIAN del 25-nov-2026 (comentarios hasta el 4-dic-2026)' },
 };
-
-/**
- * **El margen con que se asegura el tramo más barato mientras la UVT sea de un PROYECTO** (Julian, 2-dic-2026: «solo si te
- * aseguras de que en realidad va a pagar menos»). La tasa del año siguiente solo se cobra si el vehículo cae en su tramo también
- * con una UVT un 1 % menor que la del proyecto (`uvtPisoDeLaTasa`): así, si la DIAN fija la cifra algo más baja y el borde se
- * corre, el vehículo sigue en el tramo barato y el cliente paga de verdad menos. Con la UVT oficial el margen es cero.
- * Con el proyecto de 2027 ($55.673 → piso $55.116) las zonas que ESPERAN a la UVT oficial son $15.156.900 a $15.310.074,
- * $45.525.816 a $45.985.897 y $91.051.632 a $91.971.795 (se les cobra la de 2026 y, radicadas en 2027, se les devuelve).
- */
-export const MARGEN_DE_LA_UVT_EN_PROYECTO = 0.01;
 
 /**
  * **Desde qué instante se COBRA con la UVT de cada año** (ISO con zona, incluido). La primera fila cubre también todo lo
@@ -71,13 +57,13 @@ export const CAMBIOS_DE_LA_TASA_UPME: ReadonlyArray<{ readonly anio: number; rea
 ];
 
 /**
- * **El corte de ENTRADA de cada ciclo** (decisión definitiva de Julian del 1-dic-2026; la UPME cierra el 15-dic a medianoche). Lo
- * que «entra» desde aquí se radica el año siguiente: su COSTO es la tasa de ese año y se le COBRA la menor de las dos (decisión 1).
- * Si el freno del robot (`app_settings.upme_cierre_de_la_ventana`) usa otro instante, este manda; el sello del freno
- * (`entro_para_la_ventana`) solo cuenta si es de ESTE corte.
+ * **El corte de ENTRADA de cada ciclo** (decisión de Julian del 9-dic-2026: la medianoche del lunes 14 de diciembre; la UPME cierra
+ * el 15-dic a medianoche). Lo que «entra» desde aquí se radica el año siguiente: su COSTO es la tasa de ese año (decisión 2). Es el
+ * MISMO instante que `app_settings.upme_cierre_de_la_ventana.corte` (`2026-12-15T05:00:00Z`): el sello del freno
+ * (`entro_para_la_ventana`) solo cuenta si es de ESTE corte, así que los dos se mueven a la par.
  */
 export const CORTES_DE_LA_VENTANA_UPME: Readonly<Record<number, string>> = {
-  2026: '2026-12-15T12:00:00-05:00', // Julian, 1-dic-2026 (definitiva): el corte de entrada, a las 12:00 m. COT.
+  2026: '2026-12-15T00:00:00-05:00', // Julian, 9-dic-2026: el corte de entrada, el 15-dic a las 00:00 COT (lunes 14 a las 11:59:59 p. m.).
 };
 
 /**
@@ -115,16 +101,6 @@ export function uvtDeLaTasa(anio: number): number {
   return u.cop;
 }
 
-/**
- * **La UVT con que se ASEGURA el tramo de un año**: la oficial tal cual; la de un proyecto, un `MARGEN_DE_LA_UVT_EN_PROYECTO`
- * por debajo (redondeada al peso hacia abajo). Solo clasifica el vehículo en su tramo; el importe se calcula siempre con la UVT real.
- */
-export function uvtPisoDeLaTasa(anio: number): number {
-  const u = UVT_DE_LA_TASA_UPME[anio];
-  if (u === undefined) throw new Error(`No hay UVT de ${anio} en UVT_DE_LA_TASA_UPME (tasa-upme.ts).`);
-  return u.oficial ? u.cop : Math.floor(u.cop * (1 - MARGEN_DE_LA_UVT_EN_PROYECTO));
-}
-
 /** Los años con UVT OFICIAL, en orden (el formulario 010 solo acepta estos). */
 export function aniosConUvtOficial(): number[] {
   return Object.keys(UVT_DE_LA_TASA_UPME).map(Number).filter((a) => UVT_DE_LA_TASA_UPME[a].oficial).sort((a, b) => a - b);
@@ -150,25 +126,9 @@ export function tasaUpmeConUvtDe(valorSinIva: number, anio: number): number {
   return Math.round(pagoEnUvt(valorSinIva / uvt) * uvt);
 }
 
-/**
- * **La tasa de `anio` que se da por SEGURA para un valor**: el tramo se decide con la UVT piso (`uvtPisoDeLaTasa`) y el importe
- * con la UVT real. Con la UVT oficial es `tasaUpmeConUvtDe`; con la de un proyecto, un vehículo cerca del borde de arriba de un
- * tramo cae al tramo siguiente (más caro), y por eso la tasa menor no se le cobra hasta que la UVT sea oficial.
- */
-export function tasaAseguradaConUvtDe(valorSinIva: number, anio: number): number {
-  const uvt = uvtDeLaTasa(anio);
-  return Math.round(pagoEnUvt(valorSinIva / uvtPisoDeLaTasa(anio)) * uvt);
-}
-
 /** Los bordes de los tramos (en pesos) con la UVT de `anio`: 1,2 / 3,4 / 6,7 / 13,4 UVT y el inicio de la fórmula. */
 export function bordesDeLaTasa(anio: number): { readonly hasta12: number; readonly hasta34: number; readonly hasta67: number; readonly hasta134: number } {
   const uvt = uvtDeLaTasa(anio);
-  return { hasta12: 275 * uvt, hasta34: 826 * uvt, hasta67: 1_652 * uvt, hasta134: 3_305 * uvt };
-}
-
-/** Los bordes ASEGURADOS de `anio` (con la UVT piso): hasta aquí la tasa menor de ese año se cobra aunque la UVT sea de proyecto. */
-export function bordesAseguradosDeLaTasa(anio: number): { readonly hasta12: number; readonly hasta34: number; readonly hasta67: number; readonly hasta134: number } {
-  const uvt = uvtPisoDeLaTasa(anio);
   return { hasta12: 275 * uvt, hasta34: 826 * uvt, hasta67: 1_652 * uvt, hasta134: 3_305 * uvt };
 }
 
@@ -223,24 +183,19 @@ export function anioDelCicloDeUnComprobante(instante: Date | string | number): n
 export interface TasaCobrada {
   readonly cop: number;
   readonly anio: number;
-  /** `vigente`: la UVT del año del instante. `menor_al_radicar`: la del año en que se radica, por ser menor y segura (decisión 1). */
-  readonly regla: 'vigente' | 'menor_al_radicar';
+  /** `vigente`: la UVT del año del instante. (La regla `menor_al_radicar` del 2-dic se retiró el 9-dic-2026; lo guardado en
+   *  `billing.tasa_upme` no lleva regla, así que nada ya cobrado cambia.) */
+  readonly regla: 'vigente';
 }
 
 /**
- * **La tasa que se COBRA por un valor en `instante`** (decisión 1): la de la UVT vigente; pero si lo que entra en `instante` se radica
- * en un año POSTERIOR con UVT cargada y su tasa ASEGURADA es menor, esa (y con ese año se guarda y se factura). Nunca la mayor.
+ * **La tasa que se COBRA por un valor en `instante`** (decisión 1): la de la UVT vigente. Hasta el 31-dic-2026 la de 2026; desde el
+ * 1-ene-2027 a las 00:00 COT la de 2027. El corte de entrada NO cambia lo que se cobra (desde él no se cobra ningún UPME).
  */
 export function laTasaCobradaEn(valorSinIva: number, instante: Date | string | number): TasaCobrada {
   const t = instanteOLanza('laTasaCobradaEn', instante);
   const vigente = anioDeLaUvtVigente(t);
-  const base: TasaCobrada = { cop: tasaUpmeConUvtDe(valorSinIva, vigente), anio: vigente, regla: 'vigente' };
-  const radica = anioEnQueSeRadicaLoQueEntra(t);
-  if (radica <= vigente || UVT_DE_LA_TASA_UPME[radica] === undefined) return base;
-  if (tasaAseguradaConUvtDe(valorSinIva, radica) < base.cop) {
-    return { cop: tasaUpmeConUvtDe(valorSinIva, radica), anio: radica, regla: 'menor_al_radicar' };
-  }
-  return base;
+  return { cop: tasaUpmeConUvtDe(valorSinIva, vigente), anio: vigente, regla: 'vigente' };
 }
 
 /** **La tasa que se COBRA por un valor en `instante`**, sin escalar (`laTasaCobradaEn(...).cop`). */
@@ -249,29 +204,23 @@ export function tasaUpmeCobradaEn(valorSinIva: number, instante: Date | string |
 }
 
 /**
- * Un instante en que puede cambiar lo que se cobra: un cambio de UVT o un corte de entrada (con UVT del año siguiente cargada).
- * `ms` es el PRIMER instante del régimen nuevo: el del cambio de año (incluido) o el milisegundo siguiente al corte (el instante
- * exacto del corte todavía entra, como `paid_at <= _corte` en el SQL del freno).
+ * Un instante en que puede cambiar lo que se cobra: un cambio de UVT (`CAMBIOS_DE_LA_TASA_UPME`). `ms` es el PRIMER instante del
+ * régimen nuevo (el del cambio de año, incluido). El corte de entrada ya no es un cambio de lo que se cobra (9-dic-2026).
  */
 export interface CambioDeLaTasa {
   readonly ms: number;
   readonly desde: string;
-  /** El año de la UVT que empieza a poder cobrarse desde ahí. */
+  /** El año de la UVT que empieza a cobrarse desde ahí. */
   readonly anio: number;
-  readonly motivo: 'cambio_de_anio' | 'corte_de_entrada';
+  readonly motivo: 'cambio_de_anio';
 }
 
 /** Todos los instantes en que puede cambiar lo que se cobra, en orden. */
 export function cambiosDeLaTasa(): CambioDeLaTasa[] {
-  const cambios: CambioDeLaTasa[] = CAMBIOS_DE_LA_TASA_UPME
+  return CAMBIOS_DE_LA_TASA_UPME
     .filter((c) => UVT_DE_LA_TASA_UPME[c.anio] !== undefined)
-    .map((c) => ({ ms: Date.parse(c.desde), desde: c.desde, anio: c.anio, motivo: 'cambio_de_anio' as const }));
-  for (const ciclo of Object.keys(CORTES_DE_LA_VENTANA_UPME).map(Number)) {
-    if (UVT_DE_LA_TASA_UPME[ciclo + 1] === undefined) continue;
-    const desde = CORTES_DE_LA_VENTANA_UPME[ciclo];
-    cambios.push({ ms: Date.parse(desde) + 1, desde, anio: ciclo + 1, motivo: 'corte_de_entrada' });
-  }
-  return cambios.sort((a, b) => a.ms - b.ms);
+    .map((c) => ({ ms: Date.parse(c.desde), desde: c.desde, anio: c.anio, motivo: 'cambio_de_anio' as const }))
+    .sort((a, b) => a.ms - b.ms);
 }
 
 /** El próximo instante, después de `instante`, en que puede cambiar lo que se cobra (para repintar o releer); `null` si no hay. */
@@ -283,7 +232,7 @@ export function proximoCambioDeLaTasa(instante: Date | string | number): CambioD
 
 /**
  * **El próximo instante en que CAMBIA la tasa que se cobra por ESTE valor**, con la de antes y la de después; `null` si no cambia
- * más. Un vehículo de un tramo que baja cambia en el corte de entrada; los demás, en el cambio de año.
+ * más (hoy: el 1-ene-2027 a las 00:00 COT para todos los vehículos cuya tasa cambia con la UVT 2027).
  */
 export function proximoCambioDeLaTasaDe(valorSinIva: number, instante: Date | string | number): (CambioDeLaTasa & { readonly antes: TasaCobrada; readonly despues: TasaCobrada }) | null {
   const t = instanteDeLaTasa(instante);
@@ -302,7 +251,7 @@ export function proximoCambioDeLaTasaDe(valorSinIva: number, instante: Date | st
  * cobra). El de la regla primero; después, el de la tasa que regía justo ANTES de un cambio ocurrido hace como mucho
  * `MARGEN_DEL_ANIO_ANTERIOR_MS` (un pago preparado a las 23:59 y aprobado a las 00:0x) y el de la que regirá justo DESPUÉS de un
  * cambio que llega en como mucho `MARGEN_DEL_ANIO_SIGUIENTE_MS` (reloj adelantado). Quien lo lee solo acepta una tasa MENOR que la
- * de la regla (lo cobrado de menos lo asume CertiVeh; lo cobrado de más se avisa y se devuelve).
+ * de la regla (lo cobrado de menos lo asume CertiVeh; lo cobrado de más se avisa).
  */
 export function aniosQueExplicanLaTasa(valorSinIva: number, instante: Date | string | number): number[] {
   const t = instanteOLanza('aniosQueExplicanLaTasa', instante);
