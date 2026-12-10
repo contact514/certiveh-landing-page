@@ -1,6 +1,6 @@
 /**
- * **La franja del código CIERRE20 se ve solo dentro de su ventana** (viernes 11-dic-2026 a las 11:30 a. m. al lunes 14-dic
- * a las 11:59:59 p. m., hora de Colombia; `2026-12-11T16:30:00.000Z` incluido, `2026-12-15T05:00:00.000Z` excluido).
+ * **La franja del código CIERRE20 se ve solo dentro de su ventana** (jueves 10-dic-2026 a las 00:00 al lunes 14-dic
+ * a las 11:59:59 p. m., hora de Colombia; `2026-12-10T05:00:00.000Z` incluido, `2026-12-15T05:00:00.000Z` excluido).
  *
  * Corre los MISMOS bytes que van al navegador: `src/scripts/la-franja-del-codigo-cierre20.js` (que el componente incrusta
  * tal cual) y, si hay `dist/` (tras el build), el <script> que de verdad quedó en el HTML de la home, con los instantes que
@@ -86,22 +86,23 @@ const DIA = 24 * HORA;
 /** Un instante en hora de Colombia (UTC-5, sin horario de verano). */
 const col = (iso) => Date.parse(`${iso}-05:00`);
 
-test('la ventana es EXACTAMENTE la de Julian: viernes 11-dic 11:30 a. m. al lunes 14-dic 11:59:59 p. m., hora de Colombia', () => {
-  assert.equal(DESDE_EL_CODIGO_CIERRE20, '2026-12-11T16:30:00.000Z');
+test('la ventana es EXACTAMENTE la de Julian (9-dic-2026): jueves 10-dic 00:00 al lunes 14-dic 11:59:59 p. m., hora de Colombia', () => {
+  assert.equal(DESDE_EL_CODIGO_CIERRE20, '2026-12-10T05:00:00.000Z');
   assert.equal(HASTA_EL_CODIGO_CIERRE20, '2026-12-15T05:00:00.000Z');
-  assert.equal(D, Date.parse('2026-12-11T16:30:00.000Z'));
+  assert.equal(D, Date.parse('2026-12-10T05:00:00.000Z'));
   assert.equal(H, Date.parse('2026-12-15T05:00:00.000Z'));
-  assert.equal(D, col('2026-12-11T11:30:00'));
+  assert.equal(D, col('2026-12-10T00:00:00'));
   assert.equal(H, col('2026-12-15T00:00:00'));
-  assert.equal(new Date(D).toLocaleString('es-CO', { timeZone: 'America/Bogota', hour12: false }).replace(/\s/g, ' '), '11/12/2026, 11:30:00');
+  assert.equal(new Date(D).toLocaleString('es-CO', { timeZone: 'America/Bogota', hour12: false }).replace(/\s/g, ' '), '10/12/2026, 0:00:00');
   assert.equal(new Date(H - 1).toLocaleString('es-CO', { timeZone: 'America/Bogota', hour12: false }).replace(/\s/g, ' '), '14/12/2026, 23:59:59');
   assert.equal(ENLACE_DE_LA_FRANJA_DE_CIERRE20, 'https://portal.certiveh.co/?utm_source=landing&utm_campaign=cierre20');
 });
 
 for (const [nombre, ahora, ve] of [
-  ['el 10-dic (un día antes)', col('2026-12-10T12:00:00'), false],
-  ['el viernes 11 a las 11:29:59.999 (1 ms antes)', Date.parse('2026-12-11T16:29:59.999Z'), false],
-  ['el viernes 11 a las 11:30:00.000 (al empezar)', Date.parse('2026-12-11T16:30:00.000Z'), true],
+  ['el 8-dic (dos días antes)', col('2026-12-08T12:00:00'), false],
+  ['el miércoles 9 a las 23:59:59.999 (1 ms antes)', Date.parse('2026-12-10T04:59:59.999Z'), false],
+  ['el jueves 10 a las 00:00:00.000 (al empezar)', Date.parse('2026-12-10T05:00:00.000Z'), true],
+  ['el viernes 11 a las 11:30 (cuando iba a empezar)', Date.parse('2026-12-11T16:30:00.000Z'), true],
   ['el sábado 12 a mediodía', col('2026-12-12T12:00:00'), true],
   ['el lunes 14 a las 11:59:59.999 p. m. (el último milisegundo)', Date.parse('2026-12-15T04:59:59.999Z'), true],
   ['el martes 15 a las 00:00:00.000 (al terminar)', Date.parse('2026-12-15T05:00:00.000Z'), false],
@@ -133,15 +134,15 @@ test('con la página abierta: se enciende sola al empezar y se apaga sola al ter
   assert.equal(p.pendientes(), 0, 'no deja temporizadores corriendo');
 });
 
-test('abierta desde el 10-dic: el temporizador (como mucho cada hora) la enciende el 11 a las 11:30 en punto', () => {
-  const p = pagina({ ahora: col('2026-12-10T08:00:00') });
+test('abierta desde el 9-dic: el temporizador (como mucho cada hora) la enciende el 10 a las 00:00 en punto', () => {
+  const p = pagina({ ahora: col('2026-12-09T08:00:00') });
   conLaFuente(p);
   assert.equal(p.franja.hidden, true);
   p.avanzarA(D - 1);
   assert.equal(p.franja.hidden, true);
   p.avanzarA(D);
   assert.equal(p.franja.hidden, false);
-  assert.equal(p.cuenta.textContent, 'Termina en 3 d 12 h');
+  assert.equal(p.cuenta.textContent, 'Termina en 5 d 0 h');
 });
 
 test('una pestaña dormida que vuelve el martes la apaga al volver (visibilitychange y pageshow)', () => {
@@ -196,7 +197,8 @@ test('el enlace conserva las UTM con que llegó la visita y, si no trae, lleva l
 
 // ── La cuenta regresiva ──────────────────────────────────────────────────────────────────────────────────────
 const CUENTAS = [
-  ['viernes 11 a las 11:30, al empezar', D, 'Termina en 3 d 12 h'],
+  ['jueves 10 a las 00:00, al empezar', D, 'Termina en 5 d 0 h'],
+  ['viernes 11 a las 11:30', col('2026-12-11T11:30:00'), 'Termina en 3 d 12 h'],
   ['viernes 11 a las 12:00', col('2026-12-11T12:00:00'), 'Termina en 3 d 12 h'],
   ['viernes 11 a las 12:00:30 (cuenta por debajo)', col('2026-12-11T12:00:30'), 'Termina en 3 d 11 h'],
   ['sábado 12 a las 10:00', col('2026-12-12T10:00:00'), 'Termina en 2 d 14 h'],
@@ -299,7 +301,7 @@ test('antes de empezar no hay cuenta; al empezar aparece; una pestaña dormida l
   conLaFuente(p);
   assert.equal(p.cuenta.textContent, '');
   p.avanzarA(D);
-  assert.equal(p.cuenta.textContent, 'Termina en 3 d 12 h');
+  assert.equal(p.cuenta.textContent, 'Termina en 5 d 0 h');
   p.cambiarLaHora(col('2026-12-14T18:40:00'));
   for (const fn of p.oyentes.visibilitychange) fn();
   assert.equal(p.cuenta.textContent, 'Termina hoy en 5 h 20 min');
@@ -328,7 +330,7 @@ test('el <script> que quedó en el HTML construido hace lo mismo con los instant
   const enlaceHtml = aside.slice(aside.indexOf('<a class="cv-c20-enlace'), aside.indexOf('</a>') + 4).replace(/ data-astro-cid-[a-z0-9]+/g, '').replace(/\u00a0/g, '&nbsp;');
   assert.equal(enlaceHtml, '<a class="cv-c20-enlace" href="https://portal.certiveh.co/?utm_source=landing&utm_campaign=cierre20" target="_blank" rel="noopener noreferrer"><strong>20% de descuento con el código&nbsp;<span class="cv-c20-codigo" translate="no">CIERRE20</span></strong>, hasta el lunes 14 de diciembre a las 11:59&nbsp;p.&nbsp;m.<svg class="cv-c20-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>', 'la línea principal, byte a byte (con sus espacios duros)');
   const letraHtml = aside.slice(aside.indexOf('<p class="cv-c20-letra'), aside.indexOf('</p>') + 4).replace(/ data-astro-cid-[a-z0-9]+/g, '');
-  assert.equal(letraHtml, '<p class="cv-c20-letra">Sobre lo que cobra CertiVeh, no sobre la tasa de la UPME, y sin sumarse a otro código. La UPME recibe solicitudes hasta el 15 de diciembre.</p>', 'la letra pequeña, byte a byte');
+  assert.equal(letraHtml, '<p class="cv-c20-letra">Sobre lo que cobra CertiVeh, no sobre la tasa de la UPME, y sin sumarse a otro código. A esa misma hora dejamos de recibir solicitudes del certificado UPME, y el Congreso discute una ley que podría quitar estos beneficios: <a class="cv-c20-mas" href="/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos">qué dice el proyecto</a>.</p>', 'la letra pequeña, byte a byte');
   const hojas = [...html.matchAll(/<link rel="stylesheet" href="\/(_astro\/[^"]+\.css)"/g)]
     .map((m) => readFileSync(new URL(`../dist/${m[1]}`, import.meta.url), 'utf8')).join('\n');
   const regla = (hojas.match(/\.cv-c20-cuenta(?:\[[^\]]+\])?\{([^}]*)\}/) || [])[1] || '';
@@ -338,8 +340,8 @@ test('el <script> que quedó en el HTML construido hace lo mismo con los instant
   assert.match(hojas, /\.cv-c20-fin(?:\[[^\]]+\])?:has\(\.cv-c20-cuenta(?:\[[^\]]+\])?:empty\)\{display:none\}/, 'vacía no ocupa sitio');
   const i = html.indexOf('<script>', franja);
   const codigo = html.slice(i + '<script>'.length, html.indexOf('</script>', i));
-  assert.match(codigo, new RegExp(`laFranjaDelCodigoCierre20\\(window, ${Date.parse('2026-12-11T16:30:00.000Z')}, ${Date.parse('2026-12-15T05:00:00.000Z')}\\);$`));
-  for (const [ahora, ve, cuenta] of [[D - 1, false, ''], [D, true, 'Termina en 3 d 12 h'], [col('2026-12-13T22:00:00'), true, 'Termina mañana a las 11:59 p. m.'], [col('2026-12-14T18:40:00'), true, 'Termina hoy en 5 h 20 min'], [H - 1, true, 'Termina en 1 min'], [H, false, '']]) {
+  assert.match(codigo, new RegExp(`laFranjaDelCodigoCierre20\\(window, ${Date.parse('2026-12-10T05:00:00.000Z')}, ${Date.parse('2026-12-15T05:00:00.000Z')}\\);$`));
+  for (const [ahora, ve, cuenta] of [[D - 1, false, ''], [D, true, 'Termina en 5 d 0 h'], [col('2026-12-13T22:00:00'), true, 'Termina mañana a las 11:59 p. m.'], [col('2026-12-14T18:40:00'), true, 'Termina hoy en 5 h 20 min'], [H - 1, true, 'Termina en 1 min'], [H, false, '']]) {
     const p = pagina({ ahora });
     correr(codigo, p);
     assert.equal(p.franja.hidden, !ve, new Date(ahora).toISOString());

@@ -9,7 +9,7 @@
  *
  * La franja (`FranjaDelCierreDeLaUpme.astro`) sale en el HTML siempre OCULTA y la enciende el reloj del navegador
  * (`src/scripts/la-franja-del-cierre-de-la-upme.js`): se ve desde `DESDE` (incluido) hasta `HASTA` (excluido: el corte, el
- * 15 de diciembre a las 00:00 de Colombia) y se apaga sola, aunque el build sea de antes. Del 11-dic a las 11:30 al corte la
+ * 15 de diciembre a las 00:00 de Colombia) y se apaga sola, aunque el build sea de antes. Del 10-dic a las 00:00 al corte la
  * tapa la franja de CIERRE20 (`FranjaDelCodigoCierre20.astro`), que termina en el mismo instante.
  */
 export const DESDE_LA_FRANJA_DEL_CIERRE = '2026-12-01T05:00:00.000Z';

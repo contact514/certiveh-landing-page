@@ -1,6 +1,6 @@
 ---
 /**
- * **La franja del código CIERRE20** (código flash público, del viernes 11-dic-2026 a las 11:30 a. m. al lunes 14-dic a las
+ * **La franja del código CIERRE20** (código flash público, del jueves 10-dic-2026 a las 00:00 al lunes 14-dic a las
  * 11:59 p. m., hora de Colombia), arriba en todas las páginas que montan la barra del sitio (`Navbar`). La monta
  * `BaseLayout`. La ventana y el enlace viven en `src/lib/el-codigo-cierre20.ts`.
  *
@@ -21,11 +21,15 @@
  *
  * «20%» sin espacio (Julian, 2-dic-2026: «quita el espacio entre el número y el %»). Espacios duros: «código CIERRE20» y «11:59 p. m.» no se
  * parten en dos renglones.
+ *
+ * La letra pequeña (Julian, 9-dic-2026) lleva una línea de la ley, la misma urgencia que la franja del cierre (`FranjaDelCierreDeLaUpme.astro`,
+ * que esta tapa del 10 al 14): el corte de CertiVeh es la misma hora que el final del código, y el enlace al artículo del blog.
  */
 import laFranja from '../../scripts/la-franja-del-codigo-cierre20.js?raw';
 import {
   DESDE_EL_CODIGO_CIERRE20_MS, HASTA_EL_CODIGO_CIERRE20, HASTA_EL_CODIGO_CIERRE20_MS, ENLACE_DE_LA_FRANJA_DE_CIERRE20,
 } from '../../lib/el-codigo-cierre20.ts';
+import { ENLACE_DEL_ARTICULO_66 } from '../../lib/el-cierre-de-la-upme.ts';
 
 // Sin el comentario de cabecera: va en el HTML de cada página.
 const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCodigoCierre20(window, ${DESDE_EL_CODIGO_CIERRE20_MS}, ${HASTA_EL_CODIGO_CIERRE20_MS});`;
@@ -36,7 +40,7 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCodi
     <a class="cv-c20-enlace" href={ENLACE_DE_LA_FRANJA_DE_CIERRE20} target="_blank" rel="noopener noreferrer"><strong>20% de descuento con el código&nbsp;<span class="cv-c20-codigo" translate="no">CIERRE20</span></strong>, hasta el lunes 14 de diciembre a las 11:59&nbsp;p.&nbsp;m.<svg class="cv-c20-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
     <time class="cv-c20-fin" datetime={HASTA_EL_CODIGO_CIERRE20}><span class="cv-c20-cuenta" aria-hidden="true"></span><span class="cv-c20-para-lectores">Termina el lunes 14 de diciembre a las 11:59&nbsp;p.&nbsp;m.</span></time>
   </div>
-  <p class="cv-c20-letra">Sobre lo que cobra CertiVeh, no sobre la tasa de la UPME, y sin sumarse a otro código. La UPME recibe solicitudes hasta el 15 de diciembre.</p>
+  <p class="cv-c20-letra">Sobre lo que cobra CertiVeh, no sobre la tasa de la UPME, y sin sumarse a otro código. A esa misma hora dejamos de recibir solicitudes del certificado UPME, y el Congreso discute una ley que podría quitar estos beneficios: <a class="cv-c20-mas" href={ENLACE_DEL_ARTICULO_66}>qué dice el proyecto</a>.</p>
 </aside>
 <script is:inline set:html={encender}></script>
 
@@ -68,6 +72,9 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDelCodi
     overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
   }
   .cv-c20-letra { margin: 0; padding: 0; font-weight: 400; color: #fff; text-wrap: pretty; }
+  /* El enlace de la letra: subrayado como el de la franja del cierre (`.cv-cu-mas`), mismo blanco, foco visible. */
+  .cv-c20-mas { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; border-radius: var(--cv-r); }
+  .cv-c20-mas:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   /* Los mismos márgenes que la barra (Navbar): 48, 32 y 20 px. */
   @media (max-width: 1400px) { .cv-c20 { padding-inline: 32px; } }
   @media (max-width: 1100px) { .cv-c20 { padding-inline: 20px; } }

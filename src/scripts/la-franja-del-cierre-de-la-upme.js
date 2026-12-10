@@ -9,7 +9,7 @@
  *
  * - Se ve si desde <= ahora < hasta. Fuera, `hidden` (como viene en el HTML). `hasta` es el corte que se
  *   le pide al cliente (el corte: el 15-dic a las 00:00 de Colombia, el lunes 14 a las 11:59 p. m.): ese instante se apaga sola.
- * - Se APARTA (oculta) si apartadaDesde <= ahora < apartadaHasta: la ventana del código CIERRE20 (11-dic 11:30 a. m. al
+ * - Se APARTA (oculta) si apartadaDesde <= ahora < apartadaHasta: la ventana del código CIERRE20 (10-dic 00:00 al
  *   14-dic 11:59:59 p. m. de Colombia), en la que se ve la franja de CIERRE20 en su sitio. Las dos nunca se ven a la vez,
  *   y en las fronteras no queda un instante sin ninguna. Sin los dos últimos argumentos (o sin la franja de CIERRE20 en
  *   la página, como en /exotics) no se aparta.

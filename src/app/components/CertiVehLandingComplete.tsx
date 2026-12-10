@@ -629,7 +629,7 @@ function Ticker() {
 // fuera de ese plazo «se entienden como no presentadas». Regla de CertiVeh (9-dic-2026): lo que entre pagado y completo
 // antes del 15 de diciembre a las 00:00 (el lunes 14 a las 11:59 p. m.) entra en la radicación de ese año. Por eso la cuenta
 // regresiva va contra las 00:00 del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de ese día). Desde ahí NO hay
-// cuenta ni «radicamos de nuevo en»: solo el hecho (cerrada hasta el 1 de febrero) y que la Devolución de IVA sigue.
+// cuenta ni «radicamos de nuevo en»: solo el hecho (cerrada, hasta nuevo aviso: ni «hasta el 1 de febrero») y que la Devolución de IVA sigue.
 //
 // ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año,
 // 11, 15)` un visitante en Madrid veía cerrar la ventana seis horas antes que la UPME. Colombia
@@ -673,11 +673,11 @@ function VentanaUPME() {
     <section id="ventana-upme" className="win" aria-labelledby="ventana-upme-titulo">
       <div className="h-wrap">
         <h2 id="ventana-upme-titulo" className="h-h2 cv-sec-title">
-          {cerrada ? <>Ventana de la UPME cerrada hasta el 1 de febrero</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
+          {cerrada ? <>Ventana de la UPME cerrada</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
         </h2>
         <p className="s cv-sec-intro">
           {cerrada
-            ? "La UPME recibe solicitudes de certificado del 1 de febrero al 15 de diciembre de cada año. Mientras tanto no se puede empezar un trámite del certificado UPME; la Devolución de IVA (5% del valor del vehículo) sigue disponible."
+            ? "No se puede empezar un trámite del certificado UPME; te avisaremos cuando volvamos a recibir solicitudes. La Devolución de IVA (5% del valor del vehículo) sigue disponible."
             : "Si tu trámite está pagado y completo antes del lunes 14 de diciembre a las 11:59\u00a0p.\u00a0m., entra en la radicación de este año. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
         </p>
         {!cerrada && (

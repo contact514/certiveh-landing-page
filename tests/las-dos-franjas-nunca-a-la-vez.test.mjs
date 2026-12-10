@@ -1,8 +1,8 @@
 /**
  * **La franja del cierre de la UPME y la del código CIERRE20 nunca se ven a la vez, y no dejan hueco.**
  *
- * - Cierre de la UPME (cv-cu): del 1-dic 05:00Z al 11-dic 16:30Z y del 15-dic 05:00Z al 15-dic 17:00Z.
- * - CIERRE20 (cv-c20): del 11-dic 16:30Z al 15-dic 05:00Z.
+ * - Cierre de la UPME (cv-cu): del 1-dic 05:00Z al 10-dic 05:00Z (9-dic-2026: antes, al 11-dic 16:30Z); las dos terminan en el corte, 15-dic 05:00Z.
+ * - CIERRE20 (cv-c20): del 10-dic 05:00Z al 15-dic 05:00Z.
  *
  * Las dos publican `--cv-aviso-y` en <html> (la barra fija se pone debajo): la que se ve manda, la oculta no la pisa,
  * dispare primero el temporizador que dispare. Corre los MISMOS bytes de los dos scripts sobre UNA página fingida con
@@ -104,7 +104,7 @@ function comprobar(p, t, que = '') {
 test('las ventanas: CIERRE20 cae dentro de la del cierre y las dos terminan en el MISMO instante (el corte, 15-dic 00:00 COT; 9-dic-2026)', () => {
   assert.equal(new Date(CU_D).toISOString(), '2026-12-01T05:00:00.000Z');
   assert.equal(new Date(CU_H).toISOString(), '2026-12-15T05:00:00.000Z');
-  assert.equal(new Date(C20_D).toISOString(), '2026-12-11T16:30:00.000Z');
+  assert.equal(new Date(C20_D).toISOString(), '2026-12-10T05:00:00.000Z');
   assert.equal(new Date(C20_H).toISOString(), '2026-12-15T05:00:00.000Z');
   assert.ok(CU_D < C20_D && C20_H === CU_H);
 });
@@ -118,7 +118,7 @@ for (const borde of BORDES) {
   });
 }
 
-test('el viernes 11 a las 11:30 hay una (sin hueco); el martes 15 a las 00:00 en punto es el corte y ya no hay ninguna (9-dic-2026)', () => {
+test('el jueves 10 a las 00:00 hay una (sin hueco); el martes 15 a las 00:00 en punto es el corte y ya no hay ninguna (9-dic-2026)', () => {
   assert.equal(cargar(pagina(C20_D)).visibles().length, 1, new Date(C20_D).toISOString());
   assert.deepEqual(cargar(pagina(C20_D - 1)).visibles(), ['cv-cu']);
   assert.deepEqual(cargar(pagina(C20_D)).visibles(), ['cv-c20']);

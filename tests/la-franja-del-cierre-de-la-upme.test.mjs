@@ -14,6 +14,7 @@ import {
   DESDE_LA_FRANJA_DEL_CIERRE, HASTA_LA_FRANJA_DEL_CIERRE, DESDE_LA_FRANJA_DEL_CIERRE_MS, HASTA_LA_FRANJA_DEL_CIERRE_MS,
   ENLACE_DE_LA_FRANJA_DEL_CIERRE, CORTE_DEL_CIERRE, ENLACE_DEL_ARTICULO_66,
 } from '../src/lib/el-cierre-de-la-upme.ts';
+import { DESDE_EL_CODIGO_CIERRE20_MS, HASTA_EL_CODIGO_CIERRE20_MS } from '../src/lib/el-codigo-cierre20.ts';
 
 const FUENTE = readFileSync(new URL('../src/scripts/la-franja-del-cierre-de-la-upme.js', import.meta.url), 'utf8');
 const D = DESDE_LA_FRANJA_DEL_CIERRE_MS;
@@ -181,11 +182,15 @@ test('el HTML construido (si hay dist/): la franja oculta en la home, con los in
   // El <script> que va detrás de la franja: desde su apertura hasta la llamada (el código lleva «<», así que no vale [^<]*).
   const fin = html.indexOf("</aside>", html.indexOf("id=\"cv-cu\""));
   const ini = html.indexOf("<script>", fin) + "<script>".length;
-  const m = html.slice(ini, html.indexOf("</script>", ini)).match(/^([\s\S]*laFranjaDelCierreDeLaUpme\(window, (\d+), (\d+)(?:, \d+, \d+)?\);)$/);
+  const m = html.slice(ini, html.indexOf("</script>", ini)).match(/^([\s\S]*laFranjaDelCierreDeLaUpme\(window, (\d+), (\d+)(?:, (\d+), (\d+))?\);)$/);
   assert.ok(m, 'no está el script de la franja en la home');
   assert.equal(Number(m[2]), D);
   assert.equal(Number(m[3]), H);
-  for (const [ahora, ve] of [[D - 1, false], [D, true], [H - 1, true], [H, false]]) {
+  // Los dos últimos instantes son los de CIERRE20 (desde el 2-dic la del cierre se APARTA durante su ventana; 9-dic-2026: desde el jueves 10).
+  assert.equal(Number(m[4]), DESDE_EL_CODIGO_CIERRE20_MS);
+  assert.equal(Number(m[5]), HASTA_EL_CODIGO_CIERRE20_MS);
+  const C20 = DESDE_EL_CODIGO_CIERRE20_MS;
+  for (const [ahora, ve] of [[D - 1, false], [D, true], [C20 - 1, true], [C20, false], [H - 1, false], [H, false]]) {
     const p = pagina({ ahora });
     correr(m[1], p);
     assert.equal(p.franja.hidden, !ve, String(ahora));
