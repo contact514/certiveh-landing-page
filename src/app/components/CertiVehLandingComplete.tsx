@@ -703,7 +703,7 @@ function VentanaUPME() {
             {cerrada ? "Pedir mi Devolución de IVA" : "Empezar mi trámite ahora"} <Arr />
           </a>
           <span className="fine">Resolución UPME 563 de 2026 · Hora de Colombia</span>
-          <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>
+          {!cerrada && <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>}
         </div>
       </div>
     </section>
