@@ -9,6 +9,12 @@ import { VIGENTE_DESDE_LA_BIENVENIDA, laGuardaDeLaVigencia, laVigenciaDeLaBienve
 // precio, la misma fecha que el «Descuento de bienvenida» de los Términos. Sin fijar, ningún build la publica.
 const guardaDeLaVigencia = laGuardaDeLaVigencia(process.env, laVigenciaDeLaBienvenidaEstaPendiente(), 'VIGENTE_DESDE_LA_BIENVENIDA');
 if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso}\n`);
+
+// Versión 2.4 (10-dic-2026): las aplicaciones móviles, la devolución del IVA, el Programa Win Win y los Terceros Beneficiarios,
+// tomados del borrador de la abogada «Politica Tratamiento Datos CertiVeh VF 20261207» SOLO en lo que el portal hace hoy, sobre
+// la 2.3 publicada (el borrador partía de una versión anterior a la 2.2 y sin estos cambios perdía el numeral 6.7, Croma,
+// Anthropic y las ofertas y precios). Fijar aquí el día en que se publique.
+const VIGENTE_DESDE_LA_2_4 = '11 de diciembre de 2026';
 ---
 
 <BaseLayout
@@ -82,7 +88,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
     <div class="tc-badge">Documento legal</div>
     <h1 class="tc-title">Política de Tratamiento de Datos Personales</h1>
     <p class="tc-subtitle">CERTIVEH S.A.S. - NIT 902051875-8</p>
-    <p class="tc-date">Versión 2.3 · Entrada en vigencia: {VIGENTE_DESDE_LA_BIENVENIDA}</p>
+    <p class="tc-date">Versión 2.4 · Entrada en vigencia: {VIGENTE_DESDE_LA_2_4}</p>
     {guardaDeLaVigencia.aviso && <p class="tc-date"><strong>{guardaDeLaVigencia.aviso}</strong></p>}
   </div>
 
@@ -118,7 +124,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
         <div class="tc-section-num">1</div>
         <h2 class="tc-section-title">Presentación e Identificación del Responsable del Tratamiento</h2>
       </div>
-      <p>CERTIVEH S.A.S. (en adelante, "CertiVeh"), con NIT 902051875-8, domiciliada en la ciudad de Medellín, Antioquia, Colombia, es la empresa responsable de la operación de la Plataforma CertiVeh, aplicativo digital que facilita la gestión del trámite de certificación ante la Unidad de Planeación Minero Energética (UPME) para el acceso a los incentivos tributarios aplicables a vehículos eléctricos o híbridos.</p>
+      <p>CERTIVEH S.A.S. (en adelante, "CertiVeh"), con NIT 902051875-8, domiciliada en la ciudad de Medellín, Antioquia, Colombia, es la empresa responsable de la operación de la Plataforma CertiVeh, aplicativo digital disponible en versión web y en aplicaciones móviles para dispositivos iOS y Android, que facilita la gestión del trámite de certificación ante la Unidad de Planeación Minero Energética (UPME) y del trámite de devolución del IVA ante la Dirección de Impuestos y Aduanas Nacionales (DIAN) para el acceso a los incentivos tributarios aplicables a vehículos eléctricos o híbridos.</p>
       <p>En cumplimiento de lo dispuesto en la Ley 1581 de 2012, el Decreto 1377 de 2013, el Decreto 1074 de 2015 y demás normas que los modifiquen, sustituyan o complementen, CertiVeh adopta la presente Política de Tratamiento de Datos Personales (en adelante, la "Política"), con el propósito de garantizar el pleno ejercicio del derecho al habeas data de todos los titulares cuyos datos personales sean tratados en el marco de sus operaciones.</p>
       <p>La presente Política es de obligatorio cumplimiento para CertiVeh, sus empleados, contratistas y cualquier persona que, en desarrollo de sus funciones, tenga acceso a datos personales bajo la responsabilidad de la empresa.</p>
       <p class="tc-subsec"><strong>Datos de contacto del Responsable del Tratamiento:</strong></p>
@@ -150,7 +156,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
       </div>
       <p>Para efectos de la presente Política, se aplicarán las siguientes definiciones, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013:</p>
       <ul>
-        <li><strong>Titular:</strong> Persona natural cuyos datos personales sean objeto de tratamiento. En el caso de CertiVeh, son titulares los Usuarios de la Plataforma, los representantes legales y contactos de Aliados Comerciales, y los empleados o contratistas de CertiVeh.</li>
+        <li><strong>Titular:</strong> Persona natural cuyos datos personales sean objeto de tratamiento. En el caso de CertiVeh, son titulares los Usuarios de la Plataforma, los Terceros Beneficiarios cuyos datos sean registrados por los Usuarios, los Referidores del Programa CertiVeh Win Win, los representantes legales y contactos de Aliados Comerciales, y los empleados o contratistas de CertiVeh.</li>
         <li><strong>Dato Personal:</strong> Cualquier información vinculada o que pueda asociarse a una o varias personas naturales determinadas o determinables.</li>
         <li><strong>Dato Sensible:</strong> Dato que afecta la intimidad del titular o cuyo uso indebido puede generar su discriminación. Incluye datos de origen racial o étnico, orientación política, convicciones religiosas o filosóficas, pertenencia a sindicatos, datos de salud, vida sexual y datos biométricos.</li>
         <li><strong>Dato Público:</strong> Dato que no sea semiprivado, privado o sensible, tales como los relativos al estado civil, profesión u oficio, y calidad de comerciante o servidor público.</li>
@@ -161,7 +167,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
         <li><strong>Aviso de Privacidad:</strong> Comunicación dirigida al titular para informarle sobre la existencia de las políticas de tratamiento, la forma de acceder a ellas y las finalidades del tratamiento.</li>
         <li><strong>Base de Datos:</strong> Conjunto organizado de datos personales que sea objeto de tratamiento.</li>
         <li><strong>Habeas Data:</strong> Derecho fundamental de toda persona a conocer, actualizar y rectificar las informaciones que se hayan recogido sobre ella en bases de datos o archivos.</li>
-        <li><strong>Plataforma:</strong> El aplicativo digital CertiVeh, mediante el cual los usuarios pueden registrar información y gestionar el trámite de certificación ante la UPME.</li>
+        <li><strong>Plataforma:</strong> El aplicativo digital CertiVeh, en su versión web y en sus aplicaciones móviles, mediante el cual los usuarios pueden registrar información y gestionar el trámite de certificación ante la UPME y el trámite de devolución del IVA ante la DIAN.</li>
         <li><strong>Usuario:</strong> Persona natural o jurídica que se registra en la Plataforma para gestionar el trámite de certificación ante la UPME.</li>
         <li><strong>Aliado Comercial:</strong> Persona natural o jurídica vinculada a CertiVeh mediante acuerdo de alianza, cuya función consiste en referir clientes hacia la Plataforma.</li>
         <li><strong>SIC:</strong> Superintendencia de Industria y Comercio, Autoridad Nacional de Protección de Datos Personales en Colombia.</li>
@@ -189,6 +195,8 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
       <p>Corresponde a la base de datos que contiene la información de los titulares que presenten peticiones, consultas, solicitudes de actualización, rectificación, supresión, revocatoria de autorización, quejas o reclamos relacionados con el tratamiento de sus datos personales o con los servicios prestados por CertiVeh.</p>
       <p class="tc-subsec"><strong>4.6 Base de datos de Navegación y Soporte Tecnológico</strong></p>
       <p>Corresponde a la base de datos que contiene la información técnica y de navegación asociada al uso de la Plataforma CertiVeh por parte de sus usuarios, visitantes o personas que interactúan con sus servicios digitales. Esta base de datos incluye datos como dirección IP, fecha y hora de acceso, dispositivo, navegador, logs de actividad, cookies y datos de geolocalización aproximada, recolectados a través de herramientas de analítica como Google Analytics.</p>
+      <p class="tc-subsec"><strong>4.7 Base de datos de Referidores del Programa CertiVeh Win Win</strong></p>
+      <p>Corresponde a la base de datos que contiene la información de los Usuarios que participan como Referidores en el Programa de Referidos CertiVeh Win Win, incluidos su Código Win Win, el historial de referidos, el Saldo Win Win y los datos bancarios suministrados para el retiro de comisiones.</p>
       <p>Parágrafo primero. El tratamiento de los datos personales incluidos en las bases de datos anteriormente descritas se realizará conforme a las finalidades informadas al titular, a los principios establecidos en la Ley 1581 de 2012 y a los procedimientos previstos en la presente Política.</p>
       <p>Parágrafo segundo. CertiVeh podrá crear, fusionar, actualizar, reorganizar o suprimir bases de datos en la medida en que ello resulte necesario para el desarrollo de sus actividades, siempre que el tratamiento correspondiente se ajuste a la finalidad autorizada por el titular y a lo dispuesto en la presente Política.</p>
       <p>Parágrafo tercero. El período de vigencia de cada base de datos estará determinado por la finalidad para la cual se recolectó la información y por los términos de conservación exigidos por la ley, el contrato o las instrucciones de la autoridad competente, sin perjuicio de lo dispuesto en el artículo 12 de la presente Política.</p>
@@ -242,9 +250,17 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
       <ol>
         <li>Documento de identidad, certificado de existencia y representación legal (personas jurídicas), ficha técnica del vehículo, certificados técnicos y demás documentos requeridos por la UPME.</li>
       </ol>
+      <p class="tc-subsec"><strong>Datos para el servicio de devolución del IVA:</strong></p>
+      <ol>
+        <li>Factura de compra del vehículo y valor del IVA pagado, Registro Único Tributario (RUT), certificación bancaria con número y tipo de cuenta, certificaciones de contador público o revisor fiscal, declaraciones juramentadas y la información consignada en el Formato 010 de la DIAN.</li>
+      </ol>
+      <p class="tc-subsec"><strong>Datos de Terceros Beneficiarios:</strong></p>
+      <ol>
+        <li>Datos de identificación, contacto, vehículo y documentos de soporte de los Terceros Beneficiarios registrados por el Usuario.</li>
+      </ol>
       <p class="tc-subsec"><strong>Credenciales de acceso:</strong></p>
       <ol>
-        <li>Contraseña de la Cuenta de Usuario, almacenada en formato de hash mediante el algoritmo SHA-2, lo que garantiza que CertiVeh no almacena la contraseña en texto plano. Cuando sea necesario, también se administran credenciales de la cuenta ante la UPME para efectos del trámite.</li>
+        <li>Contraseña de la Cuenta de Usuario, almacenada en formato de hash mediante el algoritmo bcrypt, lo que garantiza que CertiVeh no almacena la contraseña en texto plano. Cuando sea necesario, también se administran credenciales de la cuenta ante la UPME para efectos del trámite.</li>
       </ol>
       <p class="tc-subsec"><strong>Datos de contacto por WhatsApp y el chat del portal:</strong></p>
       <ol>
@@ -260,6 +276,8 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
         <li>Registros de actividad (logs) de autenticación y uso de la Plataforma.</li>
         <li>Cookies de sesión y de analítica, y las cookies de medición publicitaria descritas en el numeral 6.7 (_fbp y _fbc del píxel de Meta; las cookies _gcl_* de la etiqueta de Google Ads, como _gcl_au, _gcl_aw, _gcl_gs y _gcl_gb, y su equivalente en el almacenamiento local del navegador; cv_atrib y, en el almacenamiento local, cv_atrib_enviado y cv_atrib_navegador, propias de CertiVeh).</li>
         <li>Datos de geolocalización aproximada derivados de la dirección IP.</li>
+        <li>En las aplicaciones móviles, el token para el envío de notificaciones push y el sistema operativo del dispositivo (iOS o Android).</li>
+        <li>Imágenes y archivos que el Usuario capture o seleccione mediante los permisos de cámara y de almacenamiento del dispositivo, exclusivamente para cargar los documentos del trámite.</li>
       </ol>
       <p>Estos datos son recolectados con las finalidades de analítica, mejora del servicio, seguimiento del trámite, análisis de mercado y actividades de mercadeo segmentado, conforme a lo descrito en el artículo 7 de la presente Política.</p>
       <p class="tc-subsec"><strong>6.3 Datos de Representantes y Contactos de Aliados Comerciales</strong></p>
@@ -314,6 +332,9 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
         <li>Verificar preliminarmente la integridad e idoneidad de la información y los documentos suministrados por el usuario antes de la radicación, incluida la consulta de los datos del vehículo en el Registro Único Nacional de Tránsito (RUNT) cuando el usuario escribe la placa en lugar de subir la tarjeta de propiedad, o con el número de identificación vehicular (VIN) de su factura.</li>
         <li>Dar cumplimiento a obligaciones legales, regulatorias o contractuales derivadas de la prestación del servicio.</li>
         <li>Atender consultas, peticiones, quejas y reclamos relacionados con el servicio.</li>
+        <li>Gestionar el trámite de devolución del IVA ante la DIAN, incluido el diligenciamiento del Formato 010, la solicitud de citas y el seguimiento de la solicitud, cuando el Usuario contrate dicho servicio.</li>
+        <li>Gestionar la participación del Usuario en el Programa de Referidos CertiVeh Win Win, incluida la acreditación de comisiones, el procesamiento de retiros y la prevención del fraude.</li>
+        <li>Enviar notificaciones push relacionadas con el estado del trámite a través de las aplicaciones móviles, cuando el Usuario las haya habilitado en su dispositivo.</li>
         <li>Analítica y mejora del servicio: mejorar los servicios ofrecidos a través de la Plataforma mediante el análisis estadístico del comportamiento de uso, preferencias y patrones de navegación, utilizando datos anonimizados o agregados.</li>
         <li>Analítica de mercado: analizar tendencias del mercado de vehículos eléctricos e híbridos por subregión, región y tipo de vehículo, con el fin de identificar oportunidades de mejora del servicio y desarrollar nuevas funcionalidades.</li>
         <li>Actividades de mercadeo y publicidad segmentada: realizar campañas publicitarias y de comunicación segmentadas por subregión, región y tipo de vehículo, cuando el titular haya autorizado expresamente el tratamiento de sus datos para esta finalidad. Estas actividades podrán realizarse a través de plataformas digitales y redes de publicidad.</li>
@@ -363,6 +384,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
       <p>La autorización se obtendrá a través de los siguientes mecanismos, según el tipo de titular:</p>
       <ol>
         <li>Usuarios de la Plataforma: La autorización se obtiene de forma electrónica al momento de la creación de la Cuenta de Usuario, mediante la aceptación expresa de los Términos y Condiciones de Uso de la Plataforma, los cuales incluyen el consentimiento para el tratamiento de datos personales con las finalidades descritas en la presente Política.</li>
+        <li>Terceros Beneficiarios: la autorización la obtiene el Usuario que gestiona el trámite en su nombre, quien declara contar con ella conforme al artículo VI-A de los Términos y Condiciones de Uso de la Plataforma.</li>
         <li>Aliados Comerciales: La autorización se obtiene mediante la firma o aceptación del Acuerdo de Vinculación de Aliado Comercial, el cual incluye las disposiciones relativas al tratamiento de datos personales.</li>
         <li>Personas que escriben a CertiVeh por WhatsApp o por el chat del portal: la autorización se obtiene por conducta inequívoca, cuando el titular, informado mediante el aviso de privacidad del canal, continúa la conversación.</li>
         <li>Empleados y Contratistas: La autorización se obtiene mediante la firma del contrato de trabajo o contrato de prestación de servicios, o mediante formularios de autorización específicos.</li>
@@ -411,6 +433,8 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
       </ol>
       <p>Una vez recibido el reclamo completo, CertiVeh incluirá en la base de datos la leyenda "reclamo en trámite" dentro de los dos (2) días hábiles siguientes. El término máximo para atender el reclamo será de quince (15) días hábiles contados a partir del día siguiente a su recibo. Si no es posible atenderlo en dicho término, se informará al titular los motivos de la demora y la nueva fecha de respuesta, que no podrá superar ocho (8) días hábiles adicionales.</p>
       <p>El titular solo podrá elevar queja ante la SIC una vez haya agotado el trámite de consulta o reclamo ante CertiVeh, de conformidad con el artículo 16 de la Ley 1581 de 2012.</p>
+      <p class="tc-subsec"><strong>10.4 Eliminación de la Cuenta de Usuario</strong></p>
+      <p>Los Usuarios podrán solicitar la eliminación de su Cuenta de Usuario directamente desde la Plataforma, incluidas las aplicaciones móviles, o a través del enlace web dispuesto para tal fin, siempre que no tengan un trámite en curso. Con la solicitud, CertiVeh cierra el acceso a la cuenta y conserva los datos asociados, bloqueados, durante el término de conservación previsto en el artículo 12 de la presente Política. Lo anterior no limita el derecho del titular a solicitar la supresión de sus datos conforme al numeral 10.3.</p>
     </div>
 
     <div class="tc-section" id="s11">
@@ -423,7 +447,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
       <ol>
         <li>Cifrado de comunicaciones y almacenamiento: Todas las comunicaciones entre los usuarios y la Plataforma se realizan mediante protocolos HTTPS/TLS 1.3. Los datos almacenados en Supabase Storage, incluidos los documentos de soporte cargados por los usuarios, se encuentran cifrados en reposo mediante el estándar AES-256, gestionado por la infraestructura de AWS S3 en la región US East.</li>
         <li>Control de acceso con perfiles diferenciados y principio de mínimo privilegio: El acceso a los datos personales está controlado mediante Row Level Security (RLS), mecanismo implementado en la base de datos que restringe el acceso a los registros de acuerdo con el rol y la identidad autenticada de cada usuario. Los perfiles de acceso son: (i) Usuario Final: accede exclusivamente a sus propias solicitudes y documentos; (ii) Operador: accede a las solicitudes asignadas dentro de su ámbito de gestión; (iii) Administrador: acceso total gestionado mediante service_role exclusivamente desde el backend, nunca expuesto al cliente. Este esquema garantiza que cada perfil, incluyendo el personal administrativo interno, operadores y sistemas automatizados, acceda únicamente a la información estrictamente necesaria para el cumplimiento de sus funciones, bajo el principio de mínimo privilegio.</li>
-        <li>Autenticación segura de usuarios: Las contraseñas de los usuarios se almacenan en formato de hash mediante el algoritmo SHA-2, lo que garantiza que CertiVeh no almacene contraseñas en texto plano. El proceso de registro y autenticación está gestionado por el servicio de autenticación de Supabase, que implementa mecanismos estándar de seguridad para el control de sesiones. La llave pública (anon key) se utiliza exclusivamente para operaciones de registro e inicio de sesión del lado del cliente; la llave de servicio (service_role key) se mantiene exclusivamente en el backend y nunca es expuesta al cliente.</li>
+        <li>Autenticación segura de usuarios: Las contraseñas de los usuarios se almacenan en formato de hash mediante el algoritmo bcrypt, lo que garantiza que CertiVeh no almacene contraseñas en texto plano. El proceso de registro y autenticación está gestionado por el servicio de autenticación de Supabase, que implementa mecanismos estándar de seguridad para el control de sesiones. La llave pública (anon key) se utiliza exclusivamente para operaciones de registro e inicio de sesión del lado del cliente; la llave de servicio (service_role key) se mantiene exclusivamente en el backend y nunca es expuesta al cliente.</li>
         <li>Capacitación periódica al personal: CertiVeh capacita periódicamente a sus empleados y colaboradores sobre el manejo adecuado de datos personales, las obligaciones derivadas de la Ley 1581 de 2012 y la presente Política, y las buenas prácticas de seguridad de la información.</li>
         <li>Procedimientos de respaldo y recuperación: Supabase realiza backups automáticos diarios de la base de datos. Adicionalmente, CertiVeh puede complementar este esquema con exportaciones periódicas de la información a través de la API de administración. Estos procedimientos garantizan la disponibilidad y recuperabilidad de los datos ante eventos de falla o pérdida.</li>
         <li>Monitoreo de incidentes de seguridad: La Plataforma cuenta con logs de autenticación, logs de consultas (queries) y alertas de actividad inusual provistos por Supabase. CertiVeh implementa adicionalmente alertas de sistema cuando se presentan errores críticos en el procesamiento de solicitudes. Para incidentes de seguridad específicos que afecten la infraestructura de Supabase, dicha empresa notificará a CertiVeh conforme a su política de notificación de brechas de seguridad (breach notification policy).</li>
@@ -466,12 +490,15 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
         <li>Croma (consulta del RUNT): cuando el usuario escribe la placa de su vehículo en lugar de subir la tarjeta de propiedad, recibe la placa y el tipo y número de documento del titular, y consulta con ellos los datos del vehículo en el Registro Único Nacional de Tránsito (RUNT); y cuando la placa no se conoce, recibe el número de identificación vehicular (VIN) que figura en la factura y consulta con él la placa y los mismos datos del vehículo, nunca los de su propietario. En ambos casos, únicamente para verificarlos dentro del trámite, conforme a sus Términos de Servicio, en los que actúa como Encargado del Tratamiento.</li>
         <li>Anthropic, PBC (asistente de inteligencia artificial): procesa el contenido de las conversaciones por WhatsApp, por el chat del portal y por Instagram para generar las respuestas del asistente, con infraestructura ubicada en Estados Unidos (transferencia internacional, numeral 13.3).</li>
         <li>Meta Platforms, Inc. (WhatsApp Business): transmite los mensajes que el titular intercambia con CertiVeh por WhatsApp, con infraestructura ubicada fuera de Colombia (transferencia internacional, numeral 13.3).</li>
+        <li>Wompi y Mercado Pago (pasarelas de pago): procesan los pagos del servicio efectuados a través de la Plataforma, incluidas las aplicaciones móviles. Reciben los datos del pagador necesarios para procesar el pago y el valor de este; los datos del medio de pago los recibe directamente la pasarela, y CertiVeh no los almacena.</li>
+        <li>PostHog, Inc. (analítica de producto): recibe los eventos de uso de la Plataforma, incluidas las aplicaciones móviles, y grabaciones de la sesión con los campos de los formularios enmascarados, para medir el uso de la Plataforma y detectar fallos, con infraestructura ubicada en Estados Unidos (transferencia internacional, numeral 13.3).</li>
+        <li>Google LLC (Firebase Cloud Messaging) y, cuando se habiliten en dispositivos iOS, Apple Inc. (Apple Push Notification service) (notificaciones push): reciben el token del dispositivo y el contenido de cada aviso, que puede incluir la marca, la línea y la placa del vehículo y el nombre del titular del trámite, para entregarlo en las aplicaciones móviles (transferencia internacional, numeral 13.3).</li>
       </ol>
       <p>La transmisión a estos proveedores se rige por contratos o acuerdos de procesamiento de datos en los que el Encargado se obliga a: (i) dar tratamiento a los datos conforme a las instrucciones de CertiVeh y los principios de la Ley 1581 de 2012; (ii) salvaguardar la seguridad de las bases de datos; (iii) guardar confidencialidad sobre los datos tratados, de conformidad con el artículo 25 del Decreto 1377 de 2013.</p>
-      <p class="tc-subsec"><strong>13.2 Transferencia a la UPME</strong></p>
-      <p>En el marco del servicio prestado a través de la Plataforma, CertiVeh transferirá a la Unidad de Planeación Minero Energética (UPME) la información y los documentos suministrados por el usuario, únicamente con el propósito de gestionar y radicar la solicitud de certificación correspondiente. Esta transferencia se realiza en virtud de la autorización expresa otorgada por el usuario al aceptar los Términos y Condiciones de Uso de la Plataforma.</p>
+      <p class="tc-subsec"><strong>13.2 Transferencia a la UPME y a la DIAN</strong></p>
+      <p>En el marco del servicio prestado a través de la Plataforma, CertiVeh transferirá a la Unidad de Planeación Minero Energética (UPME) la información y los documentos suministrados por el usuario, únicamente con el propósito de gestionar y radicar la solicitud de certificación correspondiente. Cuando el usuario contrate el servicio de devolución del IVA, CertiVeh transferirá a la Dirección de Impuestos y Aduanas Nacionales (DIAN) la información necesaria para solicitar la cita de radicación; la solicitud de devolución la remite el propio titular a la DIAN desde la dirección de correo electrónico inscrita en su RUT. Esta transferencia se realiza en virtud de la autorización expresa otorgada por el usuario al aceptar los Términos y Condiciones de Uso de la Plataforma.</p>
       <p class="tc-subsec"><strong>13.3 Transferencias internacionales</strong></p>
-      <p>Dado que CertiVeh utiliza servicios de infraestructura tecnológica cuyos servidores se encuentran ubicados fuera del territorio colombiano (Supabase con infraestructura en AWS US East, Estados Unidos; Google Analytics y Google Ads, con infraestructura de Google LLC; Meta Platforms, Inc., en Estados Unidos, también por WhatsApp Business; y Anthropic, PBC, en Estados Unidos), los datos personales de los usuarios son transmitidos a servidores ubicados en territorio estadounidense. CertiVeh garantiza que estas transmisiones se realizan bajo los acuerdos de procesamiento de datos (DPA) suscritos con dichos proveedores, los cuales incorporan las salvaguardas adecuadas exigidas por la normativa de protección de datos aplicable, de conformidad con el artículo 26 de la Ley 1581 de 2012.</p>
+      <p>Dado que CertiVeh utiliza servicios de infraestructura tecnológica cuyos servidores se encuentran ubicados fuera del territorio colombiano (Supabase con infraestructura en AWS US East, Estados Unidos; Google Analytics y Google Ads, con infraestructura de Google LLC; Meta Platforms, Inc., en Estados Unidos, también por WhatsApp Business; Anthropic, PBC, en Estados Unidos; PostHog, Inc., en Estados Unidos; Google LLC, por Firebase Cloud Messaging; y, cuando se habiliten en iOS, Apple Inc., en Estados Unidos), los datos personales de los usuarios son transmitidos a servidores ubicados en territorio estadounidense. CertiVeh garantiza que estas transmisiones se realizan bajo los acuerdos de procesamiento de datos (DPA) suscritos con dichos proveedores, los cuales incorporan las salvaguardas adecuadas exigidas por la normativa de protección de datos aplicable, de conformidad con el artículo 26 de la Ley 1581 de 2012.</p>
     </div>
 
     <div class="tc-section" id="s14">
@@ -486,7 +513,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
         <li>Los derechos que le asisten al titular.</li>
         <li>Los mecanismos dispuestos para que el titular conozca la Política de Tratamiento de la información y los cambios sustanciales que se produzcan en ella.</li>
       </ol>
-      <p>El Aviso de Privacidad se pondrá a disposición de los usuarios a través de la Plataforma al momento del registro, y de los Aliados Comerciales al momento de la suscripción del Acuerdo de Vinculación. CertiVeh conservará el modelo del Aviso de Privacidad utilizado, de conformidad con el artículo 16 del Decreto 1377 de 2013.</p>
+      <p>El Aviso de Privacidad se pondrá a disposición de los usuarios a través de la Plataforma al momento del registro, en la ficha de las aplicaciones móviles en App Store y Google Play, y de los Aliados Comerciales al momento de la suscripción del Acuerdo de Vinculación. CertiVeh conservará el modelo del Aviso de Privacidad utilizado, de conformidad con el artículo 16 del Decreto 1377 de 2013.</p>
     </div>
 
     <div class="tc-section" id="s15">
@@ -530,7 +557,7 @@ if (guardaDeLaVigencia.aviso) console.warn(`\n⚠️  ${guardaDeLaVigencia.aviso
         <div class="tc-section-num">18</div>
         <h2 class="tc-section-title">Vigencia de la Política y de las Bases de Datos</h2>
       </div>
-      <p>La presente Política (versión 2.3) entra en vigencia a partir del {VIGENTE_DESDE_LA_BIENVENIDA}, y sustituye a la versión 2.2, vigente desde el 18 de noviembre de 2026. Permanecerá vigente de manera indefinida, hasta tanto sea modificada o derogada por CertiVeh conforme al procedimiento establecido en el artículo anterior.</p>
+      <p>La presente Política (versión 2.4) entra en vigencia a partir del {VIGENTE_DESDE_LA_2_4}, y sustituye a la versión 2.3, vigente desde el {VIGENTE_DESDE_LA_BIENVENIDA}. Permanecerá vigente de manera indefinida, hasta tanto sea modificada o derogada por CertiVeh conforme al procedimiento establecido en el artículo anterior.</p>
       <p>Las bases de datos administradas por CertiVeh tendrán vigencia durante el tiempo necesario para cumplir con las finalidades del tratamiento y las obligaciones legales aplicables, conforme a los períodos de conservación descritos en el artículo 12 de la presente Política.</p>
     </div>
 

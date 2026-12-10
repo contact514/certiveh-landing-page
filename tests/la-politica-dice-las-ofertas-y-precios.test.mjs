@@ -22,8 +22,9 @@ test('🔴 la finalidad nueva, el canal, la autorización por conducta inequívo
   ]) assert.ok(p.includes(dice), dice);
 });
 
-test('🔴 la versión 2.3, con la fecha del descuento de bienvenida y su guarda', () => {
-  assert.match(p, /Versión 2\.3 · Entrada en vigencia: \{VIGENTE_DESDE_LA_BIENVENIDA\}/);
-  assert.match(p, /La presente Política \(versión 2\.3\) entra en vigencia a partir del \{VIGENTE_DESDE_LA_BIENVENIDA\}, y sustituye a la versión 2\.2/);
+// Desde la 2.4 (10-dic-2026) la cabecera es la de la 2.4; la 2.3 queda nombrada como la versión sustituida, con su fecha.
+test('🔴 la versión 2.4 sustituye a la 2.3, que conserva la fecha del descuento de bienvenida y su guarda', () => {
+  assert.match(p, /Versión 2\.4 · Entrada en vigencia: \{VIGENTE_DESDE_LA_2_4\}/);
+  assert.match(p, /La presente Política \(versión 2\.4\) entra en vigencia a partir del \{VIGENTE_DESDE_LA_2_4\}, y sustituye a la versión 2\.3, vigente desde el \{VIGENTE_DESDE_LA_BIENVENIDA\}\./);
   assert.match(p, /laGuardaDeLaVigencia\(process\.env, laVigenciaDeLaBienvenidaEstaPendiente\(\), 'VIGENTE_DESDE_LA_BIENVENIDA'\)/);
 });
