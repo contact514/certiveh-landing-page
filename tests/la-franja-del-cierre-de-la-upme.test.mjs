@@ -167,8 +167,8 @@ test('el texto dice la verdad: radicar antes del cierre, nunca el certificado es
   assert.match(COMPONENTE, /const CORTE_EN_LA_FRANJA = CORTE_DEL_CIERRE\.replace\('11:59 p\. m\.', '11:59\\u00a0p\.\\u00a0m\.'\);/);
   for (const debe of ['La UPME recibe solicitudes hasta el 15 de diciembre.', 'Paga y completa tu trámite antes del lunes 14 de diciembre a las 11:59 p. m. para que entre en la radicación de este año',
     // 9-dic-2026: la urgencia legal, con «podría» y sin prometer protección, el enlace al artículo 66 y que la Devolución de IVA sigue.
-    'El Congreso discute una ley que podría quitar estos beneficios: con tu certificado UPME emitido antes, tu caso queda mejor parado.',
-    'href={ENLACE_DEL_ARTICULO_66}', 'Qué dice el proyecto', 'La Devolución de IVA (5% del valor del vehículo) sigue disponible.']) assert.ok(html.includes(debe), debe);
+    'El Congreso discute una ley que podría quitar los beneficios tributarios de los carros eléctricos e híbridos: con tu certificado UPME emitido antes, tu caso queda mejor parado.',
+    'href={ENLACE_DEL_ARTICULO_66}', 'Qué dice el proyecto', 'La Devolución de IVA (5% del valor del vehículo) no depende de este cierre.']) assert.ok(html.includes(debe), debe);
   assert.doesNotMatch(html, /9 de diciembre|miércoles 9|12:00 m\.|1 de febrero/);
   assert.doesNotMatch(html, /certificado este año|te lo entregamos|garantiz|protegid|pierdes|descuento|BLACK20|—/i);
   assert.equal(ENLACE_DEL_ARTICULO_66, '/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos');

@@ -636,11 +636,19 @@ function Ticker() {
 // no tiene horario de verano, así que es UTC-5 todo el año y basta con un desfase fijo.
 const DESFASE_BOGOTA_MS = 5 * 3_600_000;
 
+// 🔴 Cuándo vuelve CertiVeh a recibir trámites del certificado UPME (A1 de la auditoría, 10-dic-2026). `null` = HASTA NUEVO AVISO: desde
+// el corte de 2026 la sección se dice cerrada SIN FIN, también el 1 de febrero y después (que la UPME reabra no significa que CertiVeh
+// reciba). DUEÑO: el equipo; al reabrir, aquí la fecha ISO (como `REAPERTURA_DE_CERTIVEH` del portal, `la-ventana-upme-en-el-portal.ts`),
+// la fila del robot, y publicar. La landing no lee la base: esta constante es su única fuente.
+const REAPERTURA_DE_CERTIVEH: string | null = null;
+const CORTE_DE_2026_MS = Date.UTC(2026, 11, 15, 0) + DESFASE_BOGOTA_MS;
+
 function estadoVentanaUpme(ahoraMs: number) {
   const anio = new Date(ahoraMs - DESFASE_BOGOTA_MS).getUTCFullYear();
   const abre = Date.UTC(anio, 1, 1) + DESFASE_BOGOTA_MS;    // 1 de febrero, 00:00 en Bogotá
   const corte = Date.UTC(anio, 11, 15, 0) + DESFASE_BOGOTA_MS; // 15 de diciembre, 00:00 en Bogotá: nuestro corte (el lunes 14 a las 11:59 p. m.)
-  if (ahoraMs >= abre && ahoraMs < corte) return { abierta: true, objetivo: corte };
+  const hastaNuevoAviso = ahoraMs >= CORTE_DE_2026_MS && (REAPERTURA_DE_CERTIVEH === null || ahoraMs < Date.parse(REAPERTURA_DE_CERTIVEH));
+  if (!hastaNuevoAviso && ahoraMs >= abre && ahoraMs < corte) return { abierta: true, objetivo: corte };
   const reabre = ahoraMs < abre ? abre : Date.UTC(anio + 1, 1, 1) + DESFASE_BOGOTA_MS;
   return { abierta: false, objetivo: reabre };
 }
@@ -1268,7 +1276,7 @@ function ComoFunciona() {
     // que el defecto es del pipeline de Astro/Vite. **Antes de tocar este título, construir y
     // contar NULs con Node**, que es lo único que los ve:
     //   node -e 'const b=require("fs").readFileSync("dist/index.html");console.log([...b].filter(x=>x===0).length)'
-    { num: "04", icon: "zap",         title: "Hacemos el trámite por ti", subtitle: "Tú no entras a la UPME", desc: "Gestionamos tu cuenta UPME y los formularios, y radicamos cuando tus documentos están completos (del 1 de febrero al 15 de diciembre).", detail: "Sin que tengas que tocar ningún portal gubernamental." }, // taste-skill-ignore: clave interna del dato, no se pinta
+    { num: "04", icon: "zap",         title: "Hacemos el trámite por ti", subtitle: "Tú no entras a la UPME", desc: "Gestionamos tu cuenta UPME y los formularios, y radicamos cuando tus documentos están completos y la UPME recibe solicitudes.", detail: "Sin que tengas que tocar ningún portal gubernamental." }, // taste-skill-ignore: clave interna del dato, no se pinta
     { num: "05", icon: "award",       title: "Recibe tu certificado",  subtitle: "Lo descargas desde tu panel", desc: "Te avisamos por WhatsApp y correo en cada etapa del proceso.", detail: "Seguimiento en tiempo real por WhatsApp y correo." }, // taste-skill-ignore: clave interna del dato, no se pinta
     // ⚠️ PASO 06, añadido el 9-sep-2026 a petición de Julian: el recorrido terminaba en el
     // certificado y no decía en ninguna parte que la devolución ante la DIAN también la
@@ -1418,7 +1426,7 @@ function Confianza() {
     { icon: "zap",         title: "Agente automatizado",          desc: "Nuestra tecnología navega el portal UPME por ti, llena todos los formularios y radica la solicitud sin que tengas que hacer nada." },
     { icon: "smartphone",  title: "Actualización en tiempo real", desc: "Seguimiento completo por WhatsApp y email. Sabes exactamente en qué etapa está tu trámite, en todo momento." },
     { icon: "lock",        title: "Tus datos, protegidos",        desc: "Cifrados en tránsito y en reposo. Cumplimos la Ley 1581 de Habeas Data." },
-    { icon: "calendar",    title: "Radicación sin esperas",      desc: "La UPME recibe solicitudes del 1 de febrero al 15 de diciembre, sin ciclos. Radicamos tu trámite en cuanto tus documentos están completos." },
+    { icon: "calendar",    title: "Radicación sin esperas",      desc: "La UPME recibe solicitudes de forma continua, sin ciclos. Radicamos tu trámite en cuanto tus documentos están completos y la UPME recibe solicitudes." },
     { icon: "shield",      title: "Sin portal gubernamental",     desc: "Tú nunca tienes que entrar a la UPME. Nosotros creamos la cuenta, gestionamos el proceso y resolvemos cualquier imprevisto." },
     // ⚠️ El desglose de costos ajenos («aparte van el trámite ante la UPME y, si das poder, la
     // notaría») se retiró de AQUÍ el 9-sep-2026 por decisión de Julian. NO se ha quedado sin
@@ -1612,7 +1620,7 @@ function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
   const items = [
     { q: "¿Qué vehículos califican?",               a: "Vehículos eléctricos puros e híbridos nuevos. No aplica para vehículos usados ni para híbridos ligeros. El certificado va a nombre de quien compra el vehículo (con leasing, del locatario)." },
-    { q: "¿Cuándo puedo radicar mi solicitud?",     a: "Solo tienes que entrar a portal.certiveh.co, crear tu cuenta y cargar tu solicitud. La UPME recibe solicitudes de forma continua del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026), y dentro de esa ventana la radicamos en cuanto tus documentos están completos. Lo que llega después del 15 de diciembre se entiende como no presentado y tiene que esperar al 1 de febrero, así que no lo dejes para el último día." },
+    { q: "¿Cuándo puedo radicar mi solicitud?",     a: "Solo tienes que entrar a portal.certiveh.co, crear tu cuenta y cargar tu solicitud. La UPME recibe solicitudes de forma continua la mayor parte del año (Resolución UPME 563 de 2026) y la radicamos en cuanto tus documentos están completos. Cuando no estamos recibiendo solicitudes del certificado, lo decimos aquí mismo y te avisamos cuando volvamos a recibirlas; mientras tanto, la Devolución de IVA sigue disponible." },
     { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Si aún no te facturan, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato firmado). Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
     // Lote 7 (sin facturar, al encender a todos): la frase del plan §4.16. Lo que depende del concesionario se dice como
     // instrucción («pide que salga sin IVA», también vale en leasing), nunca como promesa. Duplicada en el JSON-LD de index.astro y exotics.astro.
