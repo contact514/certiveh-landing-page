@@ -300,8 +300,8 @@ const faqLd = JSON.stringify({
               <b>Por cada $1 de costo total, un beneficio estimado de $<span {...conCambio(despues ? despues.roi.toLocaleString('es-CO') : '')}>{roi.toLocaleString('es-CO')}</span></b>
               <span class="k">Beneficio estimado menos el costo total (incluye base gravable): <span {...conCambio(despues ? fmt(despues.neto) : '')}>{fmt(neto)}</span> COP</span>
             </div>
-            <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" class="v-cta cv-btn cv-btn-w">
-              Empezar mi trámite ahora
+            <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" class="v-cta cv-btn cv-btn-w" data-al-portal data-abierta="Empezar mi trámite ahora" data-en-pausa="Pedir mi Devolución de IVA">
+              <span data-al-portal-texto>Ir al portal</span>
               <span class="cv-arr" aria-hidden="true">→</span>
             </a>
             <p class="note">Si la UPME rechaza, revisamos tu caso · Si el error es nuestro, corregimos sin costo</p>

@@ -33,11 +33,12 @@ export function tasaUpme(valorSinIva: number, instante: Date | string | number):
 const iva19 = (x: number) => Math.round(x * 0.19);
 
 /** La calculadora de la home (eléctricos e híbridos), con o sin la gestión de la devolución de IVA. */
-export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tarifa, instante: Date | string | number) {
+export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tarifa, instante: Date | string | number, ivaSuelto = false) {
   const costoUPME = tasaUpme(valorSinIva, instante);
   const honorariosBase = honorariosCertivehSinEscalar('veh', valorSinIva, t);
   const ivaServicio = iva19(honorariosBase);
-  const honorariosIvaRefund = conIva ? costoIvaBundled(valorSinIva, t) : 0;
+  // 14-dic-2026: con el certificado en pausa, la gestión del IVA es la suelta (el paquete no se contrata).
+  const honorariosIvaRefund = conIva ? (ivaSuelto ? costoIvaStandalone(valorSinIva, t) : costoIvaBundled(valorSinIva, t)) : 0;
   const ivaIvaRefund = iva19(honorariosIvaRefund);
   const costoTotal = costoUPME + honorariosBase + ivaServicio + honorariosIvaRefund + ivaIvaRefund;
   return { costoUPME, honorariosBase, ivaServicio, honorariosIvaRefund, ivaIvaRefund, costoTotal };

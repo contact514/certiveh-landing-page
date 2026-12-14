@@ -1,11 +1,11 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
-import { costoIvaBundled, tarifaVigente, textoDeLaRegla } from '../../lib/tipos-de-activo.ts';
+import { costoIvaStandalone, tarifaVigente, textoDeLaRegla } from '../../lib/tipos-de-activo.ts';
 
 // Las tarifas de la gestión del IVA, de la tarifa vigente AL CONSTRUIR (ajuste de precios, lote 4): la frase de cada
 // regla es la de `textoDeLaRegla` y el ejemplo de $120M se calcula. Tras T cambia con el rebuild de T+1 min.
 const tarifa = tarifaVigente(new Date());
-const ejemploConIvaMiles = Math.round(costoIvaBundled(120_000_000, tarifa) * 1.19 / 1000);
+const ejemploConIvaMiles = Math.round(costoIvaStandalone(120_000_000, tarifa) * 1.19 / 1000);
 ---
 
 <BlogLayout
@@ -167,7 +167,7 @@ const ejemploConIvaMiles = Math.round(costoIvaBundled(120_000_000, tarifa) * 1.1
               <tr>
                 <td><strong>Junto al certificado UPME</strong></td>
                 <td class="hl">{textoDeLaRegla(tarifa.ivaPaquete)}</td>
-                <td>Lo contratas al momento del checkout del UPME</td>
+                <td>Al pagar el certificado UPME, mientras recibimos sus solicitudes (desde el 15 de diciembre de 2026 están en pausa)</td>
               </tr>
               <tr>
                 <td><strong>Solo la devolución</strong> (ya tienes el certificado)</td>
@@ -179,7 +179,7 @@ const ejemploConIvaMiles = Math.round(costoIvaBundled(120_000_000, tarifa) * 1.1
         </div>
 
         <div class="callout slate">
-          <strong>Costo y beneficio:</strong> Si tu vehículo costó $120M sin IVA, pagaste $6M de IVA. Con la tarifa contratada junto al certificado, CertiVeh cobra ~${ejemploConIvaMiles}K (con IVA) por generar y revisar el expediente completo, pedir tu cita cuando tu seccional la exige y dejarte listo el correo de radicación. Es un servicio de medio: el reconocimiento, el monto y la forma de pago los decide la DIAN.
+          <strong>Costo y beneficio:</strong> Si tu vehículo costó $120M sin IVA, pagaste $6M de IVA. Con la tarifa de la gestión sola (ya tienes el certificado), CertiVeh cobra ~${ejemploConIvaMiles}K (con IVA) por generar y revisar el expediente completo, pedir tu cita cuando tu seccional la exige y dejarte listo el correo de radicación. Es un servicio de medio: el reconocimiento, el monto y la forma de pago los decide la DIAN.
         </div>
 
         <h2>¿Qué pasa si ya tengo mi certificado UPME y quiero solo la devolución?</h2>
@@ -191,7 +191,7 @@ const ejemploConIvaMiles = Math.round(costoIvaBundled(120_000_000, tarifa) * 1.1
         </div>
 
         <div class="article-cta">
-          <p><strong>¿Quieres recuperar el IVA de tu vehículo?</strong> Calcula cuánto puedes solicitar con nuestra calculadora y empieza el proceso hoy.</p>
+          <p><strong>¿Quieres recuperar el IVA de tu vehículo?</strong> Calcula cuánto puedes solicitar con nuestra calculadora.</p>
           <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" class="cta-btn">Recuperar mi IVA →</a>
         </div>
 

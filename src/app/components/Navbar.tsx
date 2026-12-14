@@ -179,7 +179,7 @@ export function Navbar({ isHome = true, darkHero = false, localSections = [], ve
           <a href={otherVertical.href} className={vertical === "otros-activos" ? "nav-vertical" : undefined}>{otherVertical.text}</a>
           <a href="/api-docs">API</a>
           <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" className="shared-nav-btn">
-            Empezar ahora <Icon name="arrowRight" size={15} color="white" />
+            Ir al portal <Icon name="arrowRight" size={15} color="white" />
           </a>
         </div>
       </nav>
@@ -197,7 +197,7 @@ export function Navbar({ isHome = true, darkHero = false, localSections = [], ve
         <a href="/api-docs" onClick={() => setMobileOpen(false)}>API</a>
         <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" className="shared-nav-btn shared-nav-btn-full"
           onClick={() => setMobileOpen(false)}>
-          Empezar ahora <Icon name="arrowRight" size={15} color="white" />
+          Ir al portal <Icon name="arrowRight" size={15} color="white" />
         </a>
       </div>
     </>

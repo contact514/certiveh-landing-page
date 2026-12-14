@@ -2,11 +2,11 @@
 
 > CertiVeh es una plataforma colombiana que tramita ante la UPME (Unidad de Planeación Minero Energética) el certificado que habilita los beneficios tributarios de los vehículos eléctricos e híbridos (Ley 1715 de 2014, Ley 2099 de 2021 y Resolución UPME 563 de 2026), y arma el expediente para pedir la devolución del IVA ante la DIAN. Opera en toda Colombia, en línea, desde https://portal.certiveh.co.
 
-Información vigente a noviembre de 2026 (última revisión: 25 de noviembre de 2026). CertiVeh es una marca de CERTIVEH S.A.S., NIT 902051875-8, con domicilio en Medellín (Antioquia), fundada en 2025. Contacto: contacto@certiveh.co.
+Información vigente a diciembre de 2026 (última revisión: 14 de diciembre de 2026). CertiVeh es una marca de CERTIVEH S.A.S., NIT 902051875-8, con domicilio en Medellín (Antioquia), fundada en 2025. Contacto: contacto@certiveh.co.
 
 ## Qué hace CertiVeh
 
-CertiVeh presta dos servicios, que se contratan juntos o por separado:
+CertiVeh presta dos servicios. Desde el 15 de diciembre de 2026 (00:00, hora de Colombia) pausa las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate; las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas para quien ya tiene su certificado:
 
 1. **Certificado UPME.** CertiVeh prepara la solicitud y la radica ante la UPME en nombre del cliente: la radicación la hace un agente de software en el portal de la UPME. Después hace el seguimiento, prepara la respuesta si la UPME pide información adicional y avisa al cliente por WhatsApp y correo en cada etapa. El certificado es el requisito previo de los beneficios tributarios.
 2. **Devolución de IVA (5% del valor del vehículo).** Con el certificado UPME, CertiVeh arma y revisa el expediente para pedir la devolución ante la DIAN: diligencia el Formulario 010, prepara la declaración juramentada de IVA, el poder de los copropietarios cuando la factura tiene varios compradores y un instructivo, y pide la cita ante la DIAN si la seccional del RUT del cliente la exige. El cliente firma en línea el Formulario 010 y la declaración juramentada, y reenvía desde el correo inscrito en su RUT el correo de radicación que CertiVeh le deja preparado.
@@ -42,7 +42,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 1. El cliente sube en https://portal.certiveh.co su cédula y la factura de compra. CertiVeh busca la placa en el RUNT con el VIN de la factura; la tarjeta de propiedad solo se pide si no se logra comprobar el vehículo. Una persona natural aporta también su RUT, que puede subir después de pagar, pero sin él no se radica. Una empresa aporta el certificado de cámara de comercio (de máximo 30 días) y el documento del representante legal; su RUT solo se pide para la devolución del IVA.
 2. Si el concesionario aún no ha facturado, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato de leasing firmado).
 3. El cliente revisa los datos leídos de sus documentos y paga una vez.
-4. CertiVeh radica la solicitud ante la UPME dentro de la ventana del 1 de febrero al 15 de diciembre, hace el seguimiento y avisa al cliente cuando el certificado está listo para descargar.
+4. CertiVeh radica la solicitud ante la UPME dentro de la ventana del 1 de febrero al 15 de diciembre (mientras recibe solicitudes del certificado), hace el seguimiento y avisa al cliente cuando el certificado está listo para descargar.
 
 ## Cómo se pide la devolución del IVA ante la DIAN
 
@@ -63,7 +63,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 
 **¿Qué vehículos califican?** Vehículos eléctricos e híbridos nuevos y, para el certificado UPME, también los de gas natural vehicular. No califican los híbridos ligeros ni los vehículos usados. El directorio de CertiVeh lista 498 modelos de 62 marcas certificados por la UPME.
 
-**¿Cuándo se puede radicar?** Del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026, numeral 6.1). Lo que se presente fuera de esa ventana se entiende como no presentado.
+**¿Cuándo se puede radicar?** Del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026, numeral 6.1). Lo que se presente fuera de esa ventana se entiende como no presentado. CertiVeh recibe solicitudes del certificado hasta el lunes 14 de diciembre de 2026 a las 11:59 p. m.; desde el 15 las pausa hasta saber qué pasa con la Ley de Rescate, sin fecha de vuelta.
 
 **¿Cuánto tarda la UPME?** Hasta 30 días hábiles desde la radicación (numeral 6.3.1). Un requerimiento de la UPME suspende ese plazo hasta que se responde.
 

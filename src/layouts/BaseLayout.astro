@@ -8,6 +8,8 @@ import { idDeLaEtiquetaDeGoogle } from '../scripts/cv-atrib.ts';
 // El código flash CIERRE20 (11 al 14-dic-2026): la franja sale oculta y la enciende y la apaga el reloj del navegador.
 import FranjaDelCodigoCierre20 from '../app/components/FranjaDelCodigoCierre20.astro';
 import FranjaDeLaPausaUpme from '../app/components/FranjaDeLaPausaUpme.astro';
+import losBotones from '../scripts/los-botones-al-portal.js?raw';
+import { DESDE_LA_PAUSA_DE_LA_UPME_MS, HASTA_LA_PAUSA_DE_LA_UPME_MS } from '../lib/la-pausa-de-la-upme.ts';
 const etiquetaDeGoogleAds = idDeLaEtiquetaDeGoogle(import.meta.env.GOOGLE_ADS_TAG_ID);
 
 interface Props {
@@ -217,6 +219,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
     {franjaDelCodigoCierre20 && <FranjaDelCodigoCierre20 />}
     <FranjaDeLaPausaUpme />
     <slot />
+    <script is:inline set:html={`${losBotones.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}losBotonesAlPortal(window, ${DESDE_LA_PAUSA_DE_LA_UPME_MS}, ${HASTA_LA_PAUSA_DE_LA_UPME_MS});`}></script>
     <script is:inline>if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0);</script>
     <!-- Anclas que no se quedan cortas. El navegador salta a un #hash (al llegar desde otra página, o al pulsar
          un enlace de la misma) con la altura que tiene la página EN ESE INSTANTE, y con scroll suave el destino

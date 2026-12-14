@@ -194,6 +194,7 @@ ${CSS_CALC}
   .svc-col .kick { font-size: var(--cv-small); font-weight: 600; color: var(--cv-soft); }
   .svc-col .pausa { font-size: var(--cv-small); line-height: 1.5; color: var(--cv-soft); margin: auto 0 22px; }
   .svc-col .pausa + .cv-btn { margin-top: 0; }
+  .svc-col .price.en-pausa { color: var(--cv-soft); }
   .svc-col .price { font-size: clamp(2.5rem, 1.7rem + 2.6vw, 4.25rem); font-weight: var(--cv-wh); letter-spacing: calc(var(--cv-trk) * 1.3); line-height: .95; margin-top: 28px; color: var(--cv-accent); }
   .svc-col .per { font-size: var(--cv-small); color: var(--cv-soft); margin-top: 10px; }
   .svc-col.dark .kick, .svc-col.dark .per { color: var(--cv-field-soft); }
@@ -681,10 +682,22 @@ function textoAlPortal(enPausa: boolean | null, enLaPausa = "Pedir mi Devolució
 function useEnPausa(): boolean | null {
   const [enPausa, setEnPausa] = useState<boolean | null>(null);
   useEffect(() => {
-    const mirar = () => setEnPausa(!estadoVentanaUpme(Date.now()).abierta);
+    let t = 0;
+    // Al milisegundo (reauditoría, 14-dic-2026): se vuelve a mirar justo en la próxima frontera (el corte, o la reapertura si hay
+    // fecha), y como mucho cada hora (un temporizador de más de ~24,8 días desborda). También al volver a la pestaña.
+    const mirar = () => {
+      const ahora = Date.now();
+      setEnPausa(!estadoVentanaUpme(ahora).abierta);
+      window.clearTimeout(t);
+      const fronteras = [CORTE_DE_2026_MS, REAPERTURA_DE_CERTIVEH === null ? Infinity : Date.parse(REAPERTURA_DE_CERTIVEH)];
+      const falta = Math.min(...fronteras.filter((f) => f > ahora).map((f) => f - ahora), 3_600_000);
+      t = window.setTimeout(mirar, falta + 1);
+    };
     mirar();
-    const t = setInterval(mirar, 60_000);
-    return () => clearInterval(t);
+    const alVolver = () => { if (document.visibilityState === "visible") mirar(); };
+    document.addEventListener("visibilitychange", alVolver);
+    window.addEventListener("pageshow", mirar);
+    return () => { window.clearTimeout(t); document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("pageshow", mirar); };
   }, []);
   return enPausa;
 }
@@ -1078,7 +1091,7 @@ function Servicios() {
         {servicios.map((s, i) => (
           <article key={s.title} className={`svc-col rv${i === 1 ? " dark" : ""}`}>
             <div className="svc-head"><h3>{s.title}</h3><p className="kick">{i === 0 && enPausa ? "En pausa" : s.tag}</p></div>
-            <div className="price">{s.price}</div>
+            <div className={`price${i === 0 && enPausa ? " en-pausa" : ""}`}>{s.price}</div>
             <p className="per">{s.priceNote}</p>
             <p className="d">{s.desc}</p>
             <ul>{s.features.map(f => <li key={f} className="cv-sq">{f}</li>)}</ul>
@@ -1403,7 +1416,7 @@ function Calculadora() {
 
     // La tasa UPME (en UVT) y los honorarios de la tarifa: `cotizacionDeLaHome` (ajuste de precios, lote 4).
     const { costoUPME, honorariosBase, ivaServicio, honorariosIvaRefund, ivaIvaRefund, costoTotal } =
-      cotizacionDeLaHome(v, conIva, tarifa, instanteDeLaTasa);
+      cotizacionDeLaHome(v, conIva, tarifa, instanteDeLaTasa, enPausa !== false);
 
     return { iva, renta, total, costoUPME, honorariosBase, ivaServicio, honorariosIvaRefund, ivaIvaRefund, costoTotal, neto: total - costoTotal };
   })();
@@ -1478,7 +1491,7 @@ function Confianza() {
     { icon: "zap",         title: "Agente automatizado",          desc: "Nuestra tecnología navega el portal UPME por ti, llena todos los formularios y radica la solicitud sin que tengas que hacer nada." },
     { icon: "smartphone",  title: "Actualización en tiempo real", desc: "Seguimiento completo por WhatsApp y email. Sabes exactamente en qué etapa está tu trámite, en todo momento." },
     { icon: "lock",        title: "Tus datos, protegidos",        desc: "Cifrados en tránsito y en reposo. Cumplimos la Ley 1581 de Habeas Data." },
-    { icon: "calendar",    title: "Radicación sin esperas",      desc: "La UPME recibe solicitudes de forma continua, sin ciclos. Radicamos tu trámite en cuanto tus documentos están completos y la UPME recibe solicitudes." },
+    { icon: "calendar",    title: "Radicación sin esperas",      desc: "La UPME recibe solicitudes de forma continua, sin ciclos, del 1 de febrero al 15 de diciembre. Mientras recibimos solicitudes del certificado, lo radicamos en cuanto tus documentos están completos." },
     { icon: "shield",      title: "Sin portal gubernamental",     desc: "Tú nunca tienes que entrar a la UPME. Nosotros creamos la cuenta, gestionamos el proceso y resolvemos cualquier imprevisto." },
     // ⚠️ El desglose de costos ajenos («aparte van el trámite ante la UPME y, si das poder, la
     // notaría») se retiró de AQUÍ el 9-sep-2026 por decisión de Julian. NO se ha quedado sin
@@ -1623,17 +1636,19 @@ function WinWin() {
   const enPausa = useEnPausa();
   const portalUrl = usePortalUrl();
   const desde = preciosDesde(useTarifa());
-  const paquete = desde.certificado + desde.ivaPaquete;
+  // 14-dic-2026: con el certificado en pausa (y antes de montar), el ejemplo va con la Devolución de IVA suelta.
+  const conPaquete = enPausa === false;
+  const paquete = conPaquete ? desde.certificado + desde.ivaPaquete : desde.ivaSuelto;
   const descuentoPaquete = Math.round(paquete * PCT_DESCUENTO_DEL_REFERIDO / 100);
   const comisionPaquete = Math.round(paquete * PCT_COMISION_DEL_REFERIDOR / 100);
   const comisionCertificado = Math.round(desde.certificado * PCT_COMISION_DEL_REFERIDOR / 100);
-  const saldoDeEjemplo = comisionPaquete + comisionCertificado; // dos referidos: un paquete y un certificado solo
+  const saldoDeEjemplo = conPaquete ? comisionPaquete + comisionCertificado : 2 * comisionPaquete; // dos referidos: un paquete y un certificado solo (en la pausa, dos Devoluciones de IVA)
   const steps = [
     { num: "01", icon: "award", title: "Paga tu primer trámite", desc: "Regístrate en portal.certiveh.co y paga tu primer trámite. En ese momento se desbloquea tu código personal." }, // taste-skill-ignore: clave interna del dato, no se pinta
     // 80 r2 (M-3 y BAJO-9/12 de pantalla): la comisión es UNA, por el primer trámite de cada amigo, sobre su tarifa antes de IVA y
     // sin la tasa de la UPME; las cifras del paquete llevan «al menos» (la Devolución de IVA sube con el valor del vehículo).
-    { num: "02", icon: "share2", title: "Comparte tu código", desc: `Envíalo a quien tenga carro eléctrico o híbrido. Con tu código recibe en su primer pago el ${PCT_DESCUENTO_DEL_REFERIDO} % de descuento sobre lo que cobra CertiVeh por su trámite, antes de IVA: en el paquete de certificado UPME y Devolución de IVA (5% del valor del vehículo) son al menos ${formatoDelPortal(descuentoPaquete)} menos.` }, // taste-skill-ignore: clave interna del dato, no se pinta
-    { num: "03", icon: "dollarSign", title: `Gana el ${PCT_COMISION_DEL_REFERIDOR} % del primer trámite de cada amigo`, desc: `Cuando tu amigo pague su primer trámite, ganas el ${PCT_COMISION_DEL_REFERIDOR} % de su tarifa antes de IVA (sin la tasa de la UPME), y su descuento no le resta a tu comisión. Si toma el paquete, son al menos ${formatoDelPortal(comisionPaquete)} para ti. Acumúlalo o retíralo desde tu primera comisión.` }, // taste-skill-ignore: clave interna del dato, no se pinta
+    { num: "02", icon: "share2", title: "Comparte tu código", desc: `Envíalo a quien tenga carro eléctrico o híbrido. Con tu código recibe en su primer pago el ${PCT_DESCUENTO_DEL_REFERIDO} % de descuento sobre lo que cobra CertiVeh por su trámite, antes de IVA: ${conPaquete ? "en el paquete de certificado UPME y Devolución de IVA (5% del valor del vehículo)" : "en la Devolución de IVA (5% del valor del vehículo)"} son al menos ${formatoDelPortal(descuentoPaquete)} menos.` }, // taste-skill-ignore: clave interna del dato, no se pinta
+    { num: "03", icon: "dollarSign", title: `Gana el ${PCT_COMISION_DEL_REFERIDOR} % del primer trámite de cada amigo`, desc: `Cuando tu amigo pague su primer trámite, ganas el ${PCT_COMISION_DEL_REFERIDOR} % de su tarifa antes de IVA (sin la tasa de la UPME), y su descuento no le resta a tu comisión. ${conPaquete ? "Si toma el paquete" : "Si toma la Devolución de IVA"}, son al menos ${formatoDelPortal(comisionPaquete)} para ti. Acumúlalo o retíralo desde tu primera comisión.` }, // taste-skill-ignore: clave interna del dato, no se pinta
   ];
   return (
     <section id="winwin" aria-label="Programa de referidos CertiVeh Win Win" className="ww">
@@ -1676,7 +1691,7 @@ function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
   const items = [
     { q: "¿Qué vehículos califican?",               a: "Vehículos eléctricos puros e híbridos nuevos. No aplica para vehículos usados ni para híbridos ligeros. El certificado va a nombre de quien compra el vehículo (con leasing, del locatario)." },
-    { q: "¿Cuándo puedo radicar mi solicitud?",     a: "Solo tienes que entrar a portal.certiveh.co, crear tu cuenta y cargar tu solicitud. La UPME recibe solicitudes de forma continua la mayor parte del año (Resolución UPME 563 de 2026) y la radicamos en cuanto tus documentos están completos. Cuando no estamos recibiendo solicitudes del certificado, lo decimos aquí mismo y te avisamos cuando volvamos a recibirlas; mientras tanto, la Devolución de IVA sigue disponible." },
+    { q: "¿Cuándo puedo radicar mi solicitud?",     a: "La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026). En CertiVeh recibimos solicitudes del certificado hasta el lunes 14 de diciembre de 2026 a las 11:59 p. m.; desde el 15 las pausamos hasta saber qué pasa con la Ley de Rescate. Avisaremos aquí cuando volvamos a recibirlas. Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas." },
     { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Si aún no te facturan, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato firmado). Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
     // Lote 7 (sin facturar, al encender a todos): la frase del plan §4.16. Lo que depende del concesionario se dice como
     // instrucción («pide que salga sin IVA», también vale en leasing), nunca como promesa. Duplicada en el JSON-LD de index.astro y exotics.astro.
