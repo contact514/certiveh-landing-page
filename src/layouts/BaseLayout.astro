@@ -23,6 +23,9 @@ interface Props {
   /** La franja del código CIERRE20 (11 al 14-dic-2026). No va en /exotics (un aliado) ni en /api-docs (la documentación
    *  para los aliados, con su propia barra): CIERRE20 no aplica con aliados. */
   franjaDelCodigoCierre20?: boolean;
+  /** La franja de la pausa del certificado UPME de vehículos (14-dic-2026). No va en /otros-activos: esos certificados (GEE/FNCE) no son
+   *  los de este cierre. */
+  franjaDeLaPausa?: boolean;
 }
 
 const {
@@ -34,6 +37,7 @@ const {
   ogImage = 'https://certiveh.co/og/home.jpg',
   robots = 'index, follow',
   franjaDelCodigoCierre20 = true,
+  franjaDeLaPausa = true,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
@@ -217,7 +221,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
     <a href="#main-content" class="skip-link">Ir al contenido principal</a>
     <FranjaDelCierreDeLaUpme conLaFranjaDeCierre20={franjaDelCodigoCierre20} />
     {franjaDelCodigoCierre20 && <FranjaDelCodigoCierre20 />}
-    <FranjaDeLaPausaUpme />
+    {franjaDeLaPausa && <FranjaDeLaPausaUpme />}
     <slot />
     <script is:inline set:html={`${losBotones.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}losBotonesAlPortal(window, ${DESDE_LA_PAUSA_DE_LA_UPME_MS}, ${HASTA_LA_PAUSA_DE_LA_UPME_MS});`}></script>
     <script is:inline>if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0);</script>

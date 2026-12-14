@@ -195,6 +195,7 @@ ${CSS_CALC}
   .svc-col .pausa { font-size: var(--cv-small); line-height: 1.5; color: var(--cv-soft); margin: auto 0 22px; }
   .svc-col .pausa + .cv-btn { margin-top: 0; }
   .svc-col .price.en-pausa { color: var(--cv-soft); }
+  .cost .pausa-calc { font-size: var(--cv-small); line-height: 1.5; color: var(--cv-soft); margin: 4px 0 8px; }
   .svc-col .price { font-size: clamp(2.5rem, 1.7rem + 2.6vw, 4.25rem); font-weight: var(--cv-wh); letter-spacing: calc(var(--cv-trk) * 1.3); line-height: .95; margin-top: 28px; color: var(--cv-accent); }
   .svc-col .per { font-size: var(--cv-small); color: var(--cv-soft); margin-top: 10px; }
   .svc-col.dark .kick, .svc-col.dark .per { color: var(--cv-field-soft); }
@@ -713,7 +714,10 @@ function VentanaUPME() {
   useEffect(() => {
     setAhora(Date.now());
     const t = setInterval(() => setAhora(Date.now()), 1000);
-    return () => clearInterval(t);
+    // 14-dic-2026: además del tic de cada segundo, un temporizador justo al corte (al milisegundo, como `useEnPausa`).
+    const enElCorte = CORTE_DE_2026_MS - Date.now();
+    const c = enElCorte > 0 && enElCorte < 2_147_000_000 ? window.setTimeout(() => setAhora(Date.now()), enElCorte + 1) : 0;
+    return () => { clearInterval(t); window.clearTimeout(c); };
   }, []);
 
   const estado = ahora === null ? null : estadoVentanaUpme(ahora);
@@ -1457,6 +1461,8 @@ function Calculadora() {
       {calc.costoUPME != null && (
         <div className="cost" aria-live="polite">
           <div className="h">Costo total</div>
+          {/* 14-dic-2026: con el certificado en pausa (y antes de montar), lo dice: el costo es de referencia. */}
+          {enPausa !== false && <p className="pausa-calc">{enPausa ? PAUSAMOS + " Estos costos son de referencia." : TEXTO_NEUTRO_DE_LA_PAUSA}</p>}
           <div><span>Trámite ante UPME</span><b>{fmt(calc.costoUPME)}</b></div>
           <div><span>Servicio de tramitación</span><b>{fmt(calc.honorariosBase)}</b></div>
           <div><span>IVA (19% sobre tramitación)</span><b>{fmt(calc.ivaServicio)}</b></div>
@@ -1695,7 +1701,7 @@ function FAQ() {
     { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Si aún no te facturan, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato firmado). Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
     // Lote 7 (sin facturar, al encender a todos): la frase del plan §4.16. Lo que depende del concesionario se dice como
     // instrucción («pide que salga sin IVA», también vale en leasing), nunca como promesa. Duplicada en el JSON-LD de index.astro y exotics.astro.
-    { q: "¿Aún no te facturan el carro, o todavía no tienes placa?", a: "Pide tu certificado igual: con la cotización del concesionario o con la factura. Si aún no te facturan, entrégale el certificado al concesionario antes de que emita la factura y pide que salga sin IVA (Concepto DIAN 2242 de 2026); si lo hace, no necesitas la Devolución de IVA (5% del valor del vehículo). El certificado vale para ese carro, ese año y ese concesionario, y te recomendamos que la factura salga por el mismo valor: puede ser menor, nunca mayor. Si ya te facturaron y no tienes placa, sigue con la factura: la placa te la pedimos después, solo si contratas la Devolución de IVA." },
+    { q: "¿Aún no te facturan el carro, o todavía no tienes placa?", a: "El certificado se pide con la cotización del concesionario o con la factura. En CertiVeh recibimos esas solicitudes hasta el lunes 14 de diciembre de 2026 a las 11:59 p. m.; desde el 15 las pausamos hasta saber qué pasa con la Ley de Rescate. Si aún no te facturan, entrégale el certificado al concesionario antes de que emita la factura y pide que salga sin IVA (Concepto DIAN 2242 de 2026); si lo hace, no necesitas la Devolución de IVA (5% del valor del vehículo). El certificado vale para ese carro, ese año y ese concesionario, y te recomendamos que la factura salga por el mismo valor: puede ser menor, nunca mayor. Si ya te facturaron y no tienes placa, sigue con la factura: la placa te la pedimos después, solo si contratas la Devolución de IVA." },
     { q: "¿Cuánto toma el proceso completo?",       a: "Desde que subes tus documentos hasta la radicación: menos de 10 minutos de tu parte. Desde la radicación hasta el certificado UPME: la UPME tiene hasta 30 días hábiles para resolver de fondo (Resolución 563 de 2026, numeral 6.3.1). Si hace un requerimiento, ese plazo se suspende hasta que se responde." },
     { q: "¿Qué pasa si la UPME rechaza mi solicitud?", a: "Si el rechazo se debe a un error de nuestra parte, gestionamos la corrección y volvemos a radicar sin costo adicional. Si se debe a información incorrecta proporcionada por el usuario, gestionamos la corrección contigo y la nueva solicitud se cobra según las condiciones vigentes; te informamos el valor antes de cualquier cobro. Si pediste el certificado con la cotización del concesionario y la UPME niega la solicitud, lo resolvemos contigo y la radicamos de nuevo sin cobrarte nada más." },
     { q: "¿Funciona para empresas e independientes?", a: "Sí. El servicio está disponible para personas naturales, independientes y empresas. Además, las empresas e independientes tienen un beneficio adicional: depreciación acelerada del vehículo a 3 años, lo que reduce la base gravable más rápido." },
