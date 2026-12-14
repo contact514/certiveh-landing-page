@@ -3,7 +3,8 @@
  * **La franja de la pausa del certificado UPME** (Julian, 13-dic-2026): desde el corte (el 15 de diciembre de 2026 a las 00:00 de
  * Colombia) y hasta nuevo aviso, arriba en todas las páginas que montan la barra del sitio (`Navbar`). La monta `BaseLayout`. Dice
  * que pausamos las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate y que las de Devolución de IVA
- * siguen abiertas; en la letra pequeña, que avisaremos al volver a recibirlas (sin fecha: nunca «el 1 de febrero») y el enlace al
+ * siguen abiertas; en la letra pequeña, «Avisaremos aquí cuando volvamos a recibirlas» (sin fecha, nunca «el 1 de febrero», y sin
+ * «te avisaremos»: a un visitante anónimo no le podemos avisar) y el enlace al
  * artículo del proyecto. Las fechas y el enlace viven en `src/lib/la-pausa-de-la-upme.ts`.
  *
  * Sale en el HTML con `hidden`: la enciende el reloj del navegador con el script incrustado justo detrás
@@ -23,8 +24,8 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDeLaPau
 ---
 
 <aside id="cv-pu" class="cv-pu" aria-label="Solicitudes del certificado UPME en pausa" hidden>
-  <a class="cv-pu-enlace" href={ENLACE_DE_LA_FRANJA_DE_LA_PAUSA} target="_blank" rel="noopener noreferrer"><strong>Pausamos las solicitudes del certificado UPME</strong> hasta saber qué pasa con la Ley de Rescate. Las de Devolución de IVA (5% del valor del vehículo) siguen abiertas.<svg class="cv-pu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-  <p class="cv-pu-letra">Te avisaremos cuando volvamos a recibir solicitudes del certificado. <a class="cv-pu-mas" href={ENLACE_DEL_ARTICULO_66}>Qué dice el proyecto</a>.</p>
+  <a class="cv-pu-enlace" href={ENLACE_DE_LA_FRANJA_DE_LA_PAUSA} target="_blank" rel="noopener noreferrer"><strong>Pausamos las solicitudes del certificado UPME</strong> hasta saber qué pasa con la Ley de Rescate. Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas.<svg class="cv-pu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+  <p class="cv-pu-letra">Avisaremos aquí cuando volvamos a recibirlas. <a class="cv-pu-mas" href={ENLACE_DEL_ARTICULO_66}>Qué dice el proyecto</a>.</p>
 </aside>
 <script is:inline set:html={encender}></script>
 

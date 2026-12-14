@@ -123,9 +123,9 @@ test('el texto: verdadero y sin promesas (sin fecha de vuelta, sin «1 de febrer
   const a = leer('../src/app/components/FranjaDeLaPausaUpme.astro');
   const html = a.slice(a.indexOf('<aside'), a.indexOf('</aside>'));
   for (const debe of ['Pausamos las solicitudes del certificado UPME', 'hasta saber qué pasa con la Ley de Rescate',
-    'Las de Devolución de IVA (5% del valor del vehículo) siguen abiertas', 'Te avisaremos cuando volvamos a recibir solicitudes del certificado',
+    'Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas', 'Avisaremos aquí cuando volvamos a recibirlas',
     'Qué dice el proyecto', ' hidden>']) assert.ok(html.includes(debe), debe);
-  assert.doesNotMatch(html, /—|1 de febrero|garantiz|pierdes|\bBEV\b|\bPHEV\b|\bMHEV\b/);
+  assert.doesNotMatch(html, /—|1 de febrero|garantiz|pierdes|[Tt]e avisaremos|\bBEV\b|\bPHEV\b|\bMHEV\b/);
 });
 
 test('si hay dist/: la home trae la franja oculta y su llamada con el corte y Infinity', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, () => {

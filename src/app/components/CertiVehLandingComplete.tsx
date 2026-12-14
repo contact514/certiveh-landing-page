@@ -99,6 +99,8 @@ const CSS = `
   .h-hero-lead { font-size: var(--cv-lead); font-weight: 600; margin-top: 28px; letter-spacing: -0.02em; }
   .h-hero-lead .flip { color: var(--cv-mint); }
   .h-hero-lead + .h-hero-sup { margin-top: 10px; }
+  .h-hero-nota { margin-top: 16px; max-width: 58ch; font-size: var(--cv-small); line-height: 1.5; color: #cbd5e1; text-wrap: pretty; }
+  .h-hero-nota a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   /* La palabra que rota más larga («Accede a depreciación acelerada», ~296 px) no cabe en una línea por debajo de ~340 px:
      al llegar esa palabra la línea pasaba a dos y la portada saltaba (CLS 0,108 a 320). Ahí se reservan las dos líneas
      (2 × interlineado de 1,5) para todas las palabras; desde 350 px caben todas en una. */
@@ -190,6 +192,8 @@ ${CSS_CALC}
   .svc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
   .svc-col h3 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.5rem); font-weight: var(--cv-wh); letter-spacing: var(--cv-trk); line-height: 1; }
   .svc-col .kick { font-size: var(--cv-small); font-weight: 600; color: var(--cv-soft); }
+  .svc-col .pausa { font-size: var(--cv-small); line-height: 1.5; color: var(--cv-soft); margin: auto 0 22px; }
+  .svc-col .pausa + .cv-btn { margin-top: 0; }
   .svc-col .price { font-size: clamp(2.5rem, 1.7rem + 2.6vw, 4.25rem); font-weight: var(--cv-wh); letter-spacing: calc(var(--cv-trk) * 1.3); line-height: .95; margin-top: 28px; color: var(--cv-accent); }
   .svc-col .per { font-size: var(--cv-small); color: var(--cv-soft); margin-top: 10px; }
   .svc-col.dark .kick, .svc-col.dark .per { color: var(--cv-field-soft); }
@@ -655,6 +659,31 @@ function estadoVentanaUpme(ahoraMs: number) {
   return { abierta: false, objetivo: reabre };
 }
 
+// 13/14-dic-2026 (Julian; auditoría A1, A2, M1, B1, B2): desde el corte, las solicitudes del certificado UPME están EN PAUSA hasta saber
+// qué pasa con la Ley de Rescate (nuestra razón; la UPME, además, cierra el 15). Tres estados con el reloj del NAVEGADOR:
+//   · `null` (antes de montar: el HTML prerenderizado y sin JavaScript): el texto NEUTRO, verdadero el 14 y desde el 15;
+//   · `false` (abierta): lo de siempre;
+//   · `true` (en pausa): «Solicitudes del certificado UPME en pausa».
+// Sin «te avisaremos» (a un visitante anónimo no le podemos avisar): «Avisaremos aquí cuando volvamos a recibirlas».
+const TITULO_EN_PAUSA = "Solicitudes del certificado UPME en pausa";
+const PAUSAMOS = "Pausamos las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate.";
+const AVISAREMOS_AQUI = "Avisaremos aquí cuando volvamos a recibirlas.";
+const EL_IVA_SIGUE = "Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas.";
+const TEXTO_NEUTRO_DE_LA_PAUSA = "Recibimos solicitudes del certificado UPME hasta el lunes 14 de diciembre de 2026 a las 11:59\u00a0p.\u00a0m.; desde el 15 las pausamos hasta saber qué pasa con la Ley de Rescate. " + EL_IVA_SIGUE;
+const ENLACE_DEL_PROYECTO = "/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos";
+
+/** ¿Están en pausa? `null` hasta montar (prerender y sin JavaScript). Se vuelve a mirar cada minuto (la pausa empieza a las 00:00). */
+function useEnPausa(): boolean | null {
+  const [enPausa, setEnPausa] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mirar = () => setEnPausa(!estadoVentanaUpme(Date.now()).abierta);
+    mirar();
+    const t = setInterval(mirar, 60_000);
+    return () => clearInterval(t);
+  }, []);
+  return enPausa;
+}
+
 function VentanaUPME() {
   const portalUrl = usePortalUrl();
 
@@ -679,18 +708,21 @@ function VentanaUPME() {
   ];
   const pad = (n: number | null) => (n === null ? "--" : String(n).padStart(2, "0")); // taste-skill-ignore: dígitos de un reloj
   const cerrada = estado?.abierta === false;
+  const neutra = estado === null;
   return (
     <section id="ventana-upme" className="win" aria-labelledby="ventana-upme-titulo">
       <div className="h-wrap">
         <h2 id="ventana-upme-titulo" className="h-h2 cv-sec-title">
-          {cerrada ? <>Ventana de la UPME cerrada</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
+          {neutra ? <>Solicitudes del certificado UPME</> : cerrada ? <>{TITULO_EN_PAUSA}</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
         </h2>
         <p className="s cv-sec-intro">
-          {cerrada
-            ? "Pausamos las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate; te avisaremos cuando volvamos a recibirlas. Las de Devolución de IVA (5% del valor del vehículo) siguen abiertas."
+          {neutra
+            ? TEXTO_NEUTRO_DE_LA_PAUSA
+            : cerrada
+            ? `${PAUSAMOS} ${AVISAREMOS_AQUI} ${EL_IVA_SIGUE}`
             : "Si tu trámite está pagado y completo antes del lunes 14 de diciembre a las 11:59\u00a0p.\u00a0m., entra en la radicación de este año. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
         </p>
-        {!cerrada && (
+        {!cerrada && !neutra && (
           <>
             <p className="clock-k">Para radicar este año quedan</p>
             <div className="clock" role="timer" aria-label="Tiempo que queda para radicar este año">
@@ -702,11 +734,11 @@ function VentanaUPME() {
         )}
         <div className="acts">
           <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">
-            {cerrada ? "Pedir mi Devolución de IVA" : "Empezar mi trámite ahora"} <Arr />
+            {neutra ? "Ir al portal" : cerrada ? "Pedir mi Devolución de IVA" : "Empezar mi trámite ahora"} <Arr />
           </a>
           <span className="fine">Resolución UPME 563 de 2026 · Hora de Colombia</span>
-          {!cerrada && <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>}
-          {cerrada && <a className="link" href="/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos">Qué dice el proyecto</a>}
+          {!cerrada && !neutra && <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>}
+          {(cerrada || neutra) && <a className="link" href={ENLACE_DEL_PROYECTO}>Qué dice el proyecto</a>}
         </div>
       </div>
     </section>
@@ -718,6 +750,7 @@ function VentanaUPME() {
 // ventana UPME) y la calculadora, que es lo único que el visitante puede HACER en la página, va encima.
 function Hero() {
   const portalUrl = usePortalUrl();
+  const enPausa = useEnPausa();
   const flipWords = ["devolución de IVA","deducción en renta","depreciación acelerada","un certificado UPME"];
 
   const fmtM = (n: number) => {
@@ -767,12 +800,13 @@ function Hero() {
           <h1 className="cv-hero-title">Reclama los beneficios tributarios de tu carro eléctrico o híbrido en Colombia</h1>
           <p className="h-hero-lead">Accede a <span style={{ position: "relative", display: "inline-block" }}><FlipWords words={flipWords} duration={2800}/></span></p>
           <p className="h-hero-sup cv-hero-sub">Tramitamos tu certificado UPME, el documento que desbloquea tus beneficios tributarios, y gestionamos tu devolución de IVA ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud.</p>
+          <p className="h-hero-nota">{enPausa ? `${PAUSAMOS} ${EL_IVA_SIGUE}` : TEXTO_NEUTRO_DE_LA_PAUSA} <a href={ENLACE_DEL_PROYECTO}>Qué dice el proyecto</a></p>
           <div className="h-acts">
             {/* «Calcular mi beneficio» solo lleva a la calculadora: en escritorio ya está al lado y se oculta;
                 en el celular queda debajo de las cifras y el botón ahorra el scroll. Entonces, en escritorio,
                 la acción principal (verde) es empezar el trámite. */}
             <a className="cv-btn cv-btn-a h-solo-movil" href="#calculadora">Calcular mi beneficio <Arr /></a>
-            <a className="cv-btn cv-btn-w h-empezar" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+            <a className="cv-btn cv-btn-w h-empezar" href={portalUrl} target="_blank" rel="noopener noreferrer">{enPausa === null ? "Ir al portal" : enPausa ? "Pedir mi Devolución de IVA" : "Empezar mi trámite ahora"} <Arr /></a>
           </div>
           <dl className="h-figs">
             {[
@@ -892,6 +926,7 @@ function Beneficios() {
 // ── SERVICIOS ────────────────────────────────────────────────────────────────
 function Servicios() {
   const portalUrl = usePortalUrl();
+  const enPausa = useEnPausa();
   // Las cifras de las tarjetas salen de la tarifa (ajuste de precios, lote 4).
   const desde = preciosDesde(useTarifa());
   const servicios = [
@@ -938,8 +973,10 @@ function Servicios() {
       // sin la condición, esta frase es falsa para la mayoría de los que la leen. Es el motivo por
       // el que la condición vive aquí Y en la viñeta.
       desc: "Preparamos tus documentos, pedimos la cita por ti si tu seccional la exige y seguimos tu trámite hasta que la DIAN consigna tu devolución.",
-      price: `Desde ${desde.pesos.ivaPaquete}`,
-      priceNote: "+ IVA · contratando junto al certificado UPME",
+      // 14-dic-2026: el precio del paquete solo mientras se reciba el certificado (con el reloj del navegador); antes de montar
+      // (sin JavaScript) y en la pausa, el del IVA suelto, que es verdad todos los días.
+      price: `Desde ${enPausa === false ? desde.pesos.ivaPaquete : desde.pesos.ivaSuelto}`,
+      priceNote: enPausa === false ? "+ IVA · contratando junto al certificado UPME" : "+ IVA · si ya tienes tu certificado UPME",
       // ⚠️ **LA OBLIGACIÓN SE DESCRIBE POR SU RESULTADO, NO POR EL TRÁMITE.** Decía «(tú autenticas
       // el poder en notaría, presencial y a tu costa)» y hoy dice «(tú nos adjuntas el poder
       // autenticado)». Instrucción de Julian, 9-sep-2026, literal: *«no me gusta que se mencione lo
@@ -1035,14 +1072,19 @@ function Servicios() {
       <div className="duo">
         {servicios.map((s, i) => (
           <article key={s.title} className={`svc-col rv${i === 1 ? " dark" : ""}`}>
-            <div className="svc-head"><h3>{s.title}</h3><p className="kick">{s.tag}</p></div>
+            <div className="svc-head"><h3>{s.title}</h3><p className="kick">{i === 0 && enPausa ? "En pausa" : s.tag}</p></div>
             <div className="price">{s.price}</div>
             <p className="per">{s.priceNote}</p>
             <p className="d">{s.desc}</p>
             <ul>{s.features.map(f => <li key={f} className="cv-sq">{f}</li>)}</ul>
-            <a className={`cv-btn ${i === 1 ? "cv-btn-w" : "cv-btn-a"}`} href={portalUrl} target="_blank" rel="noopener noreferrer">
-              {i === 0 ? "Empezar mi trámite" : "Solicitar devolución de IVA"} <Arr />
-            </a>
+            {i === 0 && enPausa !== false && <p className="pausa">{enPausa ? PAUSAMOS : TEXTO_NEUTRO_DE_LA_PAUSA}</p>}
+            {i === 0 && enPausa ? (
+              <a className="cv-btn cv-btn-a" href={ENLACE_DEL_PROYECTO}>Qué dice el proyecto <Arr /></a>
+            ) : (
+              <a className={`cv-btn ${i === 1 ? "cv-btn-w" : "cv-btn-a"}`} href={portalUrl} target="_blank" rel="noopener noreferrer">
+                {i === 0 ? (enPausa === null ? "Ir al portal" : "Empezar mi trámite") : "Solicitar devolución de IVA"} <Arr />
+              </a>
+            )}
           </article>
         ))}
       </div>
