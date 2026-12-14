@@ -630,6 +630,8 @@ function Ticker() {
 // antes del 15 de diciembre a las 00:00 (el lunes 14 a las 11:59 p. m.) entra en la radicación de ese año. Por eso la cuenta
 // regresiva va contra las 00:00 del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de ese día). Desde ahí NO hay
 // cuenta ni «radicamos de nuevo en»: solo el hecho (cerrada, hasta nuevo aviso: ni «hasta el 1 de febrero») y que la Devolución de IVA sigue.
+// 13-dic-2026 (Julian): cerrada, dice POR QUÉ (pausamos las solicitudes del certificado hasta saber qué pasa con la Ley de Rescate) y
+// enlaza al artículo del proyecto; el mismo texto que la franja de la pausa (`FranjaDeLaPausaUpme.astro`) y el portal.
 //
 // ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año,
 // 11, 15)` un visitante en Madrid veía cerrar la ventana seis horas antes que la UPME. Colombia
@@ -685,7 +687,7 @@ function VentanaUPME() {
         </h2>
         <p className="s cv-sec-intro">
           {cerrada
-            ? "No se puede empezar un trámite del certificado UPME; te avisaremos cuando volvamos a recibir solicitudes. La Devolución de IVA (5% del valor del vehículo) sigue disponible."
+            ? "Pausamos las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate; te avisaremos cuando volvamos a recibirlas. Las de Devolución de IVA (5% del valor del vehículo) siguen abiertas."
             : "Si tu trámite está pagado y completo antes del lunes 14 de diciembre a las 11:59\u00a0p.\u00a0m., entra en la radicación de este año. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
         </p>
         {!cerrada && (
@@ -704,6 +706,7 @@ function VentanaUPME() {
           </a>
           <span className="fine">Resolución UPME 563 de 2026 · Hora de Colombia</span>
           {!cerrada && <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>}
+          {cerrada && <a className="link" href="/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos">Qué dice el proyecto</a>}
         </div>
       </div>
     </section>

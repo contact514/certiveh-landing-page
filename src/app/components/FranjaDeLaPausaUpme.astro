@@ -1,0 +1,59 @@
+---
+/**
+ * **La franja de la pausa del certificado UPME** (Julian, 13-dic-2026): desde el corte (el 15 de diciembre de 2026 a las 00:00 de
+ * Colombia) y hasta nuevo aviso, arriba en todas las páginas que montan la barra del sitio (`Navbar`). La monta `BaseLayout`. Dice
+ * que pausamos las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate y que las de Devolución de IVA
+ * siguen abiertas; en la letra pequeña, que avisaremos al volver a recibirlas (sin fecha: nunca «el 1 de febrero») y el enlace al
+ * artículo del proyecto. Las fechas y el enlace viven en `src/lib/la-pausa-de-la-upme.ts`.
+ *
+ * Sale en el HTML con `hidden`: la enciende el reloj del navegador con el script incrustado justo detrás
+ * (`src/scripts/la-franja-de-la-pausa-upme.js`), antes de la primera pintura, en el mismo instante en que se apagan la del cierre
+ * y la de CIERRE20. Sin JavaScript no se ve (como sus hermanas).
+ *
+ * Forma: la de sus hermanas (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco (5,48:1), letra
+ * `--cv-small`, sin borde, sin sombra, sin píldora, y la flecha en SVG como la de la barra. Va en el flujo de la página, no
+ * fija (`--cv-aviso-y`). Los márgenes laterales son los de la barra. Sin cuenta regresiva: no hay fecha a la que contar.
+ */
+import laFranja from '../../scripts/la-franja-de-la-pausa-upme.js?raw';
+import { DESDE_LA_PAUSA_DE_LA_UPME_MS, HASTA_LA_PAUSA_DE_LA_UPME_MS, ENLACE_DE_LA_FRANJA_DE_LA_PAUSA } from '../../lib/la-pausa-de-la-upme.ts';
+import { ENLACE_DEL_ARTICULO_66 } from '../../lib/el-cierre-de-la-upme.ts';
+
+// Sin el comentario de cabecera: va en el HTML de cada página. `Infinity` se escribe tal cual (hasta nuevo aviso).
+const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDeLaPausaUpme(window, ${DESDE_LA_PAUSA_DE_LA_UPME_MS}, ${HASTA_LA_PAUSA_DE_LA_UPME_MS});`;
+---
+
+<aside id="cv-pu" class="cv-pu" aria-label="Solicitudes del certificado UPME en pausa" hidden>
+  <a class="cv-pu-enlace" href={ENLACE_DE_LA_FRANJA_DE_LA_PAUSA} target="_blank" rel="noopener noreferrer"><strong>Pausamos las solicitudes del certificado UPME</strong> hasta saber qué pasa con la Ley de Rescate. Las de Devolución de IVA (5% del valor del vehículo) siguen abiertas.<svg class="cv-pu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+  <p class="cv-pu-letra">Te avisaremos cuando volvamos a recibir solicitudes del certificado. <a class="cv-pu-mas" href={ENLACE_DEL_ARTICULO_66}>Qué dice el proyecto</a>.</p>
+</aside>
+<script is:inline set:html={encender}></script>
+
+<style>
+  .cv-pu {
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 24px; row-gap: 8px;
+    margin: 0; padding: 10px 48px; box-sizing: border-box; width: 100%;
+    background: var(--cv-accent); color: #fff;
+    font-family: var(--cv-font); font-size: var(--cv-small); line-height: 1.4; letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .cv-pu[hidden] { display: none; }
+  .cv-pu-enlace {
+    color: #fff; font-weight: 600; text-decoration: none; text-wrap: pretty;
+    touch-action: manipulation; border-radius: var(--cv-r); padding-block: 2px;
+  }
+  .cv-pu-enlace strong { font-weight: 700; }
+  .cv-pu-enlace:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .cv-pu-enlace:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .cv-pu-flecha { display: inline-block; vertical-align: -2px; margin-left: 8px; transition: transform .15s; }
+  .cv-pu-enlace:hover .cv-pu-flecha { transform: translateX(4px); }
+  .cv-pu-letra { margin: 0; padding: 0; font-weight: 400; color: #fff; text-wrap: pretty; }
+  /* El enlace de la letra: subrayado como el de las otras dos franjas, mismo blanco, foco visible. */
+  .cv-pu-mas { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; border-radius: var(--cv-r); }
+  .cv-pu-mas:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  /* Los mismos márgenes que la barra (Navbar): 48, 32 y 20 px. */
+  @media (max-width: 1400px) { .cv-pu { padding-inline: 32px; } }
+  @media (max-width: 1100px) { .cv-pu { padding-inline: 20px; } }
+  @media (prefers-reduced-motion: reduce) { .cv-pu-flecha { transition: none; } }
+  /* Un ancla cerca de arriba («Ir al contenido principal») queda bajo la barra también con la franja asomando. */
+  :global(html) { scroll-padding-top: calc(var(--cv-barra) + var(--cv-aviso-y, 0px) + var(--cv-ancla-aire)); }
+</style>
