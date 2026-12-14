@@ -34,7 +34,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 - La Resolución UPME 563 de 2026, expedida el 5 de agosto de 2026, es la norma vigente del trámite. Derogó, entre otras, las Resoluciones UPME 135 de 2025 y 400 de 2026.
 - La UPME recibe solicitudes de forma continua del 1 de febrero al 15 de diciembre de cada año (numeral 6.1). Ya no hay ciclos de recepción. Lo que se radique fuera de esa ventana se entiende como no presentado.
 - Desde el 15 de diciembre de 2026 (00:00, hora de Colombia), CertiVeh pausa las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate (Proyecto de Ley 477 de 2026 Cámara, 328 de 2026 Senado), sin fecha de vuelta. Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas.
-- Dentro de la ventana y mientras recibe solicitudes del certificado, CertiVeh radica cuando los documentos del cliente están completos (desde el 15 de diciembre de 2026 están en pausa hasta saber qué pasa con la Ley de Rescate).
+- Dentro de la ventana y mientras recibe solicitudes del certificado, CertiVeh radica cuando los documentos del cliente están completos.
 - Desde la radicación, la UPME tiene hasta 30 días hábiles para resolver (numeral 6.3.1). Si hace un requerimiento, el plazo se suspende hasta que se responde, y al reanudarse quedan hasta 10 días hábiles adicionales.
 
 ## Cómo funciona el certificado UPME

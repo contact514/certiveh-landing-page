@@ -107,7 +107,6 @@ const productLd = JSON.stringify({
     price: costoTotal.toString(),
     // La tasa de la UPME de este vehículo cambia en un instante conocido: este precio vale hasta ese día (si lo hay por delante del build).
     ...(hastaElCambio ? { priceValidUntil: hastaElCambio.iso } : {}),
-    availability: 'https://schema.org/InStock',
     url: `https://certiveh.co/vehiculos/${v.slug}/`,
   },
 });
