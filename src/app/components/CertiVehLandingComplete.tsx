@@ -672,6 +672,11 @@ const EL_IVA_SIGUE = "Las solicitudes de Devolución de IVA (5% del valor del ve
 const TEXTO_NEUTRO_DE_LA_PAUSA = "Recibimos solicitudes del certificado UPME hasta el lunes 14 de diciembre de 2026 a las 11:59\u00a0p.\u00a0m.; desde el 15 las pausamos hasta saber qué pasa con la Ley de Rescate. " + EL_IVA_SIGUE;
 const ENLACE_DEL_PROYECTO = "/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos";
 
+/** El botón al portal con los tres estados de la pausa (14-dic-2026): antes de montar (y sin JS) «Ir al portal»; abierta, el de siempre. */
+function textoAlPortal(enPausa: boolean | null, enLaPausa = "Pedir mi Devolución de IVA", abierta = "Empezar mi trámite ahora"): string {
+  return enPausa === null ? "Ir al portal" : enPausa ? enLaPausa : abierta;
+}
+
 /** ¿Están en pausa? `null` hasta montar (prerender y sin JavaScript). Se vuelve a mirar cada minuto (la pausa empieza a las 00:00). */
 function useEnPausa(): boolean | null {
   const [enPausa, setEnPausa] = useState<boolean | null>(null);
@@ -1377,6 +1382,7 @@ function ComoFunciona() {
 
 // ── CALCULADORA ───────────────────────────────────────────────────────────────
 function Calculadora() {
+  const enPausa = useEnPausa();
   const portalUrl = usePortalUrl();
   const tarifa = useTarifa();
   const instanteDeLaTasa = useInstanteDeLaTasa();
@@ -1457,7 +1463,7 @@ function Calculadora() {
         {calc.costoTotal && calc.total && (
           <p className="per">Por cada <b>$1</b> de costo total, un beneficio estimado de{" "}<em>${(Math.round(calc.total / calc.costoTotal * 10) / 10).toLocaleString("es-CO")}</em> en beneficios.</p>
         )}
-        <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+        <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">{textoAlPortal(enPausa)} <Arr /></a>
         <p className="note">Si la UPME rechaza, revisamos tu caso · Si el error es nuestro, corregimos sin costo</p>
       </div>
     </section>
@@ -1466,6 +1472,7 @@ function Calculadora() {
 
 // ── CONFIANZA ─────────────────────────────────────────────────────────────────
 function Confianza() {
+  const enPausa = useEnPausa();
   const desde = preciosDesde(useTarifa());
   const puntos = [
     { icon: "zap",         title: "Agente automatizado",          desc: "Nuestra tecnología navega el portal UPME por ti, llena todos los formularios y radica la solicitud sin que tengas que hacer nada." },
@@ -1479,7 +1486,10 @@ function Confianza() {
     // de la tarjeta de Servicio 1, y el de la notaría vive en `llms.txt` y en el conocimiento de
     // los agentes, que responden si el cliente pregunta. Antes de borrarlo de esos sitios, mirar
     // que quede en pie al menos uno.
-    { icon: "checkCircle", title: "Solo pagas una vez",           desc: `Certificado UPME ${desde.pesos.certificado} + IVA. Devolución de IVA desde ${desde.pesos.ivaPaquete} + IVA. Sin suscripciones.` },
+    { icon: "checkCircle", title: "Solo pagas una vez",           desc: enPausa === false
+      ? `Certificado UPME ${desde.pesos.certificado} + IVA. Devolución de IVA desde ${desde.pesos.ivaPaquete} + IVA. Sin suscripciones.`
+      // 14-dic-2026: en la pausa (y antes de montar), el precio del IVA suelto con su condición: el paquete ya no se contrata.
+      : `Certificado UPME ${desde.pesos.certificado} + IVA. Devolución de IVA desde ${desde.pesos.ivaSuelto} + IVA si ya tienes tu certificado UPME. Sin suscripciones.` },
   ];
   return (
     <section id="confianza" aria-label="Por qué CertiVeh" className="h-sec h-wrap">
@@ -1610,6 +1620,7 @@ function Prensa() {
 const PCT_DESCUENTO_DEL_REFERIDO = 15;
 const PCT_COMISION_DEL_REFERIDOR = 10;
 function WinWin() {
+  const enPausa = useEnPausa();
   const portalUrl = usePortalUrl();
   const desde = preciosDesde(useTarifa());
   const paquete = desde.certificado + desde.ivaPaquete;
@@ -1637,7 +1648,7 @@ function WinWin() {
             // 80 r3 (BAJO-7): sin la fecha fijada (solo en un borrador local), lo dice, en vez de «desde el PENDIENTE DE FIJAR».
             ? <strong data-borrador-de-la-vigencia>Borrador: la fecha desde la que rigen estas condiciones está pendiente de fijar.</strong>
             : <>Condiciones vigentes desde el {VIGENTE_DESDE}.</>}</p>
-          <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+          <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">{textoAlPortal(enPausa, "Ir al portal")} <Arr /></a>
         </div>
         <div className="ww-ui rv" aria-hidden="true">
           <div className="ww-mod" data-ui>
@@ -1736,6 +1747,7 @@ function FAQ() {
 
 // ── CTA FINAL ─────────────────────────────────────────────────────────────────
 function CTAFinal() {
+  const enPausa = useEnPausa();
   const portalUrl = usePortalUrl();
   return (
     <section id="cta-final" aria-label="Comenzar" className="close h-wrap">
@@ -1743,7 +1755,7 @@ function CTAFinal() {
         <h2 className="cv-close-title rv">Tus beneficios tributarios te están esperando.</h2>
         <div className="close-r rv">
           <p className="cv-sec-intro">Certificado UPME y devolución de IVA. Miles de propietarios de vehículos eléctricos e híbridos en Colombia no han reclamado lo que les corresponde.</p>
-          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">{textoAlPortal(enPausa)} <Arr /></a>
           <ul>{["Solo pagas una vez · Sin suscripciones","100% en línea","Notificaciones por WhatsApp"].map(t => <li key={t} className="cv-sq">{t}</li>)}</ul>
         </div>
       </div>
@@ -1753,6 +1765,7 @@ function CTAFinal() {
 
 // ── URGENCY MODAL ─────────────────────────────────────────────────────────────
 function UrgencyModal({ onClose }: { onClose: () => void }) {
+  const enPausa = useEnPausa();
   const portalUrl = usePortalUrl();
   const corte = corteDeCaducidadIva();
   useEffect(() => {
@@ -1775,7 +1788,7 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
           <h3>Tu IVA puede prescribir.</h3>
           <p>El plazo para reclamar la devolución del IVA ante la DIAN caduca <strong>5 años después de la factura de tu vehículo</strong>. Si la tuya es anterior al {corte.dia} de {corte.mes} de {corte.anio}, es muy probable que el plazo ya se te haya vencido; y si es del resto de {corte.anio}, se te vence este año. Escríbenos con la fecha de tu factura y te decimos cuánto te queda.</p>
           <p className="fine">Además, la normativa tributaria puede cambiar. Empezar hoy te deja el trámite andando bajo las reglas vigentes.</p>
-          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">{textoAlPortal(enPausa)} <Arr /></a>
           <p className="fine" style={{ marginTop: 16, textAlign: "center" }}>Plazo legal: 5 años desde la factura · Art. 2536 Código Civil · Concepto DIAN 673/2026.</p>
         </motion.div>
       </motion.div>

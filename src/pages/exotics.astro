@@ -40,7 +40,7 @@ import '../styles/index.css';
       "priceCurrency": "COP",
       "price": String(desde.certificado),
       "availability": "https://schema.org/InStock",
-      "description": `Certificado UPME desde ${desde.pesos.certificado} COP + IVA. Gestión de la devolución de IVA desde ${desde.pesos.ivaPaquete} COP + IVA. Más el costo del trámite ante la UPME según resolución vigente.`
+      "description": `Certificado UPME desde ${desde.pesos.certificado} COP + IVA. Gestión de la devolución de IVA desde ${desde.pesos.ivaSuelto} COP + IVA, si ya tienes el certificado UPME. Más el costo del trámite ante la UPME según resolución vigente.`
     },
     "author": {
       "@type": "Organization",
@@ -195,8 +195,8 @@ import '../styles/index.css';
     "offers": {
       "@type": "Offer",
       "priceCurrency": "COP",
-      "price": String(desde.ivaPaquete),
-      "description": `Desde ${desde.pesos.ivaPaquete} COP + IVA (precio preferencial contratando junto al certificado UPME). Sin el certificado, desde ${desde.pesos.ivaSuelto} COP + IVA.`
+      "price": String(desde.ivaSuelto),
+      "description": `Desde ${desde.pesos.ivaSuelto} COP + IVA, si ya tienes el certificado UPME.`
     }
   })} />
 
