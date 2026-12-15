@@ -821,7 +821,10 @@ function Hero() {
         <div className="h-hero-copy">
           <h1 className="cv-hero-title">Reclama los beneficios tributarios de tu carro eléctrico o híbrido en Colombia</h1>
           <p className="h-hero-lead">Accede a <span style={{ position: "relative", display: "inline-block" }}><FlipWords words={flipWords} duration={2800}/></span></p>
-          <p className="h-hero-sup cv-hero-sub">Tramitamos tu certificado UPME, el documento que desbloquea tus beneficios tributarios, y gestionamos tu devolución de IVA ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud.</p>
+          {/* 15-dic-2026: con el certificado en pausa (y antes de montar: todo build es posterior al corte), lo que ofrecemos hoy. */}
+          <p className="h-hero-sup cv-hero-sub">{enPausa === false
+            ? "Tramitamos tu certificado UPME, el documento que desbloquea tus beneficios tributarios, y gestionamos tu devolución de IVA ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud."
+            : "Si ya tienes tu certificado UPME, gestionamos tu Devolución de IVA (5% del valor del vehículo) ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud."}</p>
           <p className="h-hero-nota">{enPausa ? `${PAUSAMOS} ${EL_IVA_SIGUE}` : TEXTO_NEUTRO_DE_LA_PAUSA} <a href={ENLACE_DEL_PROYECTO}>Qué dice el proyecto</a></p>
           <div className="h-acts">
             {/* «Calcular mi beneficio» solo lleva a la calculadora: en escritorio ya está al lado y se oculta;
@@ -1508,7 +1511,8 @@ function Confianza() {
     { icon: "checkCircle", title: "Solo pagas una vez",           desc: enPausa === false
       ? `Certificado UPME ${desde.pesos.certificado} + IVA. Devolución de IVA desde ${desde.pesos.ivaPaquete} + IVA. Sin suscripciones.`
       // 14-dic-2026: en la pausa (y antes de montar), el precio del IVA suelto con su condición: el paquete ya no se contrata.
-      : `Certificado UPME ${desde.pesos.certificado} + IVA. Devolución de IVA desde ${desde.pesos.ivaSuelto} + IVA si ya tienes tu certificado UPME. Sin suscripciones.` },
+      // 15-dic-2026: sin el precio del certificado, que hoy no se contrata.
+      : `Devolución de IVA desde ${desde.pesos.ivaSuelto} + IVA si ya tienes tu certificado UPME. Sin suscripciones.` },
   ];
   return (
     <section id="confianza" aria-label="Por qué CertiVeh" className="h-sec h-wrap">

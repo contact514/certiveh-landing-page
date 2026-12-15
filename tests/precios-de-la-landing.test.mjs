@@ -54,6 +54,17 @@ test('las cifras «desde» y la descripción de gas con T3 no dicen nada de T2',
   assert.ok(!descripcionDeGas(T3).includes('vehículo'));
 });
 
+test('15-dic-2026 · iva-dic-2026: el IVA suelto desde $696.000; con ella vigente, 796.000 está prohibido y el resto no cambia', () => {
+  const T4 = TARIFAS.find((t) => t.id === 'iva-dic-2026');
+  assert.ok(T4, 'la fila de diciembre existe');
+  assert.equal(T4.vigente_desde, '2026-12-16T00:00:00-05:00');
+  assert.deepEqual(preciosDesde(T4).pesos, { certificado: '$494.000', ivaPaquete: '$606.000', ivaSuelto: '$696.000', gas: '$880.000' });
+  const conT4 = preciosProhibidos(TARIFAS, T4);
+  assert.ok(conT4.includes(796_000), '796.000 prohibido tras la vigencia');
+  assert.ok(!conT4.includes(494_000) && !conT4.includes(606_000) && !conT4.includes(880_000), 'lo que no cambió no se prohíbe');
+  assert.ok(preciosProhibidos(TARIFAS, T3).includes(696_000), 'antes de la vigencia, 696.000 no puede salir');
+});
+
 test('la guarda del build: con T2 vigente prohíbe las cifras de T3 y al revés, y caza y perdona lo que debe', () => {
   const conT2 = preciosProhibidos(TARIFAS, T2);
   for (const p of [494_000, 606_000, 796_000, 880_000]) assert.ok(conT2.includes(p), String(p));

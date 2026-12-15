@@ -227,6 +227,8 @@ export interface Tarifa {
 
 /** Instante en que rige el ajuste de octubre de 2026. `2099-01-01` = todavía no publicado. */
 export const VIGENCIA_DEL_AJUSTE_OCT_2026 = '2026-10-31T00:00:00-05:00';
+/** Instante en que rige el IVA suelto de diciembre de 2026 (Julian, 15-dic: fin del experimento de precio; $696.000). */
+export const VIGENCIA_DEL_IVA_DIC_2026 = '2026-12-16T00:00:00-05:00';
 
 export const TARIFAS: readonly Tarifa[] = [
   { // Antes del 4-ago-2026 (era `calcStandaloneIvaListPriceLegacy`). Gas no existía: copia la siguiente.
@@ -263,6 +265,23 @@ export const TARIFAS: readonly Tarifa[] = [
     ] },
     ivaSuelto: { modo: 'fijo_y_tramos', fijo: 796_000, umbral: 200_000_000, combina: 'maximo', tramos: [
       { desde: 0, hasta: 500_000_000, ppm: 3_980 }, { desde: 500_000_000, hasta: null, ppm: 2_000 },
+    ] },
+  },  { // El IVA suelto y post-UPME de diciembre (Julian, 15-dic-2026): fin del experimento de precio; el resto, igual que
+    // `ajuste-oct-2026`. Los tramos, en la misma proporción y continuos en $200M (3.480 ppm × 200M = 696.000).
+    id: 'iva-dic-2026', vigente_desde: VIGENCIA_DEL_IVA_DIC_2026,
+    honorarios: {
+      veh: { modo: 'fijo', fijo: 494_000 },
+      gnv: { modo: 'fijo_y_tramos', fijo: 880_000, umbral: 150_000_000, combina: 'suma', tramos: [
+        { desde: 150_000_000, hasta: 300_000_000, ppm: 6_000 },
+        { desde: 300_000_000, hasta: 600_000_000, ppm: 3_000 },
+        { desde: 600_000_000, hasta: null, ppm: 1_000 },
+      ] },
+    },
+    ivaPaquete: { modo: 'fijo_y_tramos', fijo: 606_000, umbral: 200_000_000, combina: 'maximo', tramos: [
+      { desde: 0, hasta: 500_000_000, ppm: 3_030 }, { desde: 500_000_000, hasta: null, ppm: 1_500 },
+    ] },
+    ivaSuelto: { modo: 'fijo_y_tramos', fijo: 696_000, umbral: 200_000_000, combina: 'maximo', tramos: [
+      { desde: 0, hasta: 500_000_000, ppm: 3_480 }, { desde: 500_000_000, hasta: null, ppm: 1_750 },
     ] },
   },
 ];
