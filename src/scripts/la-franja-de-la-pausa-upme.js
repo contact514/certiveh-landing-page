@@ -43,9 +43,8 @@ function laFranjaDeLaPausaUpme(w, desde, hasta) {
   function publicar() {
     pendiente = false;
     var y = el.hidden ? 0 : Math.max(0, alto - (w.scrollY || w.pageYOffset || 0));
-    // Las franjas (la del cierre de la UPME, la de CIERRE20 y esta) comparten --cv-aviso-y y nunca se ven a la vez: la que se
-    // ve se queda con la variable (y la reescribe al tomarla) y la oculta no la pisa con su 0 si es de la otra, sea cual
-    // sea el orden en que disparen sus temporizadores en el mismo instante.
+    // La franja publica --cv-aviso-y mientras se ve (desde el 15-dic-2026 es la única franja de la landing). Se queda con la
+    // variable al verse y, oculta, no pisa la de otro aviso que la tenga.
     if (!el.hidden && w.cvAvisoDe !== el.id) { w.cvAvisoDe = el.id; puesto = null; }
     if (el.hidden && w.cvAvisoDe && w.cvAvisoDe !== el.id) return;
     if (y === puesto) return;

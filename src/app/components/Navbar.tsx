@@ -18,9 +18,8 @@ function Icon({ name, size = 20, color = "currentColor" }: { name: string; size?
 const NAV_CSS = `
   /* Barra sólida y plana (estándar visual 2026-11, DESIGN_SYSTEM.md §0): sin transparencia sobre el hero,
      sin desenfoque, sin sombra. La misma en todas las páginas. */
-  /* top: lo que asoma por arriba de un aviso encima de la barra (--cv-aviso-y, lo publica el script de la franja del
-     código CIERRE20 mientras se ve, del 11 al 14-dic-2026; sin franja vale su respaldo, 0). Al bajar, la barra sube con
-     ella hasta el borde. */
+  /* top: lo que asoma por arriba de un aviso encima de la barra (--cv-aviso-y, lo publica el script de la franja de la
+     pausa mientras se ve; sin franja vale su respaldo, 0). Al bajar, la barra sube con ella hasta el borde. */
   .shared-nav {
     position: fixed; top: var(--cv-aviso-y, 0px); left: 0; right: 0; z-index: 100;
     background: var(--cv-bg, #ffffff);
