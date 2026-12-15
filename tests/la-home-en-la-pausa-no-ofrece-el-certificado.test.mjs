@@ -66,7 +66,7 @@ for (const pagina of ['index.html', 'exotics/index.html']) {
     const h = leer(`../dist/${pagina}`);
     const howTo = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((j) => j['@type'] === 'HowTo');
     assert.equal(howTo.name, 'Cómo pedir la Devolución de IVA con CertiVeh');
-    assert.deepEqual(howTo.step.map((s) => s.name), ['Sube tus documentos', 'Solo pagas una vez', 'Preparamos tu expediente', 'Lo envías a la DIAN']);
+    assert.deepEqual(howTo.step.map((s) => s.name), ['Sube tus documentos', 'Solo pagas una vez', 'Generamos tu expediente', 'Lo envías a la DIAN']);
     assert.ok(!JSON.stringify(howTo).includes('Recibe tu certificado'));
   });
 }
