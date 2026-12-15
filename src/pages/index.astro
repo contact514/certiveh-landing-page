@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CertiVehLandingComplete from '../app/components/CertiVehLandingComplete';
 import { tarifaVigente } from '../lib/tipos-de-activo.ts';
 import { preciosDesde, descripcionDeGas } from '../lib/precios-de-la-landing.ts';
+import { DESDE_LA_PAUSA_DE_LA_UPME_MS, HASTA_LA_PAUSA_DE_LA_UPME_MS } from '../lib/la-pausa-de-la-upme.ts';
 import { AVISO_DEL_BORRADOR, laVigenciaEstaPendiente } from '../lib/vigencia-de-los-codigos.ts';
 // 80 r3 (BAJO-7): con la fecha de los códigos sin fijar (solo un borrador local la deja pasar: la guarda de los Términos tumba
 // cualquier otro build), la home avisa del borrador, como los Términos. Fijo abajo: arriba lo taparía la barra de navegación.
@@ -11,6 +12,8 @@ const avisoDelBorrador = laVigenciaEstaPendiente() ? AVISO_DEL_BORRADOR : null;
 // isla la recibe por su id. Tras T, el rebuild de T+1 min cambia el HTML; la isla ya cambia sola al hidratar.
 const tarifa = tarifaVigente(new Date());
 const desde = preciosDesde(tarifa);
+// 15-dic-2026: con el certificado en pausa EN EL INSTANTE DEL BUILD, el JSON-LD no lo ofrece: la oferta es la Devolución de IVA.
+const certificadoEnPausa = Date.now() >= DESDE_LA_PAUSA_DE_LA_UPME_MS && Date.now() < HASTA_LA_PAUSA_DE_LA_UPME_MS;
 import '../styles/index.css';
 ---
 
@@ -40,11 +43,18 @@ import '../styles/index.css';
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "CertiVeh",
-    "description": "CertiVeh gestiona tu certificado UPME y la devolución de IVA para vehículos eléctricos e híbridos en Colombia. Accede a devolución de IVA, deducción en renta y depreciación acelerada.",
+    "description": certificadoEnPausa
+      ? "CertiVeh gestiona la Devolución de IVA (5% del valor del vehículo) de vehículos eléctricos e híbridos en Colombia, si ya tienes tu certificado UPME. Las solicitudes del certificado UPME están en pausa."
+      : "CertiVeh gestiona tu certificado UPME y la devolución de IVA para vehículos eléctricos e híbridos en Colombia. Accede a devolución de IVA, deducción en renta y depreciación acelerada.",
     "url": "https://certiveh.co",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Web",
-    "offers": {
+    "offers": certificadoEnPausa ? {
+      "@type": "Offer",
+      "priceCurrency": "COP",
+      "price": String(desde.ivaSuelto),
+      "description": `Gestión de la Devolución de IVA (5% del valor del vehículo) desde ${desde.pesos.ivaSuelto} COP + IVA, si ya tienes el certificado UPME.`
+    } : {
       "@type": "Offer",
       "priceCurrency": "COP",
       "price": String(desde.certificado),

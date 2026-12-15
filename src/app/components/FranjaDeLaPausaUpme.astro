@@ -8,10 +8,9 @@
  * artículo del proyecto. Las fechas y el enlace viven en `src/lib/la-pausa-de-la-upme.ts`.
  *
  * Sale en el HTML con `hidden`: la enciende el reloj del navegador con el script incrustado justo detrás
- * (`src/scripts/la-franja-de-la-pausa-upme.js`), antes de la primera pintura, en el mismo instante en que se apagan la del cierre
- * y la de CIERRE20. Sin JavaScript no se ve (como sus hermanas).
+ * (`src/scripts/la-franja-de-la-pausa-upme.js`), antes de la primera pintura. Sin JavaScript no se ve.
  *
- * Forma: la de sus hermanas (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco (5,48:1), letra
+ * Forma (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco (5,48:1), letra
  * `--cv-small`, sin borde, sin sombra, sin píldora, y la flecha en SVG como la de la barra. Va en el flujo de la página, no
  * fija (`--cv-aviso-y`). Los márgenes laterales son los de la barra. Sin cuenta regresiva: no hay fecha a la que contar.
  */
@@ -48,7 +47,7 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDeLaPau
   .cv-pu-flecha { display: inline-block; vertical-align: -2px; margin-left: 8px; transition: transform .15s; }
   .cv-pu-enlace:hover .cv-pu-flecha { transform: translateX(4px); }
   .cv-pu-letra { margin: 0; padding: 0; font-weight: 400; color: #fff; text-wrap: pretty; }
-  /* El enlace de la letra: subrayado como el de las otras dos franjas, mismo blanco, foco visible. */
+  /* El enlace de la letra: subrayado, mismo blanco, foco visible. */
   .cv-pu-mas { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; border-radius: var(--cv-r); }
   .cv-pu-mas:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   /* Los mismos márgenes que la barra (Navbar): 48, 32 y 20 px. */

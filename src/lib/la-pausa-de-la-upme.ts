@@ -1,8 +1,7 @@
 /**
  * **La pausa de las solicitudes del certificado UPME** (Julian, 13-dic-2026), en la franja de la landing.
  *
- * Desde el corte (el 15 de diciembre de 2026 a las 00:00 de Colombia, el mismo instante en que se apagan la franja del cierre y la
- * de CIERRE20) CertiVeh no recibe solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate (además, la ventana
+ * Desde el corte (el 15 de diciembre de 2026 a las 00:00 de Colombia) CertiVeh no recibe solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate (además, la ventana
  * de la UPME cierra el 15 de diciembre). La Devolución de IVA sigue abierta. Sin fecha de vuelta: nunca «el 1 de febrero».
  *
  * `HASTA` es la reapertura de CertiVeh: `null` = hasta nuevo aviso (como `REAPERTURA_DE_CERTIVEH` de `CertiVehLandingComplete.tsx` y

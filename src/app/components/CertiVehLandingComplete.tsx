@@ -617,7 +617,10 @@ function FlipWords({ words, duration = 2800 }: { words: string[]; duration?: num
 
 // ── LO QUE CUBRIMOS (la franja en movimiento; con «reducir movimiento» queda quieta) ──
 function Ticker() {
-  const items = ["Eléctricos e híbridos (no los ligeros)","Devolución de IVA · 5%","Deducción en renta · 50%","Depreciación acelerada · 3 años","Radicación automática UPME","Menos de 5 minutos","Sin portal gubernamental","Certificado UPME digital","Gestión de la devolución de IVA ante la DIAN"];
+  const enPausa = useEnPausa();
+  const todos = ["Eléctricos e híbridos (no los ligeros)","Devolución de IVA · 5%","Deducción en renta · 50%","Depreciación acelerada · 3 años","Radicación automática UPME","Menos de 5 minutos","Sin portal gubernamental","Certificado UPME digital","Gestión de la devolución de IVA ante la DIAN"];
+  // 15-dic-2026: en la pausa (y antes de montar), sin lo que solo es del certificado.
+  const items = enPausa === false ? todos : todos.filter((t) => t !== "Radicación automática UPME" && t !== "Certificado UPME digital");
   return (
     <div className="cover">
       <div className="cover-track">
@@ -773,7 +776,11 @@ function VentanaUPME() {
 function Hero() {
   const portalUrl = usePortalUrl();
   const enPausa = useEnPausa();
-  const flipWords = ["devolución de IVA","deducción en renta","depreciación acelerada","un certificado UPME"];
+  // 15-dic-2026: «un certificado UPME» solo con las solicitudes abiertas. Antes de montar (y sin JS) gira sin ella; el HTML
+  // estático solo pinta la primera palabra.
+  const flipWords = enPausa === false
+    ? ["devolución de IVA","deducción en renta","depreciación acelerada","un certificado UPME"]
+    : ["devolución de IVA","deducción en renta","depreciación acelerada"];
 
   const fmtM = (n: number) => {
     const m = Math.round(n / 1_000_000);
@@ -825,7 +832,8 @@ function Hero() {
           <p className="h-hero-sup cv-hero-sub">{enPausa === false
             ? "Tramitamos tu certificado UPME, el documento que desbloquea tus beneficios tributarios, y gestionamos tu devolución de IVA ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud."
             : "Si ya tienes tu certificado UPME, gestionamos tu Devolución de IVA (5% del valor del vehículo) ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud."}</p>
-          <p className="h-hero-nota">{enPausa ? `${PAUSAMOS} ${EL_IVA_SIGUE}` : TEXTO_NEUTRO_DE_LA_PAUSA} <a href={ENLACE_DEL_PROYECTO}>Qué dice el proyecto</a></p>
+          {/* 15-dic-2026: en la pausa, la nota dice SOLO la pausa; lo del IVA (5 % y la condición del certificado) ya lo dice el subtítulo. */}
+          <p className="h-hero-nota">{enPausa === false ? TEXTO_NEUTRO_DE_LA_PAUSA : PAUSAMOS} <a href={ENLACE_DEL_PROYECTO}>Qué dice el proyecto</a></p>
           <div className="h-acts">
             {/* «Calcular mi beneficio» solo lleva a la calculadora: en escritorio ya está al lado y se oculta;
                 en el celular queda debajo de las cifras y el botón ahorra el scroll. Entonces, en escritorio,
@@ -1092,7 +1100,9 @@ function Servicios() {
     <section id="servicios" aria-label="Servicios CertiVeh" className="h-sec h-wrap">
       <div className="h-grid"><div className="h-intro rv">
         <h2 className="h-h2 cv-sec-title">Dos servicios. Cero burocracia.</h2>
-        <p className="cv-sec-intro">CertiVeh gestiona el certificado UPME y la devolución de tu IVA ante la DIAN.</p>
+        <p className="cv-sec-intro">{enPausa === false
+          ? "CertiVeh gestiona el certificado UPME y la devolución de tu IVA ante la DIAN."
+          : "El certificado UPME y la devolución de tu IVA ante la DIAN. Hoy recibimos solicitudes de Devolución de IVA."}</p>
       </div></div>
       <div className="duo">
         {servicios.map((s, i) => (
@@ -1497,11 +1507,16 @@ function Confianza() {
   const enPausa = useEnPausa();
   const desde = preciosDesde(useTarifa());
   const puntos = [
-    { icon: "zap",         title: "Agente automatizado",          desc: "Nuestra tecnología navega el portal UPME por ti, llena todos los formularios y radica la solicitud sin que tengas que hacer nada." },
+    { icon: "zap",         title: "Agente automatizado",          desc: enPausa === false
+      ? "Nuestra tecnología navega el portal UPME por ti, llena todos los formularios y radica la solicitud sin que tengas que hacer nada."
+      // 15-dic-2026: en la pausa (y antes de montar), lo que hace cuando recibimos solicitudes del certificado.
+      : "Cuando recibimos solicitudes del certificado, nuestra tecnología navega el portal UPME por ti, llena los formularios y radica la solicitud." },
     { icon: "smartphone",  title: "Actualización en tiempo real", desc: "Seguimiento completo por WhatsApp y email. Sabes exactamente en qué etapa está tu trámite, en todo momento." },
     { icon: "lock",        title: "Tus datos, protegidos",        desc: "Cifrados en tránsito y en reposo. Cumplimos la Ley 1581 de Habeas Data." },
     { icon: "calendar",    title: "Radicación sin esperas",      desc: "La UPME recibe solicitudes de forma continua, sin ciclos, del 1 de febrero al 15 de diciembre. Mientras recibimos solicitudes del certificado, lo radicamos en cuanto tus documentos están completos." },
-    { icon: "shield",      title: "Sin portal gubernamental",     desc: "Tú nunca tienes que entrar a la UPME. Nosotros creamos la cuenta, gestionamos el proceso y resolvemos cualquier imprevisto." },
+    { icon: "shield",      title: "Sin portal gubernamental",     desc: enPausa === false
+      ? "Tú nunca tienes que entrar a la UPME. Nosotros creamos la cuenta, gestionamos el proceso y resolvemos cualquier imprevisto."
+      : "Tú nunca tienes que entrar a la UPME. Cuando recibimos solicitudes del certificado, creamos la cuenta, gestionamos el proceso y resolvemos cualquier imprevisto." },
     // ⚠️ El desglose de costos ajenos («aparte van el trámite ante la UPME y, si das poder, la
     // notaría») se retiró de AQUÍ el 9-sep-2026 por decisión de Julian. NO se ha quedado sin
     // decir: el costo del trámite UPME sigue en el paso 03 de «Así de simple» y en el `priceNote`
@@ -1779,7 +1794,7 @@ function CTAFinal() {
       <div className="h-grid close-grid">
         <h2 className="cv-close-title rv">Tus beneficios tributarios te están esperando.</h2>
         <div className="close-r rv">
-          <p className="cv-sec-intro">Certificado UPME y devolución de IVA. Miles de propietarios de vehículos eléctricos e híbridos en Colombia no han reclamado lo que les corresponde.</p>
+          <p className="cv-sec-intro">{enPausa === false ? "Certificado UPME y devolución de IVA." : "Devolución de IVA (5% del valor del vehículo) si ya tienes tu certificado UPME."} Miles de propietarios de vehículos eléctricos e híbridos en Colombia no han reclamado lo que les corresponde.</p>
           <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">{textoAlPortal(enPausa)} <Arr /></a>
           <ul>{["Solo pagas una vez · Sin suscripciones","100% en línea","Notificaciones por WhatsApp"].map(t => <li key={t} className="cv-sq">{t}</li>)}</ul>
         </div>

@@ -3,16 +3,16 @@
  * la enciende el reloj del navegador (no el del build).
  *
  * NO es un módulo: FranjaDeLaPausaUpme.astro lo incrusta tal cual (`?raw`) en un <script is:inline> justo detrás de la franja,
- * para que decida antes de pintar la primera vez (sin parpadeo ni salto). El test lo evalúa con los mismos bytes. Es el
- * mecanismo de la franja de CIERRE20 (`la-franja-del-codigo-cierre20.js`), con otro id, otro texto y SIN cuenta regresiva.
+ * para que decida antes de pintar la primera vez (sin parpadeo ni salto). El test lo evalúa con los mismos bytes. Sin cuenta
+ * regresiva: no hay fecha a la que contar.
  *
  *   laFranjaDeLaPausaUpme(window, desdeMs, hastaMs)        // hastaMs = Infinity: hasta nuevo aviso
  *
  * - Se ve si desde <= ahora < hasta. Fuera, `hidden` (como viene en el HTML).
  * - Si la página sigue abierta, se enciende sola a la hora de empezar (temporizador, como mucho cada hora, y se vuelve a
  *   mirar al volver a la pestaña o al salir de la caché de atrás y adelante, que congelan los temporizadores).
- * - Mientras se ve, publica en <html> `--cv-aviso-y` (lo que asoma de la franja por arriba); con las otras dos franjas, la que
- *   se ve manda y la oculta no la pisa. Las tres nunca se ven a la vez: las otras dos terminan en el instante en que esta empieza.
+ * - Mientras se ve, publica en <html> `--cv-aviso-y` (lo que asoma de la franja por arriba), para que la barra y las anclas no
+ *   queden debajo.
  * - En el anfitrión de un aliado (exotics.*) y en la documentación de la API (/api-docs) no se enciende.
  * - Como los demás botones al portal, conserva las UTM con que llegó la visita; si no trae, lleva las suyas.
  */
