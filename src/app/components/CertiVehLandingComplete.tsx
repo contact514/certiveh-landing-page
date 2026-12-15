@@ -3,7 +3,7 @@ import { Navbar } from "./Navbar";
 import { SiteFooter } from "./SiteFooter";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Banknote, Calendar, Check, CheckCircle2, ChevronDown, Copy, Download, ExternalLink, FileText, Gift, HelpCircle, Info, Receipt, Users } from "lucide-react";
-import { cotizacionDeLaHome, preciosDesde } from '@/lib/precios-de-la-landing.ts';
+import { cotizacionDeLaHome, cotizacionDelIvaSuelto, preciosDesde } from '@/lib/precios-de-la-landing.ts';
 import { InstanteDeLaTasaDeLaIsla, TarifaDeLaIsla, useInstanteDeLaTasa, useInstanteDeLaTasaDeLaIsla, useTarifa, useTarifaDeLaIsla } from './la-tarifa-de-la-isla.ts';
 import { VIGENTE_DESDE, laVigenciaEstaPendiente } from '@/lib/vigencia-de-los-codigos.ts';
 import { CSS_CALC, CSS_CALC_MOVIL, CSS_RIEL, CSS_RIEL_MOVIL, CSS_UI } from './piezas-de-la-marca.ts';
@@ -195,7 +195,6 @@ ${CSS_CALC}
   .svc-col .pausa { font-size: var(--cv-small); line-height: 1.5; color: var(--cv-soft); margin: auto 0 22px; }
   .svc-col .pausa + .cv-btn { margin-top: 0; }
   .svc-col .price.en-pausa { color: var(--cv-soft); }
-  .cost .pausa-calc { font-size: var(--cv-small); line-height: 1.5; color: var(--cv-soft); margin: 4px 0 8px; }
   .svc-col .price { font-size: clamp(2.5rem, 1.7rem + 2.6vw, 4.25rem); font-weight: var(--cv-wh); letter-spacing: calc(var(--cv-trk) * 1.3); line-height: .95; margin-top: 28px; color: var(--cv-accent); }
   .svc-col .per { font-size: var(--cv-small); color: var(--cv-soft); margin-top: 10px; }
   .svc-col.dark .kick, .svc-col.dark .per { color: var(--cv-field-soft); }
@@ -1102,7 +1101,7 @@ function Servicios() {
         <h2 className="h-h2 cv-sec-title">Dos servicios. Cero burocracia.</h2>
         <p className="cv-sec-intro">{enPausa === false
           ? "CertiVeh gestiona el certificado UPME y la devolución de tu IVA ante la DIAN."
-          : "El certificado UPME y la devolución de tu IVA ante la DIAN. Hoy recibimos solicitudes de Devolución de IVA."}</p>
+          : "Hoy recibimos solicitudes de Devolución de IVA; las del certificado UPME están en pausa."}</p>
       </div></div>
       <div className="duo">
         {servicios.map((s, i) => (
@@ -1445,6 +1444,45 @@ function Calculadora() {
   const opcion = (actual: string, set: (v: string) => void) => (o: { value: string; label: string }) => (
     <button key={o.value} type="button" aria-pressed={actual === o.value} onClick={() => set(o.value)}>{o.label}</button>
   );
+  // 15-dic-2026 (Julian): con el certificado en pausa (y antes de montar: todo build es posterior al corte), la calculadora es la de
+  // quien YA tiene su certificado: lo que le devuelve la DIAN (el 5 %) contra el costo de la gestión de la Devolución de IVA por
+  // separado, con su IVA. Sin tasa UPME, sin certificado y sin la deducción en renta (que es del certificado, no de este servicio).
+  // La misma forma y las mismas clases; cambian los textos y las filas.
+  if (enPausa !== false) {
+    const v = valor * 1_000_000;
+    const devolucion = v * 0.05;
+    const costo = cotizacionDelIvaSuelto(v, tarifa);
+    return (
+      <section id="calculadora" aria-label="Calculadora de la Devolución de IVA" className="calc">
+        <h2>¿Cuánto te devuelve la DIAN?</h2>
+        <p className="sub">Si ya tienes tu certificado UPME: mueve el slider y ve tu Devolución de IVA y lo que cuesta gestionarla.</p>
+        <div className="val"><label className="lab" htmlFor="calc-valor">Valor del vehículo (sin IVA)</label><output htmlFor="calc-valor">${valor}M</output></div>
+        <input id="calc-valor" type="range" min="40" max="600" step="5" value={valor} aria-valuetext={`${valor} millones de pesos`}
+          onChange={e => setValor(Number(e.target.value))} style={{ ["--p" as string]: `${((valor - 40) / 560) * 100}%` }} />
+        <div className="ends"><span>$40M</span><span>$600M</span></div>
+        <div className="bars">
+          <div>
+            <div className="brow"><span>Devolución IVA · 5%</span><b>{fmt(devolucion)}</b></div>
+            <div className="btrack"><i style={{ width: "100%" }} /></div>
+          </div>
+        </div>
+        <div className="cost" aria-live="polite">
+          <div className="h">Costo de la gestión</div>
+          <div><span>Gestión devolución IVA</span><b>{fmt(costo.honorarios)}</b></div>
+          <div><span>IVA (19% sobre la gestión)</span><b>{fmt(costo.iva)}</b></div>
+          <div className="t"><span>Total</span><b>{fmt(costo.total)}</b></div>
+        </div>
+        <div className="res" aria-live="polite" data-ui>
+          <div className="k">Devolución de IVA estimada</div>
+          <div className="big">{fmt(devolucion)}</div>
+          <div className="s">la DIAN te devuelve el IVA que pagaste, el 5% del valor del vehículo</div>
+          <div className="row"><span className="k">Devolución estimada menos el costo de la gestión</span><b>{fmt(devolucion - costo.total)}</b></div>
+          <p className="per">Por cada <b>$1</b> de costo, una devolución estimada de{" "}<em>${(Math.round(devolucion / costo.total * 10) / 10).toLocaleString("es-CO")}</em>.</p>
+          <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">{textoAlPortal(enPausa)} <Arr /></a>
+        </div>
+      </section>
+    );
+  }
   return (
     <section id="calculadora" aria-label="Calculadora de beneficios" className="calc">
       <h2>¿Cuánto vale tu beneficio?</h2>
@@ -1474,8 +1512,6 @@ function Calculadora() {
       {calc.costoUPME != null && (
         <div className="cost" aria-live="polite">
           <div className="h">Costo total</div>
-          {/* 14-dic-2026: con el certificado en pausa (y antes de montar), lo dice: el costo es de referencia. */}
-          {enPausa !== false && <p className="pausa-calc">{enPausa ? PAUSAMOS + " Estos costos son de referencia." : TEXTO_NEUTRO_DE_LA_PAUSA}</p>}
           <div><span>Trámite ante UPME</span><b>{fmt(calc.costoUPME)}</b></div>
           <div><span>Servicio de tramitación</span><b>{fmt(calc.honorariosBase)}</b></div>
           <div><span>IVA (19% sobre tramitación)</span><b>{fmt(calc.ivaServicio)}</b></div>

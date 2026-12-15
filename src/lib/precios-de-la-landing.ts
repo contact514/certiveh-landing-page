@@ -44,6 +44,16 @@ export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tari
   return { costoUPME, honorariosBase, ivaServicio, honorariosIvaRefund, ivaIvaRefund, costoTotal };
 }
 
+/**
+ * 15-dic-2026 (Julian): la calculadora de la home con el certificado UPME en pausa. Quien la usa ya tiene su certificado: el costo
+ * es SOLO la gestión de la Devolución de IVA por separado (sin tasa UPME ni certificado), con su IVA del 19 %.
+ */
+export function cotizacionDelIvaSuelto(valorSinIva: number, t: Tarifa) {
+  const honorarios = costoIvaStandalone(valorSinIva, t);
+  const iva = iva19(honorarios);
+  return { honorarios, iva, total: honorarios + iva };
+}
+
 /** La calculadora de «otros activos» (gas natural). */
 export function cotizacionDeGas(valorSinIva: number, t: Tarifa, instante: Date | string | number) {
   const costoUPME = tasaUpme(valorSinIva, instante);
