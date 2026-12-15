@@ -21,7 +21,7 @@ export const HASTA_LA_FRANJA_DEL_CIERRE_MS = Date.parse(HASTA_LA_FRANJA_DEL_CIER
 /** El corte, como se le dice al cliente. */
 export const CORTE_DEL_CIERRE = 'lunes 14 de diciembre a las 11:59 p. m.';
 
-/** La urgencia legal de la franja lleva al artículo del blog sobre el art. 66 de la Ley de Rescate (4-dic-2026). */
+/** La urgencia legal de la franja lleva al artículo del blog sobre la Ley de Rescate: art. 66 en la ponencia del 1.er debate, art. 69 en la del 2.º (14-dic-2026). La URL se queda. */
 export const ENLACE_DEL_ARTICULO_66 = '/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos';
 
 /** A dónde lleva la franja: el portal, como «Empezar ahora», con su campaña. */
