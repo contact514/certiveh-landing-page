@@ -55,7 +55,7 @@ const NAV_CSS = `
     display: inline-flex; align-items: center; gap: 12px;
     background: var(--cv-accent, #047857); color: #fff;
     border: none; border-radius: 6px;
-    padding: 12px 16px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
+    padding: 12px 16px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap;
     cursor: pointer; font-family: inherit; line-height: 1;
     transition: background-color 0.15s;
   }
@@ -101,12 +101,19 @@ const NAV_CSS = `
   @media (max-width: 1400px) {
     .shared-nav { padding: 0 32px; }
     .shared-nav-links { gap: 20px; }
+    .shared-mobile-menu { padding-inline: 32px; }
   }
-  @media (max-width: 1100px) {
-    .shared-nav { padding: 0 20px; }
+  /* 22-dic-2026: con «Empezar mi trámite» (45 px más largo que el texto anterior) los enlaces dejan de caber por debajo de ~1170 px (~1215 en otros activos, con su enlace más largo): entre
+     1101 y 1220 el botón partía en dos renglones y el primer enlace tocaba el logo. Ahí pasa al menú del celular. Los márgenes
+     siguen cambiando en 1100 (los copia la franja de arriba, FranjaDeLaPausaUpme.astro). */
+  @media (max-width: 1220px) {
     .shared-nav-links { display: none; }
     .shared-mobile-btn { display: flex; }
     .shared-mobile-overlay { display: block; }
+  }
+  @media (max-width: 1100px) {
+    .shared-nav { padding: 0 20px; }
+    .shared-mobile-menu { padding-inline: 20px; }
   }
   /* Celular: el logo (enlace al inicio) como blanco de toque de 44 px */
   @media (max-width: 640px) { .shared-nav-logo { min-height: 44px; } }
@@ -178,7 +185,7 @@ export function Navbar({ isHome = true, darkHero = false, localSections = [], ve
           <a href={otherVertical.href} className={vertical === "otros-activos" ? "nav-vertical" : undefined}>{otherVertical.text}</a>
           <a href="/api-docs">API</a>
           <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" className="shared-nav-btn">
-            Ir al portal <Icon name="arrowRight" size={15} color="white" />
+            Empezar mi trámite <Icon name="arrowRight" size={15} color="white" />
           </a>
         </div>
       </nav>
@@ -196,7 +203,7 @@ export function Navbar({ isHome = true, darkHero = false, localSections = [], ve
         <a href="/api-docs" onClick={() => setMobileOpen(false)}>API</a>
         <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" className="shared-nav-btn shared-nav-btn-full"
           onClick={() => setMobileOpen(false)}>
-          Ir al portal <Icon name="arrowRight" size={15} color="white" />
+          Empezar mi trámite <Icon name="arrowRight" size={15} color="white" />
         </a>
       </div>
     </>
