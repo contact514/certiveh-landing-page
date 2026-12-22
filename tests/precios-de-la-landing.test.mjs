@@ -147,8 +147,8 @@ test('la tasa de la landing cambia a la UVT 2027 en la reapertura de la recepci�
   assert.equal(tasaUpme(120_000_000, '2026-12-22T00:00:00-05:00'), 746_018);
   assert.equal(tasaUpme(89_000_000, '2026-12-22T00:00:00-05:00'), 373_009);
   assert.equal(cotizacionDeLaHome(120_000_000, false, T3, '2026-12-22T05:00:00Z').costoUPME, 746_018);
-  // Desde 2027, en UVT con dos decimales (Res. 563, art. 10): 4.490,51 UVT → 15,80 UVT × 55.673 = $879.633 (sin redondear salía $879.670).
-  assert.equal(cotizacionDeGas(250_000_000, T3, '2026-12-22T05:00:00Z').costoUPME, 879_633);
+  // Desde 2027 la inversión va en UVT con dos decimales (Res. 563, art. 10) y el pago no se redondea: $879.670, lo que cobra el portal.
+  assert.equal(cotizacionDeGas(250_000_000, T3, '2026-12-22T05:00:00Z').costoUPME, 879_670);
   assert.throws(() => tasaUpme(120_000_000, 'no es una fecha'));
 });
 

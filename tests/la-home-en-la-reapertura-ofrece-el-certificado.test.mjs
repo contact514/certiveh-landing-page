@@ -141,10 +141,11 @@ test('si hay dist/: ninguna página conserva la pausa ni ofrece pedir el certifi
       'la cotización del concesionario reemplaza', 'Si aún no te facturan', 'también antes de la factura', 'antes del 1 de enero',
       'o con la cotización del concesionario', 'o de la cotización del concesionario'])
       if (h.includes(fuera)) malas.push(`${p.replace(fileURLToPath(DIST), '')}: ${fuera}`);
-    // En el blog, además (B1, B5 de la auditoría): sin siglas, sin «garantiza» y sin el plazo de 24 horas que nadie promete.
+    // En el blog, además (B5 de la auditoría): sin «garantiza» y sin el plazo de 24 horas que nadie promete. Las siglas sí van, como
+    // «palabra (SIGLA)» (decisión de Julian, CLAUDE.md del repo).
     if (p.includes('/blog/')) {
-      const texto = h.replace(/<[^>]+>/g, ' ').replace(/\/vehiculos\/[^ "]+/g, '').replace(/Kia (Niro )?EV\d?/g, '');
-      for (const re of [/\b(BEV|PHEV|HEV|MHEV|EV)\b/, /garantiza/, /menos de 24 horas/]) if (re.test(texto)) malas.push(`${p.replace(fileURLToPath(DIST), '')}: ${re}`);
+      const texto = h.replace(/<[^>]+>/g, ' ');
+      for (const re of [/garantiza/, /menos de 24 horas/]) if (re.test(texto)) malas.push(`${p.replace(fileURLToPath(DIST), '')}: ${re}`);
     }
   }
   assert.deepEqual(malas, []);
