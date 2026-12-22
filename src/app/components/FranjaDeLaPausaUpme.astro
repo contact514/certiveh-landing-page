@@ -2,7 +2,7 @@
 /**
  * **La franja del certificado UPME** (el nombre es de la pausa, 13 al 21-dic-2026). Desde el 21-dic-2026 (Julian), la de la
  * recepción: «Recibimos tu solicitud del certificado UPME: la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de
- * la UPME», y en la letra pequeña, que verificamos que la factura sea anterior a la entrada en vigor de la Ley de Rescate (nunca
+ * la UPME», y en la letra pequeña, que verificamos la fecha de la factura frente a la Ley de Rescate, con un día de margen (nunca
  * «antes del 1 de enero»: la frontera es la promulgación) con el enlace al artículo de la ley. Arriba en todas las páginas que
  * montan la barra del sitio (`Navbar`); la monta `BaseLayout`. Las fechas y el enlace viven en `src/lib/la-pausa-de-la-upme.ts`.
  *
@@ -24,7 +24,7 @@ const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDeLaPau
 
 <aside id="cv-pu" class="cv-pu" aria-label="Solicitudes del certificado UPME" hidden>
   <a class="cv-pu-enlace" href={ENLACE_DE_LA_FRANJA_DE_LA_PAUSA} target="_blank" rel="noopener noreferrer"><strong>Recibimos tu solicitud del certificado UPME:</strong> la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME.<svg class="cv-pu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-  <p class="cv-pu-letra">Verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la Ley de Rescate. <a class="cv-pu-mas" href={ENLACE_DE_LA_LEY_DE_RESCATE}>Qué cambia con la ley</a>.</p>
+  <p class="cv-pu-letra">Verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate. <a class="cv-pu-mas" href={ENLACE_DE_LA_LEY_DE_RESCATE}>Qué cambia con la ley</a>.</p>
 </aside>
 <script is:inline set:html={encender}></script>
 

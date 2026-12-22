@@ -6,7 +6,7 @@ Información vigente a diciembre de 2026 (última revisión: 21 de diciembre de 
 
 ## Qué hace CertiVeh
 
-CertiVeh presta dos servicios. Recibe solicitudes del certificado UPME con la factura de compra ya emitida y, mientras la ventana de la UPME está cerrada, las radica desde el 1 de febrero de 2027, cuando reabre. Verifica que la factura del vehículo sea anterior a la entrada en vigor de la Ley de Rescate:
+CertiVeh presta dos servicios. Recibe solicitudes del certificado UPME con la factura de compra ya emitida y, mientras la ventana de la UPME está cerrada, las radica desde el 1 de febrero de 2027, cuando reabre. Verifica la fecha de la factura del vehículo: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate. Los dos servicios:
 
 1. **Certificado UPME.** CertiVeh prepara la solicitud y la radica ante la UPME en nombre del cliente: la radicación la hace un agente de software en el portal de la UPME. Después hace el seguimiento, prepara la respuesta si la UPME pide información adicional y avisa al cliente por WhatsApp y correo en cada etapa. El certificado es el requisito previo de los beneficios tributarios.
 2. **Devolución de IVA (5% del valor del vehículo).** Con el certificado UPME, CertiVeh arma y revisa el expediente para pedir la devolución ante la DIAN: diligencia el Formulario 010, prepara la declaración juramentada de IVA, el poder de los copropietarios cuando la factura tiene varios compradores y un instructivo, y pide la cita ante la DIAN si la seccional del RUT del cliente la exige. El cliente firma en línea el Formulario 010 y la declaración juramentada, y reenvía desde el correo inscrito en su RUT el correo de radicación que CertiVeh le deja preparado.
@@ -35,7 +35,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 - Su artículo 60, que aún no rige, dice que los beneficios de los artículos 11 y 12 de la Ley 1715 de 2014 (la deducción en renta y la exclusión del IVA, de donde sale la devolución) no serán aplicables a los vehículos eléctricos o híbridos livianos de uso particular. El artículo tuvo los números 66, 70 y 69 en los textos anteriores del proyecto.
 - La ley rige desde su promulgación (artículo 166), salvo disposiciones particulares; el artículo 60 no tiene una fecha propia. El IVA del 19 % para los vehículos de las partidas 87.02 a 87.07 aplica desde el 1 de enero de 2028 (artículo 166, numeral 4, literal b), con dos salvedades del artículo 40: los vehículos eléctricos e híbridos de transporte público de pasajeros y de mercancías siguen en el 5 %, y únicamente durante 2028 los eléctricos puros de hasta 1.440 UVT también pagan el 5 %.
 - Las leyes tributarias no son retroactivas (artículo 363 de la Constitución). Un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN del 18 de diciembre de 2026, a una contribuyente que ya tiene su certificado UPME, dice que quien compró su vehículo bajo la ley vigente conserva su derecho y tiene 5 años desde la factura para pedir la devolución.
-- La frontera es la fecha en que la ley entre en vigor, no una fecha fija como el 1 de enero. CertiVeh verifica que la factura sea anterior a esa fecha.
+- La frontera es la fecha en que la ley entre en vigor, no una fecha fija como el 1 de enero. CertiVeh verifica la fecha de la factura: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación.
 
 ## Ventana y plazos de la UPME
 
@@ -73,7 +73,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 
 **¿Cuándo se puede radicar?** Del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026, numeral 6.1). Lo que se presente fuera de esa ventana se entiende como no presentado. CertiVeh recibe solicitudes del certificado aunque la ventana esté cerrada y las radica cuando reabre, desde el 1 de febrero de 2027.
 
-**¿Qué cambia con la Ley de Rescate?** Al 21 de diciembre de 2026 la ley está aprobada por el Congreso y pendiente de sanción y promulgación. Su artículo 60 quitaría la deducción en renta y la exclusión del IVA a los vehículos eléctricos e híbridos livianos de uso particular desde que la ley entre en vigor. Quien compró antes conserva su derecho (artículo 363 de la Constitución). CertiVeh verifica que la factura sea anterior a la entrada en vigor de la ley.
+**¿Qué cambia con la Ley de Rescate?** Al 21 de diciembre de 2026 la ley está aprobada por el Congreso y pendiente de sanción y promulgación. Su artículo 60 quitaría la deducción en renta y la exclusión del IVA a los vehículos eléctricos e híbridos livianos de uso particular desde que la ley entre en vigor. Quien compró antes conserva su derecho (artículo 363 de la Constitución). CertiVeh verifica la fecha de la factura: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación de la ley.
 
 **¿Cuánto tarda la UPME?** Hasta 30 días hábiles desde la radicación (numeral 6.3.1). Un requerimiento de la UPME suspende ese plazo hasta que se responde.
 

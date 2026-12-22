@@ -890,9 +890,9 @@ function Servicios() {
       price: desde.pesos.certificado,
       priceNote: "+ IVA + costo trámite UPME",
       // 22-dic-2026 (Julian): quién SÍ aplica, verdadero y corto. Las reglas: híbridos ligeros y usados fuera (FAQ «¿Qué vehículos
-      // califican?», Términos), sin facturar bloqueado (`upme_sin_facturar`), factura anterior a la promulgación de la Ley de Rescate
+      // califican?», Términos), sin facturar bloqueado (`upme_sin_facturar`), factura anterior a la Ley de Rescate con un día de margen (22-dic-2026)
       // (`la_ley_de_rescate_rige_desde`), a nombre de quien compra y, con leasing, del locatario.
-      aplica: ["Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros", "Factura emitida antes de que rija la Ley de Rescate", "Persona o empresa; con leasing, el locatario"],
+      aplica: ["Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros", "Factura anterior a la Ley de Rescate, con un día de margen", "Persona o empresa; con leasing, el locatario"],
       features: ["Radicamos por ti ante la UPME", "Radicamos modelos no listados", "Respuesta a requerimientos UPME", "Certificado digital descargable", "Desbloquea tus beneficios"],
       accentColor: "var(--emerald-600)",
       iconBg: "rgba(5,150,105,0.1)",
@@ -1003,7 +1003,7 @@ function Servicios() {
       // devolución); la venta se cierra a los 4 años y 11 meses de la factura (`invoice-age.ts` del portal, Términos); la misma
       // frontera de la Ley de Rescate (por la fecha de emisión de la factura); el certificado bancario de una cuenta a nombre de quien la
       // pide. Solo eléctricos e híbridos: el IVA no se ofrece para gas natural (Términos).
-      aplica: ["Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura", "Factura emitida antes de que rija la Ley de Rescate y con menos de 4 años y 11 meses", "Persona o empresa, con una cuenta bancaria propia"],
+      aplica: ["Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura", "Factura anterior a la Ley de Rescate (con un día de margen) y con menos de 4 años y 11 meses", "Persona o empresa, con una cuenta bancaria propia"],
       features: ["Generamos tu expediente", "Correo listo para que lo reenvíes", "Firmas en línea, sin papeleo", "Respuesta a requerimientos DIAN"],
       // ⚠️ **AQUÍ VIVÍA LA NOTA «¿Cómo se radica?», Y SE RETIRÓ EL 9-SEP-2026 (Julian).** Su aviso
       // decía «ESTA NOTA NO SE QUITA», y el motivo era bueno: es la única tarea que la DIAN no
@@ -1620,7 +1620,7 @@ function FAQ() {
     // 21-dic-2026 (Julian): la frontera de la factura es la entrada en vigor de la ley (su promulgación, art. 166), nunca «el 1 de
     // enero». La respuesta va fechada: cuando se sancione y promulgue, cambia. La DIAN es la de un correo de su Seccional de Bogotá,
     // no un concepto: por eso se cita como «un correo informativo», no como norma. Duplicada en el JSON-LD de index.astro y exotics.astro.
-    { q: "¿Qué cambia con la Ley de Rescate?", a: "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 dejaría sin la Devolución de IVA (5% del valor del vehículo) y sin la deducción en renta de la Ley 1715 de 2014 a los carros eléctricos e híbridos livianos de uso particular, desde que la ley entre en vigor con su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN dice que quien compró con la ley vigente conserva su derecho. Por eso verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la ley." },
+    { q: "¿Qué cambia con la Ley de Rescate?", a: "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 dejaría sin la Devolución de IVA (5% del valor del vehículo) y sin la deducción en renta de la Ley 1715 de 2014 a los carros eléctricos e híbridos livianos de uso particular, desde que la ley entre en vigor con su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN dice que quien compró con la ley vigente conserva su derecho. Por eso verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la ley." },
     { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
     // 21-dic-2026 (Julian): sin facturar NO se reciben solicitudes (con la Ley de Rescate, la factura es la que muestra la fecha de
     // compra). Nada ofrece la cotización. Duplicada en el JSON-LD de index.astro y exotics.astro.

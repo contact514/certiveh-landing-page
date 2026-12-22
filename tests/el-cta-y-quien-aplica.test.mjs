@@ -29,8 +29,8 @@ test('la barra pasa al menú del celular por debajo de 1220 px; los márgenes si
   assert.ok(css.includes('.shared-nav { padding: 0 20px; } .shared-mobile-menu { padding-inline: 20px; } }'));
 });
 
-const APLICA_UPME = ['Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros', 'Factura emitida antes de que rija la Ley de Rescate', 'Persona o empresa; con leasing, el locatario'];
-const APLICA_IVA = ['Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura', 'Factura emitida antes de que rija la Ley de Rescate y con menos de 4 años y 11 meses', 'Persona o empresa, con una cuenta bancaria propia'];
+const APLICA_UPME = ['Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros', 'Factura anterior a la Ley de Rescate, con un día de margen', 'Persona o empresa; con leasing, el locatario'];
+const APLICA_IVA = ['Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura', 'Factura anterior a la Ley de Rescate (con un día de margen) y con menos de 4 años y 11 meses', 'Persona o empresa, con una cuenta bancaria propia'];
 
 test('las tarjetas: «Para quién» con lo que SÍ aplica, antes de «Incluye», y sus partes alineadas en fila con dos columnas', () => {
   assert.ok(HOME.replace(/\s+/g, ' ').includes('@supports (grid-template-rows: subgrid) { @media (min-width: 901px) { .svc-col { display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 0; align-content: start; }'));
