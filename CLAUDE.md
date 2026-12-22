@@ -91,7 +91,7 @@ estas, y no las deduzcas del código de otro repo:**
 - **Devolución de IVA:** siempre «Devolución de IVA (5% del valor del vehículo)».
 - **Arancel:** 0% en importación directa.
 - **Renta:** 50% de deducción.
-- **«Valor del vehículo» es siempre el precio de lista SIN IVA**, antes de impuestos y descuentos.
+- **«Valor del vehículo» es siempre el valor SIN IVA de la factura**: antes de impuestos (IVA, impoconsumo) y ya con los descuentos que trae (su «Subtotal» o «Base gravable»), nunca el precio de lista antes del descuento ni el total. Es la base sobre la que se pagó el IVA (22-dic-2026, como el portal y Camila).
 - **«Hasta un 55% en beneficios tributarios», nunca «recuperas el 55%».** El 55% es nominal; en caja
   real una empresa recibe alrededor del 22,5%. Prometer caja que no llega cuesta dinero y confianza.
 - **No aplica a híbridos ligeros.** Si una página los menciona, es para excluirlos.
