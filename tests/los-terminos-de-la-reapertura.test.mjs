@@ -23,17 +23,25 @@ const textos = () => {
 test('dice la recepción con la ventana cerrada, el bloqueo de la modalidad sin facturar y la regla de la factura', () => {
   for (const t of textos()) {
     for (const frase of [
-      'También puede recibir y cobrar solicitudes mientras la UPME no las recibe, para radicarlas cuando la UPME vuelva a recibirlas; en ese caso, la Plataforma informa al Usuario antes del pago la fecha desde la cual se radicará su solicitud.',
-      'el Operador de la Plataforma no recibe solicitudes nuevas en esta modalidad ni el pago de las que estén pendientes de pago',
+      'También puede recibir y cobrar solicitudes mientras la UPME no las recibe, para radicarlas cuando la UPME vuelva a recibirlas; en ese caso, el Operador de la Plataforma informa al Usuario antes del pago la fecha desde la cual se radicará su solicitud.',
+      'Mientras el Operador de la Plataforma lo disponga, no recibe solicitudes nuevas en esta modalidad ni el pago de las que estén pendientes de pago',
       'Las solicitudes ya pagadas en esta modalidad se siguen rigiendo por el presente artículo.',
       'Las solicitudes de esta modalidad que el Operador de la Plataforma reciba con la ventana de la UPME cerrada se radican cuando la UPME vuelva a recibirlas',
-      'esa aceptación se le sigue aplicando',
+      'aceptó de forma expresa, antes de pagar, el texto de la casilla que se le mostró, y esa aceptación se le sigue aplicando.',
+      'que preveía resolverlas con el Usuario entre la radicación y la devolución del dinero pagado, se le sigue aplicando esa regla (artículo XXVI)',
       'solo se reciben solicitudes cuya factura de compra del vehículo tenga una fecha de emisión anterior al día de la promulgación de esa ley',
       'Si la factura es de ese día o posterior, la Plataforma lo informa al Usuario, no recibe la solicitud y no cobra el servicio.',
       'Mientras la ley no se haya promulgado, ninguna solicitud se deja de recibir por esta causa.',
       'se aplica también a este servicio: no se reciben ni se cobran solicitudes cuya factura de venta del vehículo sea del día de la promulgación de esa ley o posterior.',
     ]) assert.ok(t.includes(frase), frase);
   }
+});
+
+test('la cabecera dice la última modificación sin cambiar la versión', () => {
+  assert.ok(FUENTE.includes('<p class="tc-date">Última modificación: {TERMINOS_MODIFICADOS_EN}</p>'));
+  const VERSION = readFileSync(new URL('../src/lib/version-de-los-terminos.ts', import.meta.url), 'utf8');
+  assert.ok(VERSION.includes("export const TERMINOS_MODIFICADOS_EN = 'diciembre de 2026';"));
+  if (existsSync(HTML_URL)) assert.ok(plano(readFileSync(HTML_URL, 'utf8')).includes('Última modificación: diciembre de 2026'));
 });
 
 test('no vuelven las frases que dejaron de ser verdad', () => {
@@ -44,8 +52,15 @@ test('no vuelven las frases que dejaron de ser verdad', () => {
   }
 });
 
-test('la regla de la Ley de Rescate solo dice la política y su efecto: nada de la renta ni de «garantiza»', () => {
-  const ley = plano(FUENTE.slice(FUENTE.indexOf('id="fecha-de-la-factura"'), FUENTE.indexOf('</p>', FUENTE.indexOf('id="fecha-de-la-factura"'))));
-  assert.ok(ley.length > 200, 'el párrafo existe');
-  assert.doesNotMatch(ley, /renta|deducci|garantiza|pierde|—/i);
+test('lo añadido solo dice la política y su efecto: nada de la renta, de «garantiza» ni m-dash (fuente y HTML)', () => {
+  const trozos = (t) => [
+    t.slice(t.indexOf('Fecha de la factura y Ley de Rescate.'), t.indexOf('gas natural vehicular.', t.indexOf('Fecha de la factura y Ley de Rescate.'))),
+    t.slice(t.indexOf('También puede recibir y cobrar solicitudes'), t.indexOf('el numeral 8 del artículo XII-A.', t.indexOf('También puede recibir y cobrar solicitudes'))),
+    t.slice(t.indexOf('La regla sobre la fecha de la factura'), t.indexOf('o posterior.', t.indexOf('La regla sobre la fecha de la factura'))),
+  ];
+  if (!existsSync(HTML_URL)) console.warn('⚠️  sin dist/: solo se mira la fuente (corre antes astro build)');
+  for (const t of textos()) for (const trozo of trozos(t)) {
+    assert.ok(trozo.length > 150, trozo.slice(0, 40));
+    assert.doesNotMatch(trozo, /renta|deducci|garantiza|pierde|—/i);
+  }
 });
