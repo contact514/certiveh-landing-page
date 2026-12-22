@@ -197,7 +197,11 @@ ${CSS_CALC}
   .svc-col.dark .kick, .svc-col.dark .per { color: var(--cv-field-soft); }
   .svc-col.dark .price { color: var(--cv-mint); }
   .svc-col .d { margin-top: 22px; max-width: 46ch; }
-  .svc-col ul { list-style: none; margin: 18px 0 30px; display: grid; gap: 8px; font-size: 1rem; }
+  .svc-col ul { list-style: none; margin: 12px 0 30px; display: grid; gap: 8px; font-size: 1rem; }
+  /* «Para quién» e «Incluye»: el rótulo de cada lista, en la letra del «Servicio 1/2» (.kick). */
+  .svc-col .svc-k { margin-top: 26px; font-size: var(--cv-small); font-weight: 600; color: var(--cv-soft); }
+  .svc-col.dark .svc-k { color: var(--cv-field-soft); }
+  .svc-col ul.svc-aplica { margin-bottom: 0; }
   .svc-col.dark .cv-sq::before { background: var(--cv-mint); }
   .svc-col .cv-btn { margin-top: auto; }
 
@@ -876,6 +880,10 @@ function Servicios() {
       desc: "Gestionamos todo el trámite por ti: creamos tu cuenta, llenamos formularios y radicamos tu solicitud. Tú solo subes tus documentos.",
       price: desde.pesos.certificado,
       priceNote: "+ IVA + costo trámite UPME",
+      // 22-dic-2026 (Julian): quién SÍ aplica, verdadero y corto. Las reglas: híbridos ligeros y usados fuera (FAQ «¿Qué vehículos
+      // califican?», Términos), sin facturar bloqueado (`upme_sin_facturar`), factura anterior a la promulgación de la Ley de Rescate
+      // (`la_ley_de_rescate_rige_desde`), a nombre de quien compra y, con leasing, del locatario.
+      aplica: ["Carros eléctricos e híbridos nuevos, no los híbridos ligeros", "Factura ya emitida, antes de que rija la Ley de Rescate", "Persona natural o empresa; con leasing, el locatario"],
       features: ["Radicamos por ti ante la UPME", "Radicamos modelos no listados", "Respuesta a requerimientos UPME", "Certificado digital descargable", "Desbloquea tus beneficios"],
       accentColor: "var(--emerald-600)",
       iconBg: "rgba(5,150,105,0.1)",
@@ -982,6 +990,10 @@ function Servicios() {
       // repetía la descripción de la tarjeta («…seguimos tu trámite hasta que la DIAN consigna tu
       // devolución»), así que salió el 20-nov-2026 (un dato, una vez, como la cita). Quien las
       // retoque, que cuente los renglones a 360, 375 y 390 px antes y después, aquí y en el portal.
+      // 22-dic-2026 (Julian): quién SÍ aplica. Pagó el IVA en la factura (con el certificado antes, la factura sale sin IVA y no hay
+      // devolución); la venta se cierra a los 4 años y 11 meses de la factura (`invoice-age.ts` del portal, Términos); la misma
+      // frontera de la Ley de Rescate; el certificado bancario de una cuenta a nombre de quien la pide.
+      aplica: ["Pagaste el IVA en la factura, antes de que rija la Ley de Rescate", "Tu factura tiene menos de 4 años y 11 meses", "Persona natural o empresa, con una cuenta bancaria a su nombre"],
       features: ["Generamos tu expediente", "Correo listo para que lo reenvíes", "Firmas en línea, sin papeleo", "Respuesta a requerimientos DIAN"],
       // ⚠️ **AQUÍ VIVÍA LA NOTA «¿Cómo se radica?», Y SE RETIRÓ EL 9-SEP-2026 (Julian).** Su aviso
       // decía «ESTA NOTA NO SE QUITA», y el motivo era bueno: es la única tarea que la DIAN no
@@ -999,7 +1011,7 @@ function Servicios() {
       accentColor: "var(--teal-500)",
       iconBg: "rgba(20,184,166,0.1)",
     },
-  ] as Array<{ icon: string; tag: string; title: string; desc: string; price: string; priceNote: string; features: string[]; accentColor: string; iconBg: string }>;
+  ] as Array<{ icon: string; tag: string; title: string; desc: string; price: string; priceNote: string; aplica: string[]; features: string[]; accentColor: string; iconBg: string }>;
   return (
     <section id="servicios" aria-label="Servicios CertiVeh" className="h-sec h-wrap">
       <div className="h-grid"><div className="h-intro rv">
@@ -1013,6 +1025,9 @@ function Servicios() {
             <div className="price">{s.price}</div>
             <p className="per">{s.priceNote}</p>
             <p className="d">{s.desc}</p>
+            <p className="svc-k">Para quién</p>
+            <ul className="svc-aplica">{s.aplica.map(f => <li key={f} className="cv-sq">{f}</li>)}</ul>
+            <p className="svc-k">Incluye</p>
             <ul>{s.features.map(f => <li key={f} className="cv-sq">{f}</li>)}</ul>
             <a className={`cv-btn ${i === 1 ? "cv-btn-w" : "cv-btn-a"}`} href={portalUrl} target="_blank" rel="noopener noreferrer">
               {i === 0 ? "Empezar mi trámite" : "Solicitar devolución de IVA"} <Arr />

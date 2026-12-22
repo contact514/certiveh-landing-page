@@ -101,7 +101,7 @@ export function SiteFooter({
   portalUrl = "https://portal.certiveh.co",
   tagline = "Certificado UPME y gestión de la devolución de IVA para vehículos eléctricos e híbridos en Colombia.",
   columns,
-  cta = { href: portalUrl, label: "Ir al portal" },
+  cta = { href: portalUrl, label: "Empezar mi trámite" },
   homeLink = false,
 }: {
   isHome?: boolean;
