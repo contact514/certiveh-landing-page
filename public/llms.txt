@@ -35,7 +35,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 - Su artículo 60, que aún no rige, dice que los beneficios de los artículos 11 y 12 de la Ley 1715 de 2014 (la deducción en renta y la exclusión del IVA, de donde sale la devolución) no serán aplicables a los vehículos eléctricos o híbridos livianos de uso particular. El artículo tuvo los números 66, 70 y 69 en los textos anteriores del proyecto.
 - La ley rige desde su promulgación (artículo 166), salvo disposiciones particulares; el artículo 60 no tiene una fecha propia. El IVA del 19 % para los vehículos de las partidas 87.02 a 87.07 aplica desde el 1 de enero de 2028 (artículo 166, numeral 4, literal b), con dos salvedades del artículo 40: los vehículos eléctricos e híbridos de transporte público de pasajeros y de mercancías siguen en el 5 %, y únicamente durante 2028 los eléctricos puros de hasta 1.440 UVT también pagan el 5 %.
 - Las leyes tributarias no son retroactivas (artículo 363 de la Constitución). Un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN del 18 de diciembre de 2026, a una contribuyente que ya tiene su certificado UPME, dice que quien compró su vehículo bajo la ley vigente conserva su derecho y tiene 5 años desde la factura para pedir la devolución.
-- La frontera es la fecha en que la ley entre en vigor, no una fecha fija como el 1 de enero. CertiVeh verifica que la factura sea anterior a esa fecha.
+- La frontera es la fecha en que la ley entre en vigor, no una fecha fija como el 1 de enero. CertiVeh verifica la fecha de la factura: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación.
 
 ## Ventana y plazos de la UPME
 

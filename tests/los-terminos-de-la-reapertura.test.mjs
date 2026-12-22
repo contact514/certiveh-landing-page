@@ -29,7 +29,7 @@ test('dice la recepción con la ventana cerrada, el bloqueo de la modalidad sin 
       'Las solicitudes de esta modalidad que el Operador de la Plataforma reciba con la ventana de la UPME cerrada se radican cuando la UPME vuelva a recibirlas',
       'aceptó de forma expresa, antes de pagar, el texto de la casilla que se le mostró, y esa aceptación se le sigue aplicando.',
       'que preveía resolverlas con el Usuario entre la radicación y la devolución del dinero pagado, se le sigue aplicando esa regla (artículo XXVI)',
-      'solo se reciben solicitudes cuya factura de compra del vehículo tenga una fecha de emisión anterior al día anterior a la promulgación de esa ley: por precaución, se deja un día de margen.',  // 22-dic-2026 (deliberado)
+      'solo se reciben solicitudes cuya factura de compra del vehículo tenga una fecha de emisión anterior al día que precede a la promulgación de esa ley: por precaución, se deja un día de margen.',  // 22-dic-2026 (deliberado)
       'Si la factura es del día anterior a la promulgación o posterior, la Plataforma lo informa al Usuario, no recibe la solicitud y no cobra el servicio.',
       'Mientras la ley no se haya promulgado, ninguna solicitud se deja de recibir por esta causa.',
       'se aplica también a este servicio: no se reciben ni se cobran solicitudes cuya factura de venta del vehículo sea del día anterior a la promulgación de esa ley o posterior.',

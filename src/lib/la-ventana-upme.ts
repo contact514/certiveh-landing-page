@@ -8,8 +8,10 @@
  *
  * 21-dic-2026 (Julian): CertiVeh vuelve a recibir solicitudes del certificado UPME (también el paquete) y las radica desde el 1 de
  * febrero de 2027. Por la Ley de Rescate (art. 60 del texto conciliado: los artículos 11 y 12 de la Ley 1715 no aplican a los
- * eléctricos o híbridos livianos de uso particular; rige desde su promulgación, art. 166), verificamos que la factura sea anterior a
- * su entrada en vigor. Nunca «antes del 1 de enero» como regla de la ley: la frontera es la promulgación. Sin facturar (con la
+ * eléctricos o híbridos livianos de uso particular; rige desde su promulgación, art. 166), verificamos la fecha de la factura: por
+ * precaución (Julian, 22-dic-2026), no se reciben las emitidas desde el día ANTERIOR a la promulgación. ⚠️ Ese día de margen va
+ * escrito aquí; el portal lo lee de la base (`margen_dias`): si cambia, hay que cambiar estos textos. Nunca «antes del 1 de enero»
+ * como regla de la ley: la frontera es la promulgación. Sin facturar (con la
  * cotización) no se reciben solicitudes por ahora.
  */
 
