@@ -3,13 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CertiVehLandingComplete from '../app/components/CertiVehLandingComplete';
 import { tarifaVigente } from '../lib/tipos-de-activo.ts';
 import { preciosDesde, descripcionDeGas } from '../lib/precios-de-la-landing.ts';
-import { DESDE_LA_PAUSA_DE_LA_UPME_MS, HASTA_LA_PAUSA_DE_LA_UPME_MS } from '../lib/la-pausa-de-la-upme.ts';
 // La tarifa vigente EN EL INSTANTE DEL BUILD (ajuste de precios, lote 4): las cifras del JSON-LD salen de ella y la
 // isla la recibe por su id. Tras T, el rebuild de T+1 min cambia el HTML; la isla ya cambia sola al hidratar.
 const tarifa = tarifaVigente(new Date());
 const desde = preciosDesde(tarifa);
-// 15-dic-2026: con el certificado en pausa EN EL INSTANTE DEL BUILD, el JSON-LD no lo ofrece: la oferta es la Devolución de IVA.
-const certificadoEnPausa = Date.now() >= DESDE_LA_PAUSA_DE_LA_UPME_MS && Date.now() < HASTA_LA_PAUSA_DE_LA_UPME_MS;
 import '../styles/index.css';
 ---
 
@@ -34,22 +31,16 @@ import '../styles/index.css';
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "CertiVeh",
-    "description": certificadoEnPausa
-      ? "CertiVeh gestiona la Devolución de IVA (5% del valor del vehículo) de vehículos eléctricos e híbridos en Colombia, si ya tienes tu certificado UPME. Las solicitudes del certificado UPME están en pausa."
-      : "CertiVeh gestiona tu certificado UPME y la devolución de IVA para vehículos eléctricos e híbridos en Colombia. Accede a devolución de IVA, deducción en renta y depreciación acelerada.",
+    "description": "CertiVeh gestiona tu certificado UPME y la devolución de IVA para vehículos eléctricos e híbridos en Colombia. Accede a devolución de IVA, deducción en renta y depreciación acelerada.",
     "url": "https://exotics.certiveh.co",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Web",
-    "offers": certificadoEnPausa ? {
-      "@type": "Offer",
-      "priceCurrency": "COP",
-      "price": String(desde.ivaSuelto),
-      "description": `Gestión de la Devolución de IVA (5% del valor del vehículo) desde ${desde.pesos.ivaSuelto} COP + IVA, si ya tienes el certificado UPME.`
-    } : {
+    "offers": {
       "@type": "Offer",
       "priceCurrency": "COP",
       "price": String(desde.certificado),
-      "description": `Certificado UPME desde ${desde.pesos.certificado} COP + IVA. Gestión de la devolución de IVA desde ${desde.pesos.ivaSuelto} COP + IVA, si ya tienes el certificado UPME. Más el costo del trámite ante la UPME según resolución vigente.`
+      "availability": "https://schema.org/InStock",
+      "description": `Certificado UPME desde ${desde.pesos.certificado} COP + IVA. Gestión de la devolución de IVA desde ${desde.pesos.ivaPaquete} COP + IVA. Más el costo del trámite ante la UPME según resolución vigente.`
     },
     "author": {
       "@type": "Organization",
@@ -81,7 +72,15 @@ import '../styles/index.css';
         "name": "¿Cuándo puedo radicar mi solicitud?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026). En CertiVeh recibimos solicitudes del certificado hasta el lunes 14 de diciembre de 2026 a las 11:59 p. m.; desde el 15 las pausamos hasta saber qué pasa con la Ley de Rescate. Avisaremos aquí cuando volvamos a recibirlas. Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas."
+          "text": "Puedes crear tu cuenta en portal.certiveh.co y cargar tu solicitud cuando quieras. La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026): las que recibimos mientras está cerrada las radicamos desde el 1 de febrero de 2027, y con la ventana abierta, en cuanto tus documentos están completos."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué cambia con la Ley de Rescate?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 deja sin los beneficios tributarios de la Ley 1715 de 2014 (la Devolución de IVA y la deducción en renta) a los carros eléctricos e híbridos livianos de uso particular, y la ley rige desde su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y la DIAN ha escrito que quien compró con la ley vigente conserva su derecho. Por eso verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la ley."
         }
       },
       {
@@ -89,7 +88,7 @@ import '../styles/index.css';
         "name": "¿Qué documentos necesito?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Si aún no te facturan, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato firmado). Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono."
+          "text": "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono."
         }
       },
       {
@@ -97,7 +96,7 @@ import '../styles/index.css';
         "name": "¿Aún no te facturan el carro, o todavía no tienes placa?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "El certificado se pide con la cotización del concesionario o con la factura. En CertiVeh recibimos esas solicitudes hasta el lunes 14 de diciembre de 2026 a las 11:59 p. m.; desde el 15 las pausamos hasta saber qué pasa con la Ley de Rescate. Si aún no te facturan, entrégale el certificado al concesionario antes de que emita la factura y pide que salga sin IVA (Concepto DIAN 2242 de 2026); si lo hace, no necesitas la Devolución de IVA (5% del valor del vehículo). El certificado vale para ese carro, ese año y ese concesionario, y te recomendamos que la factura salga por el mismo valor: puede ser menor, nunca mayor. Si ya te facturaron y no tienes placa, sigue con la factura: la placa te la pedimos después, solo si contratas la Devolución de IVA."
+          "text": "Recibimos solicitudes del certificado UPME solo con la factura de compra: con la cotización del concesionario, por ahora no. Si ya te facturaron y no tienes placa, sigue con la factura: la placa te la pedimos después, solo si contratas la Devolución de IVA (5% del valor del vehículo)."
         }
       },
       {
@@ -113,7 +112,7 @@ import '../styles/index.css';
         "name": "¿Qué pasa si la UPME rechaza mi solicitud?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Si el rechazo se debe a un error de nuestra parte, gestionamos la corrección y volvemos a radicar sin costo adicional. Si se debe a información incorrecta proporcionada por el usuario, gestionamos la corrección contigo y la nueva solicitud se cobra según las condiciones vigentes; te informamos el valor antes de cualquier cobro. Si pediste el certificado con la cotización del concesionario y la UPME niega la solicitud, lo resolvemos contigo y la radicamos de nuevo sin cobrarte nada más."
+          "text": "Si el rechazo se debe a un error de nuestra parte, gestionamos la corrección y volvemos a radicar sin costo adicional. Si se debe a información incorrecta proporcionada por el usuario, gestionamos la corrección contigo y la nueva solicitud se cobra según las condiciones vigentes; te informamos el valor antes de cualquier cobro."
         }
       },
       {
@@ -178,27 +177,15 @@ import '../styles/index.css';
   <script type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "HowTo",
-    ...(certificadoEnPausa ? {
-      // 15-dic-2026: con el certificado en pausa, el paso a paso de lo que se contrata hoy (el del portal, `ServiceInfo`).
-      "name": "Cómo pedir la Devolución de IVA con CertiVeh",
-      "description": "Proceso paso a paso para pedir la Devolución de IVA (5% del valor del vehículo) de vehículos eléctricos e híbridos en Colombia a través de CertiVeh, si ya tienes tu certificado UPME.",
-      "step": [
-        { "@type": "HowToStep", "position": 1, "name": "Sube tus documentos", "text": "Tu certificado UPME y una certificación bancaria; la factura y el RUT, si no los tenemos ya. Si eres empresa, la Cámara de Comercio." },
-        { "@type": "HowToStep", "position": 2, "name": "Solo pagas una vez", "text": "Pagas nuestra tarifa por la gestión de tu Devolución de IVA." },
-        { "@type": "HowToStep", "position": 3, "name": "Generamos tu expediente", "text": "Generamos y revisamos tu expediente, diligenciamos el Formulario 010 y pedimos tu cita si tu seccional la exige." },
-        { "@type": "HowToStep", "position": 4, "name": "Lo envías a la DIAN", "text": "Firmas en línea y reenvías, desde el correo de tu RUT, el mensaje que te dejamos listo. Seguimos tu trámite hasta que la DIAN consigna." }
-      ]
-    } : {
-      "name": "Cómo obtener el certificado UPME con CertiVeh",
-      "description": "Proceso paso a paso para obtener el certificado UPME para vehículos eléctricos e híbridos en Colombia.",
-      "step": [
-        { "@type": "HowToStep", "position": 1, "name": "Sube tus documentos", "text": "Tu cédula y la factura: con ella buscamos la placa en el RUNT. Si aún no te facturan, la cotización del concesionario. El RUT puedes subirlo después de pagar." },
-        { "@type": "HowToStep", "position": 2, "name": "Revisa y confirma", "text": "Revisas los datos que leímos de tus documentos y corriges lo que haga falta." },
-        { "@type": "HowToStep", "position": 3, "name": "Solo pagas una vez", "text": "Pagas nuestra tarifa de servicio. El costo del trámite ante la UPME va aparte." },
-        { "@type": "HowToStep", "position": 4, "name": "Hacemos el trámite por ti", "text": "Gestionamos tu cuenta UPME y los formularios, y radicamos cuando tus documentos están completos (del 1 de febrero al 15 de diciembre)." },
-        { "@type": "HowToStep", "position": 5, "name": "Recibe tu certificado", "text": "Te avisamos por WhatsApp y correo en cada etapa del proceso. Lo descargas desde tu panel." }
-      ]
-    }),
+    "name": "Cómo obtener el certificado UPME con CertiVeh",
+    "description": "Proceso paso a paso para obtener el certificado UPME para vehículos eléctricos e híbridos en Colombia.",
+    "step": [
+      { "@type": "HowToStep", "position": 1, "name": "Sube tus documentos", "text": "Tu cédula y la factura: con ella buscamos la placa en el RUNT. El RUT puedes subirlo después de pagar." },
+      { "@type": "HowToStep", "position": 2, "name": "Revisa y confirma", "text": "Revisas los datos que leímos de tus documentos y corriges lo que haga falta." },
+      { "@type": "HowToStep", "position": 3, "name": "Solo pagas una vez", "text": "Pagas nuestra tarifa de servicio. El costo del trámite ante la UPME va aparte." },
+      { "@type": "HowToStep", "position": 4, "name": "Hacemos el trámite por ti", "text": "Gestionamos tu cuenta UPME y los formularios, y radicamos cuando tus documentos están completos (del 1 de febrero al 15 de diciembre)." },
+      { "@type": "HowToStep", "position": 5, "name": "Recibe tu certificado", "text": "Te avisamos por WhatsApp y correo en cada etapa del proceso. Lo descargas desde tu panel." }
+    ]
   })} />
 
   <script type="application/ld+json" set:html={JSON.stringify({
@@ -216,8 +203,8 @@ import '../styles/index.css';
     "offers": {
       "@type": "Offer",
       "priceCurrency": "COP",
-      "price": String(desde.ivaSuelto),
-      "description": `Desde ${desde.pesos.ivaSuelto} COP + IVA, si ya tienes el certificado UPME.`
+      "price": String(desde.ivaPaquete),
+      "description": `Desde ${desde.pesos.ivaPaquete} COP + IVA (precio preferencial contratando junto al certificado UPME). Sin el certificado, desde ${desde.pesos.ivaSuelto} COP + IVA.`
     }
   })} />
 

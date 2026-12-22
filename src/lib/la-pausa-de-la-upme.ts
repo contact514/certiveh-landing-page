@@ -1,18 +1,16 @@
 /**
- * **La pausa de las solicitudes del certificado UPME** (Julian, 13-dic-2026), en la franja de la landing.
+ * **La franja del certificado UPME** en la landing. El nombre del archivo es de la pausa (13 al 21-dic-2026); desde el 21-dic-2026
+ * (Julian) la franja es la de la RECEPCIÓN: CertiVeh vuelve a recibir solicitudes del certificado UPME y las radica desde el 1 de
+ * febrero de 2027, cuando reabre la ventana de la UPME (Res. UPME 563 de 2026, art. 6.1).
  *
- * Desde el corte (el 15 de diciembre de 2026 a las 00:00 de Colombia) CertiVeh no recibe solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate (además, la ventana
- * de la UPME cierra el 15 de diciembre). La Devolución de IVA sigue abierta. Sin fecha de vuelta: nunca «el 1 de febrero».
- *
- * `HASTA` es la reapertura de CertiVeh: `null` = hasta nuevo aviso (como `REAPERTURA_DE_CERTIVEH` de `CertiVehLandingComplete.tsx` y
- * del portal). DUEÑO: el equipo; al reabrir, aquí la fecha ISO, en el mismo cambio que las otras dos y la fila del robot.
+ * Se ve desde `DESDE` (el corte de 2026, ya pasado: se ve en cuanto se publique) hasta `HASTA`, el 1 de febrero de 2027 a las 00:00
+ * de Colombia: desde ahí la radicación ya no es «desde el 1 de febrero» y la franja se apaga sola.
  */
 export const DESDE_LA_PAUSA_DE_LA_UPME = '2026-12-15T05:00:00.000Z';
-export const HASTA_LA_PAUSA_DE_LA_UPME: string | null = null;
+export const HASTA_LA_PAUSA_DE_LA_UPME = '2027-02-01T05:00:00.000Z';
 
 export const DESDE_LA_PAUSA_DE_LA_UPME_MS = Date.parse(DESDE_LA_PAUSA_DE_LA_UPME);
-/** Sin reapertura, sin fin (`Infinity` también se escribe tal cual en el <script> de la franja). */
-export const HASTA_LA_PAUSA_DE_LA_UPME_MS = HASTA_LA_PAUSA_DE_LA_UPME === null ? Infinity : Date.parse(HASTA_LA_PAUSA_DE_LA_UPME);
+export const HASTA_LA_PAUSA_DE_LA_UPME_MS = Date.parse(HASTA_LA_PAUSA_DE_LA_UPME);
 
-/** A dónde lleva la franja: el portal (con la ventana cerrada, su botón principal es «Pedir mi Devolución de IVA»), con su campaña. */
-export const ENLACE_DE_LA_FRANJA_DE_LA_PAUSA = 'https://portal.certiveh.co/?utm_source=landing&utm_campaign=pausa-upme';
+/** A dónde lleva la franja: el portal, con su campaña. */
+export const ENLACE_DE_LA_FRANJA_DE_LA_PAUSA = 'https://portal.certiveh.co/?utm_source=landing&utm_campaign=reapertura-upme';

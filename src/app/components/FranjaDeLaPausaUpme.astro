@@ -1,30 +1,30 @@
 ---
 /**
- * **La franja de la pausa del certificado UPME** (Julian, 13-dic-2026): desde el corte (el 15 de diciembre de 2026 a las 00:00 de
- * Colombia) y hasta nuevo aviso, arriba en todas las páginas que montan la barra del sitio (`Navbar`). La monta `BaseLayout`. Dice
- * que pausamos las solicitudes del certificado UPME hasta saber qué pasa con la Ley de Rescate y que las de Devolución de IVA
- * siguen abiertas; en la letra pequeña, «Avisaremos aquí cuando volvamos a recibirlas» (sin fecha, nunca «el 1 de febrero», y sin
- * «te avisaremos»: a un visitante anónimo no le podemos avisar) y el enlace al
- * artículo del proyecto. Las fechas y el enlace viven en `src/lib/la-pausa-de-la-upme.ts`.
+ * **La franja del certificado UPME** (el nombre es de la pausa, 13 al 21-dic-2026). Desde el 21-dic-2026 (Julian), la de la
+ * recepción: «Recibimos tu solicitud del certificado UPME: la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de
+ * la UPME», y en la letra pequeña, que verificamos que la factura sea anterior a la entrada en vigor de la Ley de Rescate (nunca
+ * «antes del 1 de enero»: la frontera es la promulgación) con el enlace al artículo de la ley. Arriba en todas las páginas que
+ * montan la barra del sitio (`Navbar`); la monta `BaseLayout`. Las fechas y el enlace viven en `src/lib/la-pausa-de-la-upme.ts`.
  *
  * Sale en el HTML con `hidden`: la enciende el reloj del navegador con el script incrustado justo detrás
- * (`src/scripts/la-franja-de-la-pausa-upme.js`), antes de la primera pintura. Sin JavaScript no se ve.
+ * (`src/scripts/la-franja-de-la-pausa-upme.js`), antes de la primera pintura, y la apaga el 1 de febrero de 2027. Sin JavaScript
+ * no se ve.
  *
  * Forma (DESIGN_SYSTEM.md §0): campo verde plano `--cv-accent` con texto blanco (5,48:1), letra
  * `--cv-small`, sin borde, sin sombra, sin píldora, y la flecha en SVG como la de la barra. Va en el flujo de la página, no
- * fija (`--cv-aviso-y`). Los márgenes laterales son los de la barra. Sin cuenta regresiva: no hay fecha a la que contar.
+ * fija (`--cv-aviso-y`). Los márgenes laterales son los de la barra. Sin cuenta regresiva.
  */
 import laFranja from '../../scripts/la-franja-de-la-pausa-upme.js?raw';
 import { DESDE_LA_PAUSA_DE_LA_UPME_MS, HASTA_LA_PAUSA_DE_LA_UPME_MS, ENLACE_DE_LA_FRANJA_DE_LA_PAUSA } from '../../lib/la-pausa-de-la-upme.ts';
-import { ENLACE_DEL_ARTICULO_66 } from '../../lib/el-cierre-de-la-upme.ts';
+import { ENLACE_DE_LA_LEY_DE_RESCATE } from '../../lib/el-cierre-de-la-upme.ts';
 
-// Sin el comentario de cabecera: va en el HTML de cada página. `Infinity` se escribe tal cual (hasta nuevo aviso).
+// Sin el comentario de cabecera: va en el HTML de cada página.
 const encender = `${laFranja.replace(/^\/\*[\s\S]*?\*\/\s*/, '')}laFranjaDeLaPausaUpme(window, ${DESDE_LA_PAUSA_DE_LA_UPME_MS}, ${HASTA_LA_PAUSA_DE_LA_UPME_MS});`;
 ---
 
-<aside id="cv-pu" class="cv-pu" aria-label="Solicitudes del certificado UPME en pausa" hidden>
-  <a class="cv-pu-enlace" href={ENLACE_DE_LA_FRANJA_DE_LA_PAUSA} target="_blank" rel="noopener noreferrer"><strong>Pausamos las solicitudes del certificado UPME</strong> hasta saber qué pasa con la Ley de Rescate. Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas.<svg class="cv-pu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-  <p class="cv-pu-letra">Avisaremos aquí cuando volvamos a recibirlas. <a class="cv-pu-mas" href={ENLACE_DEL_ARTICULO_66}>Qué dice el proyecto</a>.</p>
+<aside id="cv-pu" class="cv-pu" aria-label="Solicitudes del certificado UPME" hidden>
+  <a class="cv-pu-enlace" href={ENLACE_DE_LA_FRANJA_DE_LA_PAUSA} target="_blank" rel="noopener noreferrer"><strong>Recibimos tu solicitud del certificado UPME:</strong> la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME.<svg class="cv-pu-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+  <p class="cv-pu-letra">Verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la Ley de Rescate. <a class="cv-pu-mas" href={ENLACE_DE_LA_LEY_DE_RESCATE}>Qué cambia con la ley</a>.</p>
 </aside>
 <script is:inline set:html={encender}></script>
 

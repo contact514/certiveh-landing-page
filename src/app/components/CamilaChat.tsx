@@ -100,7 +100,7 @@ export default function CamilaChat() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
-          screenContext: 'Landing page de certiveh.co. Visitante no registrado. IMPORTANTE: La Resolución UPME 563 de 2026 (que derogó la 400 de 2026) mantiene la ventana continua, sin ciclos (Ciclo I y Ciclo II). Ahora hay una ventana continua de radicación del 1 de febrero al 15 de diciembre de cada año. La ventana está ABIERTA ahora. NO menciones ciclos, NO digas que la ventana está cerrada, NO digas que hay que esperar. Radicamos la solicitud en cuanto los documentos del cliente están completos.',
+          screenContext: 'Landing page de certiveh.co. Visitante no registrado. IMPORTANTE: La Resolución UPME 563 de 2026 (que derogó la 400 de 2026) mantiene la ventana continua, sin ciclos (Ciclo I y Ciclo II). Ahora hay una ventana continua de radicación del 1 de febrero al 15 de diciembre de cada año. Del 16 de diciembre al 31 de enero la ventana de la UPME está cerrada: CertiVeh recibe la solicitud del certificado igual y la radica cuando reabre, el 1 de febrero (la próxima, el 1 de febrero de 2027). Dentro de la ventana, la radicamos en cuanto los documentos del cliente están completos. Solo recibimos solicitudes con la factura de compra ya emitida: con la cotización del concesionario, por ahora no. Verificamos que la factura del vehículo sea anterior a la entrada en vigor de la Ley de Rescate (rige desde su promulgación, no desde una fecha fija como el 1 de enero). NO menciones ciclos.',
         }),
       });
 

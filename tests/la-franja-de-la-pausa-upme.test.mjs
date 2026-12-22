@@ -1,7 +1,8 @@
 /**
- * **La franja de la pausa del certificado UPME (cv-pu, 13-dic-2026): desde el corte, sin fin, y la ÚNICA franja de la landing.**
+ * **La franja del certificado UPME (cv-pu): desde el 21-dic-2026, la de la recepción, y la ÚNICA franja de la landing.**
  *
- * - Pausa (cv-pu): DESDE el corte (15-dic 05:00Z), sin fin (`Infinity`: hasta nuevo aviso).
+ * - cv-pu: DESDE el corte (15-dic 05:00Z; fue la de la pausa del 15 al 21-dic) HASTA el 1 de febrero de 2027 a las 00:00 de Colombia
+ *   (05:00Z), cuando reabre la ventana de la UPME y la radicación deja de ser «desde el 1 de febrero».
  * - 15-dic-2026 (Julian): la del cierre con la cuenta regresiva (cv-cu) y la de CIERRE20 (cv-c20) salieron del código; aquí se fija que
  *   no vuelvan (ni sus componentes, ni sus scripts, ni su montaje, ni en el HTML).
  * Corre los MISMOS bytes de su script sobre una página fingida, con un reloj y una cola de temporizadores; y, si hay dist/, comprueba
@@ -20,6 +21,7 @@ const LLAMADAS = {
   'cv-pu': `${PAUSA}\nlaFranjaDeLaPausaUpme(window, ${DESDE_LA_PAUSA_DE_LA_UPME_MS}, ${HASTA_LA_PAUSA_DE_LA_UPME_MS});`,
 };
 const CORTE = Date.parse('2026-12-15T05:00:00.000Z');
+const REABRE = Date.parse('2027-02-01T05:00:00.000Z');
 
 function pagina(ahora, { host = 'certiveh.co', path = '/', search = '' } = {}) {
   let reloj = ahora;
@@ -67,19 +69,19 @@ function cargar(p, orden = ['cv-pu']) {
   return p;
 }
 function laQueToca(t) {
-  return t >= CORTE ? 'cv-pu' : null;
+  return t >= CORTE && t < REABRE ? 'cv-pu' : null;
 }
 const lasVisibles = (t) => (laQueToca(t) ? [laQueToca(t)] : []);
 const elAlto = (t) => (laQueToca(t) ? `${ALTO[laQueToca(t)]}px` : '0px');
 
-test('las fechas: la pausa empieza en el corte (15-dic 00:00 COT) y no termina', () => {
+test('las fechas: desde el corte (15-dic 00:00 COT) hasta la reapertura de la UPME (1-feb-2027 00:00 COT)', () => {
   assert.equal(DESDE_LA_PAUSA_DE_LA_UPME_MS, CORTE);
-  assert.equal(HASTA_LA_PAUSA_DE_LA_UPME, null);
-  assert.equal(HASTA_LA_PAUSA_DE_LA_UPME_MS, Infinity);
+  assert.equal(HASTA_LA_PAUSA_DE_LA_UPME, '2027-02-01T05:00:00.000Z');
+  assert.equal(HASTA_LA_PAUSA_DE_LA_UPME_MS, REABRE);
 });
 
-for (const t of [CORTE - 1, CORTE, CORTE + 1, Date.parse('2027-02-01T05:00:00Z'), Date.parse('2027-06-01T12:00:00Z')]) {
-  test(`al cargar el ${new Date(t).toISOString()}: la pausa solo desde el corte, y la barra en su sitio`, () => {
+for (const t of [CORTE - 1, CORTE, CORTE + 1, Date.parse('2026-12-22T15:00:00Z'), REABRE - 1, REABRE, Date.parse('2027-06-01T12:00:00Z')]) {
+  test(`al cargar el ${new Date(t).toISOString()}: la franja solo del corte a la reapertura, y la barra en su sitio`, () => {
     const p = cargar(pagina(t));
     assert.deepEqual(p.visibles(), lasVisibles(t));
     if (laQueToca(t)) assert.equal(p.variables['--cv-aviso-y'], elAlto(t));
@@ -87,7 +89,7 @@ for (const t of [CORTE - 1, CORTE, CORTE + 1, Date.parse('2027-02-01T05:00:00Z')
 }
 
 for (const [nombre, alReves] of [['en orden', false], ['con los temporizadores del mismo instante al revés', true]]) {
-  test(`con la página abierta del 14-dic 23:00 al 16-dic, minuto a minuto, ${nombre}: se enciende en el corte y no se apaga`, () => {
+  test(`con la página abierta del 14-dic 23:00 al 16-dic, minuto a minuto, ${nombre}: se enciende en el corte`, () => {
     const desde = CORTE - 3_600_000;
     const p = cargar(pagina(desde));
     for (let t = desde; t <= CORTE + 86_400_000; t += 60_000) {
@@ -98,6 +100,28 @@ for (const [nombre, alReves] of [['en orden', false], ['con los temporizadores d
   });
 }
 
+for (const [nombre, alReves] of [['en orden', false], ['con los temporizadores del mismo instante al revés', true]]) {
+  test(`con la página abierta del 31-ene 23:00 al 1-feb-2027 01:00, minuto a minuto, ${nombre}: se apaga en la reapertura`, () => {
+    const desde = REABRE - 3_600_000;
+    const p = cargar(pagina(desde));
+    for (let t = desde; t <= REABRE + 3_600_000; t += 60_000) {
+      p.avanzarA(t, alReves);
+      assert.deepEqual(p.visibles(), lasVisibles(t), new Date(t).toISOString());
+      assert.equal(p.variables['--cv-aviso-y'], elAlto(t), new Date(t).toISOString());
+    }
+  });
+}
+
+test('abierta desde el 22-dic: el temporizador (como mucho cada hora) la apaga a la hora exacta de la reapertura', () => {
+  const p = cargar(pagina(Date.parse('2026-12-22T15:00:00Z')));
+  assert.deepEqual(p.visibles(), ['cv-pu']);
+  p.avanzarA(REABRE - 1);
+  assert.deepEqual(p.visibles(), ['cv-pu']);
+  p.avanzarA(REABRE);
+  assert.deepEqual(p.visibles(), []);
+  assert.equal(p.variables['--cv-aviso-y'], '0px');
+});
+
 test('en exotics.* y en /api-docs no se enciende; conserva las UTM de la visita', () => {
   const t = CORTE + 1;
   assert.deepEqual(cargar(pagina(t, { host: 'exotics.certiveh.co' }), ['cv-pu']).visibles(), []);
@@ -106,19 +130,22 @@ test('en exotics.* y en /api-docs no se enciende; conserva las UTM de la visita'
   assert.equal(p.franjas['cv-pu'].enlace.href, 'https://portal.certiveh.co/?utm_source=google&utm_campaign=x');
 });
 
-test('el texto: verdadero y sin promesas (sin fecha de vuelta, sin «1 de febrero», sin m-dash ni siglas)', () => {
+test('el texto: la recepción, la radicación desde el 1 de febrero de 2027 y la factura frente a la entrada en vigor (nunca «el 1 de enero»)', () => {
   const a = leer('../src/app/components/FranjaDeLaPausaUpme.astro');
   const html = a.slice(a.indexOf('<aside'), a.indexOf('</aside>'));
-  for (const debe of ['Pausamos las solicitudes del certificado UPME', 'hasta saber qué pasa con la Ley de Rescate',
-    'Las solicitudes de Devolución de IVA (5% del valor del vehículo) siguen abiertas', 'Avisaremos aquí cuando volvamos a recibirlas',
-    'Qué dice el proyecto', ' hidden>']) assert.ok(html.includes(debe), debe);
-  assert.doesNotMatch(html, /—|1 de febrero|garantiz|pierdes|[Tt]e avisaremos|\bBEV\b|\bPHEV\b|\bMHEV\b/);
+  for (const debe of ['<strong>Recibimos tu solicitud del certificado UPME:</strong> la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME.',
+    'Verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la Ley de Rescate.',
+    '<a class="cv-pu-mas" href={ENLACE_DE_LA_LEY_DE_RESCATE}>Qué cambia con la ley</a>', 'aria-label="Solicitudes del certificado UPME"', ' hidden>']) assert.ok(html.includes(debe), debe);
+  assert.doesNotMatch(html, /—|[Pp]ausa|1 de enero|garantiz|pierdes|Devolución de IVA \(5% del valor del vehículo\) siguen|\bBEV\b|\bPHEV\b|\bMHEV\b/);
+  assert.equal(ENLACE_DE_LA_FRANJA_DE_LA_PAUSA, 'https://portal.certiveh.co/?utm_source=landing&utm_campaign=reapertura-upme');
 });
 
-test('si hay dist/: la home trae la franja oculta y su llamada con el corte y Infinity; ninguna de las retiradas', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, () => {
+test('si hay dist/: la home trae la franja oculta, su texto, su enlace y su llamada con el corte y la reapertura; ninguna de las retiradas', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, () => {
   const h = leer('../dist/index.html');
   assert.match(h, /<aside id="cv-pu"[^>]*hidden/);
-  assert.ok(h.includes(`laFranjaDeLaPausaUpme(window, ${CORTE}, Infinity);`));
+  assert.ok(h.includes(`laFranjaDeLaPausaUpme(window, ${CORTE}, ${REABRE});`));
+  assert.ok(h.includes('href="/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos"'));
+  assert.ok(h.includes('la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME.'));
   for (const fuera of ['id="cv-cu"', 'id="cv-c20"', 'laFranjaDelCierreDeLaUpme', 'laFranjaDelCodigoCierre20', 'CIERRE20']) assert.ok(!h.includes(fuera), fuera);
 });
 
@@ -129,5 +156,5 @@ test('15-dic-2026: la del cierre con la cuenta regresiva y la de CIERRE20 ya no 
   }
   const layout = leer('../src/layouts/BaseLayout.astro');
   assert.doesNotMatch(layout, /FranjaDelCierreDeLaUpme|FranjaDelCodigoCierre20|franjaDelCodigoCierre20/);
-  assert.equal((layout.match(/<FranjaDeLaPausaUpme/g) ?? []).length, 1, 'la pausa se monta una vez');
+  assert.equal((layout.match(/<FranjaDeLaPausaUpme/g) ?? []).length, 1, 'la franja se monta una vez');
 });
