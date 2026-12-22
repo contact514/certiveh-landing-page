@@ -55,9 +55,11 @@ test('la home ya no tiene la pausa: ni el estado, ni sus frases, ni la calculado
   for (const fuera of ['useEnPausa', 'enPausa', 'textoAlPortal', 'TEXTO_NEUTRO_DE_LA_PAUSA', 'PAUSAMOS', 'EL_IVA_SIGUE', 'TITULO_EN_PAUSA',
     'cotizacionDelIvaSuelto', 'REAPERTURA_DE_CERTIVEH', 'CORTE_DE_2026_MS', '"En pausa"', 'Pedir mi Devolución de IVA', 'ivaSuelto'])
     assert.ok(!HOME.includes(fuera), fuera);
-  // Los dos usos de la ventana: la sección del reloj y la nota del hero.
-  assert.equal(HOME.split('recibimos(').length - 1, 2);
-  assert.equal(HOME.split('useAnioQueReabre()').length - 1, 2, 'declarado y usado en el hero');
+  // La recepción se dice en la franja y en la sección de la ventana, no además en el hero (M3 de la auditoría, como en la pausa).
+  assert.equal(HOME.split('recibimos(').length - 1, 1);
+  const hero = HOME.slice(HOME.indexOf('function Hero()'), HOME.indexOf('// ── ', HOME.indexOf('function Hero()') + 10));
+  assert.ok(!hero.includes('h-hero-nota') && !hero.includes('recibimos('), 'el hero no repite la franja');
+  assert.ok(!HOME.includes('Empezar hoy te deja el trámite andando'), 'la promesa del modal (B5) no vuelve');
 });
 
 test('sin facturar no se ofrece: ni en la FAQ, ni en el paso 01, ni en la maqueta del portal', () => {
@@ -116,7 +118,8 @@ test('si hay dist/: la home prerenderizada ofrece el certificado y dice la recep
     'Radicación automática UPME',
     '¿Cuánto vale tu beneficio?',
   ]) assert.ok(h.includes(debe), debe);
-  for (const fuera of ['En pausa', 'en pausa', 'Pausamos', 'pausamos', 'Pedir mi Devolución de IVA', '¿Cuánto te devuelve la DIAN?', 'siguen abiertas'])
+  assert.equal(h.split('Recibimos tu solicitud del certificado UPME').length - 1, 2, 'la franja y la sección de la ventana, no el hero');
+  for (const fuera of ['En pausa', 'en pausa', 'Pausamos', 'pausamos', 'Pedir mi Devolución de IVA', '¿Cuánto te devuelve la DIAN?', 'siguen abiertas', 'h-hero-nota'])
     assert.ok(!h.includes(fuera), fuera);
 });
 
@@ -135,8 +138,14 @@ test('si hay dist/: ninguna página conserva la pausa ni ofrece pedir el certifi
   for (const p of paginas) {
     const h = readFileSync(p, 'utf8').replace(/<script[\s\S]*?<\/script>/g, (s) => (s.includes('application/ld+json') ? s : ''));
     for (const fuera of ['las pausamos', 'pausamos las solicitudes', 'en pausa', 'hasta saber qué pasa con la Ley de Rescate',
-      'la cotización del concesionario reemplaza', 'Si aún no te facturan', 'también antes de la factura', 'antes del 1 de enero'])
+      'la cotización del concesionario reemplaza', 'Si aún no te facturan', 'también antes de la factura', 'antes del 1 de enero',
+      'o con la cotización del concesionario', 'o de la cotización del concesionario'])
       if (h.includes(fuera)) malas.push(`${p.replace(fileURLToPath(DIST), '')}: ${fuera}`);
+    // En el blog, además (B1, B5 de la auditoría): sin siglas, sin «garantiza» y sin el plazo de 24 horas que nadie promete.
+    if (p.includes('/blog/')) {
+      const texto = h.replace(/<[^>]+>/g, ' ').replace(/\/vehiculos\/[^ "]+/g, '').replace(/Kia (Niro )?EV\d?/g, '');
+      for (const re of [/\b(BEV|PHEV|HEV|MHEV|EV)\b/, /garantiza/, /menos de 24 horas/]) if (re.test(texto)) malas.push(`${p.replace(fileURLToPath(DIST), '')}: ${re}`);
+    }
   }
   assert.deepEqual(malas, []);
 });

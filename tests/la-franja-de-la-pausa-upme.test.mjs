@@ -1,7 +1,8 @@
 /**
  * **La franja del certificado UPME (cv-pu): desde el 21-dic-2026, la de la recepción, y la ÚNICA franja de la landing.**
  *
- * - cv-pu: DESDE el corte (15-dic 05:00Z; fue la de la pausa del 15 al 21-dic) HASTA el 1 de febrero de 2027 a las 00:00 de Colombia
+ * - cv-pu: DESDE la reapertura de la recepción (2026-12-22 05:00Z, el mismo instante que el portal: `RECEPCION_CON_LA_VENTANA_CERRADA_DESDE`)
+ *   HASTA el 1 de febrero de 2027 a las 00:00 de Colombia
  *   (05:00Z), cuando reabre la ventana de la UPME y la radicación deja de ser «desde el 1 de febrero».
  * - 15-dic-2026 (Julian): la del cierre con la cuenta regresiva (cv-cu) y la de CIERRE20 (cv-c20) salieron del código; aquí se fija que
  *   no vuelvan (ni sus componentes, ni sus scripts, ni su montaje, ni en el HTML).
@@ -12,6 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { RECEPCION_CON_LA_VENTANA_CERRADA_DESDE } from '../src/lib/tasa-upme.ts';
 import { DESDE_LA_PAUSA_DE_LA_UPME_MS, HASTA_LA_PAUSA_DE_LA_UPME_MS, HASTA_LA_PAUSA_DE_LA_UPME, ENLACE_DE_LA_FRANJA_DE_LA_PAUSA } from '../src/lib/la-pausa-de-la-upme.ts';
 
 const leer = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -20,7 +22,7 @@ const ALTO = { 'cv-pu': 62 };
 const LLAMADAS = {
   'cv-pu': `${PAUSA}\nlaFranjaDeLaPausaUpme(window, ${DESDE_LA_PAUSA_DE_LA_UPME_MS}, ${HASTA_LA_PAUSA_DE_LA_UPME_MS});`,
 };
-const CORTE = Date.parse('2026-12-15T05:00:00.000Z');
+const CORTE = Date.parse('2026-12-22T05:00:00.000Z'); // la reapertura de la recepción (el nombre viene de la pausa)
 const REABRE = Date.parse('2027-02-01T05:00:00.000Z');
 
 function pagina(ahora, { host = 'certiveh.co', path = '/', search = '' } = {}) {
@@ -74,13 +76,14 @@ function laQueToca(t) {
 const lasVisibles = (t) => (laQueToca(t) ? [laQueToca(t)] : []);
 const elAlto = (t) => (laQueToca(t) ? `${ALTO[laQueToca(t)]}px` : '0px');
 
-test('las fechas: desde el corte (15-dic 00:00 COT) hasta la reapertura de la UPME (1-feb-2027 00:00 COT)', () => {
+test('las fechas: desde la reapertura de la recepción (22-dic 00:00 COT, la del portal) hasta la de la UPME (1-feb-2027 00:00 COT)', () => {
   assert.equal(DESDE_LA_PAUSA_DE_LA_UPME_MS, CORTE);
+  assert.equal(DESDE_LA_PAUSA_DE_LA_UPME_MS, Date.parse(RECEPCION_CON_LA_VENTANA_CERRADA_DESDE));
   assert.equal(HASTA_LA_PAUSA_DE_LA_UPME, '2027-02-01T05:00:00.000Z');
   assert.equal(HASTA_LA_PAUSA_DE_LA_UPME_MS, REABRE);
 });
 
-for (const t of [CORTE - 1, CORTE, CORTE + 1, Date.parse('2026-12-22T15:00:00Z'), REABRE - 1, REABRE, Date.parse('2027-06-01T12:00:00Z')]) {
+for (const t of [CORTE - 1, CORTE, CORTE + 1, Date.parse('2026-12-23T15:00:00Z'), REABRE - 1, REABRE, Date.parse('2027-06-01T12:00:00Z')]) {
   test(`al cargar el ${new Date(t).toISOString()}: la franja solo del corte a la reapertura, y la barra en su sitio`, () => {
     const p = cargar(pagina(t));
     assert.deepEqual(p.visibles(), lasVisibles(t));
@@ -89,7 +92,7 @@ for (const t of [CORTE - 1, CORTE, CORTE + 1, Date.parse('2026-12-22T15:00:00Z')
 }
 
 for (const [nombre, alReves] of [['en orden', false], ['con los temporizadores del mismo instante al revés', true]]) {
-  test(`con la página abierta del 14-dic 23:00 al 16-dic, minuto a minuto, ${nombre}: se enciende en el corte`, () => {
+  test(`con la página abierta del 21-dic 23:00 al 23-dic, minuto a minuto, ${nombre}: se enciende en la reapertura de la recepción`, () => {
     const desde = CORTE - 3_600_000;
     const p = cargar(pagina(desde));
     for (let t = desde; t <= CORTE + 86_400_000; t += 60_000) {
@@ -112,8 +115,8 @@ for (const [nombre, alReves] of [['en orden', false], ['con los temporizadores d
   });
 }
 
-test('abierta desde el 22-dic: el temporizador (como mucho cada hora) la apaga a la hora exacta de la reapertura', () => {
-  const p = cargar(pagina(Date.parse('2026-12-22T15:00:00Z')));
+test('abierta desde el 23-dic: el temporizador (como mucho cada hora) la apaga a la hora exacta de la reapertura', () => {
+  const p = cargar(pagina(Date.parse('2026-12-23T15:00:00Z')));
   assert.deepEqual(p.visibles(), ['cv-pu']);
   p.avanzarA(REABRE - 1);
   assert.deepEqual(p.visibles(), ['cv-pu']);

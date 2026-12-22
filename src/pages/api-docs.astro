@@ -480,7 +480,7 @@ const webPageLd = JSON.stringify({
       </div>
 
       <h4>Respuesta <code>201</code></h4>
-      <p>Cifras de ejemplo con la tasa de la UPME de {anioDelEjemplo}. La API cotiza con la que se cobra el día de la solicitud: desde el 1 de enero de 2027, con la UVT de 2027. Con la ventana de la UPME cerrada (desde el 15 de diciembre y hasta nuevo aviso) <code>POST /tramites</code> responde <code>409</code> con <code>code: "ventana_upme_cerrada"</code>: no se crean trámites del certificado hasta que CertiVeh vuelva a recibir solicitudes.</p>
+      <p>Cifras de ejemplo con la tasa de la UPME de {anioDelEjemplo}. La API cotiza con la que se cobra el día de la solicitud: desde el 22 de diciembre de 2026, con la UVT de 2027, porque lo que se recibe desde entonces se radica desde el 1 de febrero de 2027. Si CertiVeh no está recibiendo solicitudes del certificado, <code>POST /tramites</code> responde <code>409</code> con <code>code: "ventana_upme_cerrada"</code>.</p>
       <div class="code-block-wrapper">
         <div class="code-block-header">
           <span class="code-block-label">JSON</span>

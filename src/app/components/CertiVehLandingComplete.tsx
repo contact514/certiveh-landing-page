@@ -101,8 +101,6 @@ const CSS = `
   .h-hero-lead { font-size: var(--cv-lead); font-weight: 600; margin-top: 28px; letter-spacing: -0.02em; }
   .h-hero-lead .flip { color: var(--cv-mint); }
   .h-hero-lead + .h-hero-sup { margin-top: 10px; }
-  .h-hero-nota { margin-top: 16px; max-width: 58ch; font-size: var(--cv-small); line-height: 1.5; color: #cbd5e1; text-wrap: pretty; }
-  .h-hero-nota a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   /* La palabra que rota más larga («Accede a depreciación acelerada», ~296 px) no cabe en una línea por debajo de ~340 px:
      al llegar esa palabra la línea pasaba a dos y la portada saltaba (CLS 0,108 a 320). Ahí se reservan las dos líneas
      (2 × interlineado de 1,5) para todas las palabras; desde 350 px caben todas en una. */
@@ -625,23 +623,6 @@ function Ticker() {
 // Las fechas, el estado de la ventana y las frases de la recepción viven en `src/lib/la-ventana-upme.ts` (los tests las ejecutan).
 const AL_PORTAL = "Empezar mi trámite ahora";
 
-/** Con la ventana cerrada, el año en que reabre; abierta, `null`. Antes de montar, 2027 (ver `abierta` en `VentanaUPME`). Se vuelve
- * a mirar al volver a la pestaña: una pestaña abierta desde enero no sigue diciendo «la radicamos desde el 1 de febrero» en marzo. */
-function useAnioQueReabre(): number | null {
-  const [anio, setAnio] = useState<number | null>(ANIO_ANTES_DE_MONTAR);
-  useEffect(() => {
-    const mirar = () => {
-      setAnio(anioQueReabre(Date.now()));
-    };
-    mirar();
-    const alVolver = () => { if (document.visibilityState === "visible") mirar(); };
-    document.addEventListener("visibilitychange", alVolver);
-    window.addEventListener("pageshow", mirar);
-    return () => { document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("pageshow", mirar); };
-  }, []);
-  return anio;
-}
-
 function VentanaUPME() {
   const portalUrl = usePortalUrl();
 
@@ -710,7 +691,6 @@ function VentanaUPME() {
 function Hero() {
   const portalUrl = usePortalUrl();
   const flipWords = ["devolución de IVA","deducción en renta","depreciación acelerada","un certificado UPME"];
-  const anioDeLaReapertura = useAnioQueReabre();
 
   const fmtM = (n: number) => {
     const m = Math.round(n / 1_000_000);
@@ -759,8 +739,8 @@ function Hero() {
           <h1 className="cv-hero-title">Reclama los beneficios tributarios de tu carro eléctrico o híbrido en Colombia</h1>
           <p className="h-hero-lead">Accede a <span style={{ position: "relative", display: "inline-block" }}><FlipWords words={flipWords} duration={2800}/></span></p>
           <p className="h-hero-sup cv-hero-sub">Tramitamos tu certificado UPME, el documento que desbloquea tus beneficios tributarios, y gestionamos tu devolución de IVA ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud.</p>
-          {/* 21-dic-2026: mientras la ventana de la UPME está cerrada, la misma frase que la franja de arriba. */}
-          {anioDeLaReapertura !== null && <p className="h-hero-nota">{recibimos(anioDeLaReapertura)} <a href={ENLACE_DE_LA_LEY_DE_RESCATE}>Qué cambia con la Ley de Rescate</a></p>}
+          {/* 21-dic-2026: sin nota. La recepción la dicen la franja de arriba y la sección de la ventana; repetirla aquí era decir lo mismo
+              dos veces en un pantallazo (como se resolvió en la pausa, 289beda). */}
           <div className="h-acts">
             {/* «Calcular mi beneficio» solo lleva a la calculadora: en escritorio ya está al lado y se oculta;
                 en el celular queda debajo de las cifras y el botón ahorra el scroll. Entonces, en escritorio,
@@ -1614,8 +1594,8 @@ function FAQ() {
     { q: "¿Cuándo puedo radicar mi solicitud?",     a: "Puedes crear tu cuenta en portal.certiveh.co y cargar tu solicitud cuando quieras. La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026): las que recibimos mientras está cerrada las radicamos desde el 1 de febrero de 2027, y con la ventana abierta, en cuanto tus documentos están completos." },
     // 21-dic-2026 (Julian): la frontera de la factura es la entrada en vigor de la ley (su promulgación, art. 166), nunca «el 1 de
     // enero». La respuesta va fechada: cuando se sancione y promulgue, cambia. La DIAN es la de un correo de su Seccional de Bogotá,
-    // no un concepto: por eso dice «ha escrito», y no se cita como norma. Duplicada en el JSON-LD de index.astro y exotics.astro.
-    { q: "¿Qué cambia con la Ley de Rescate?", a: "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 deja sin los beneficios tributarios de la Ley 1715 de 2014 (la Devolución de IVA y la deducción en renta) a los carros eléctricos e híbridos livianos de uso particular, y la ley rige desde su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y la DIAN ha escrito que quien compró con la ley vigente conserva su derecho. Por eso verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la ley." },
+    // no un concepto: por eso se cita como «un correo informativo», no como norma. Duplicada en el JSON-LD de index.astro y exotics.astro.
+    { q: "¿Qué cambia con la Ley de Rescate?", a: "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 dejaría sin la Devolución de IVA (5% del valor del vehículo) y sin la deducción en renta de la Ley 1715 de 2014 a los carros eléctricos e híbridos livianos de uso particular, desde que la ley entre en vigor con su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN dice que quien compró con la ley vigente conserva su derecho. Por eso verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la ley." },
     { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
     // 21-dic-2026 (Julian): sin facturar NO se reciben solicitudes (con la Ley de Rescate, la factura es la que muestra la fecha de
     // compra). Nada ofrece la cotización. Duplicada en el JSON-LD de index.astro y exotics.astro.
@@ -1724,7 +1704,7 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
           <h2 id="urgencia-titulo">Antes de irte:</h2>
           <h3>Tu IVA puede prescribir.</h3>
           <p>El plazo para reclamar la devolución del IVA ante la DIAN caduca <strong>5 años después de la factura de tu vehículo</strong>. Si la tuya es anterior al {corte.dia} de {corte.mes} de {corte.anio}, es muy probable que el plazo ya se te haya vencido; y si es del resto de {corte.anio}, se te vence este año. Escríbenos con la fecha de tu factura y te decimos cuánto te queda.</p>
-          <p className="fine">Además, la normativa tributaria puede cambiar. Empezar hoy te deja el trámite andando bajo las reglas vigentes.</p>
+          
           <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">{AL_PORTAL} <Arr /></a>
           <p className="fine" style={{ marginTop: 16, textAlign: "center" }}>Plazo legal: 5 años desde la factura · Art. 2536 Código Civil · Concepto DIAN 673/2026.</p>
         </motion.div>
@@ -1737,7 +1717,7 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
 export default function CertiVehLandingComplete({ portalUrl = "https://portal.certiveh.co", tarifaDelBuild, instanteDelBuild }: { portalUrl?: string; tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
-  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el 1-ene-2027).
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (la reapertura de la recepción, 2026-12-22 00:00 COT).
   const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   const [showUrgencyModal, setShowUrgencyModal] = useState(false);
   useEntradas();

@@ -1,6 +1,7 @@
 /**
  * **La tasa de la UPME de la landing** (`tasa-upme.ts`, 1-dic-2026): la quinta copia es la de los dos repos (su guarda), y la isla
- * cambia SOLA en cada cambio de la tasa (el corte del 15-dic y las 00:00 del 1-ene-2027: temporizador), sin rebuild. El reloj, fingido.
+ * cambia SOLA en cada cambio de la tasa (desde el 21-dic-2026: la reapertura de la recepción, 2026-12-22 00:00 COT; temporizador),
+ * sin rebuild. El reloj, fingido.
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,7 +26,7 @@ test('la isla: con el instante del build al pintar, el reloj al hidratar y el ca
   });
   const { useInstanteDeLaTasaDeLaIsla } = await import('../src/app/components/la-tarifa-de-la-isla.ts');
   const { anioDeLaUvtVigente } = await import('../src/lib/tasa-upme.ts');
-  mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-31T23:59:58-05:00') }); // el último cambio por delante es el 1-ene
+  mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.parse('2026-12-21T23:59:58-05:00') }); // el último cambio por delante es la reapertura de la recepción
   try {
     const build = Date.parse('2026-12-20T10:00:00-05:00');
     i = 0; const pintado = useInstanteDeLaTasaDeLaIsla(build);
@@ -39,7 +40,7 @@ test('la isla: con el instante del build al pintar, el reloj al hidratar y el ca
     fx2.map((f) => f());
     mock.timers.tick(2_100);
     i = 0; const tras = useInstanteDeLaTasaDeLaIsla(build);
-    assert.equal(anioDeLaUvtVigente(tras), 2027, 'a las 00:00:00 del 1-ene el temporizador la pasa a la UVT 2027');
+    assert.equal(anioDeLaUvtVigente(tras), 2027, 'a las 00:00:00 del 22-dic (la reapertura de la recepción) el temporizador la pasa a la UVT 2027');
     limpiezas.forEach((l) => typeof l === 'function' && l());
   } finally {
     mock.timers.reset();
