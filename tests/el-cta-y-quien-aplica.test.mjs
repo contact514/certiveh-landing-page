@@ -30,7 +30,7 @@ test('la barra pasa al menú del celular por debajo de 1220 px; los márgenes si
 });
 
 const APLICA_UPME = ['Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros', 'Factura emitida antes de que rija la Ley de Rescate', 'Persona o empresa; con leasing, el locatario'];
-const APLICA_IVA = ['Carro eléctrico o híbrido, con el IVA pagado en la factura', 'Factura emitida antes de que rija la Ley de Rescate', 'Factura con menos de 4 años y 11 meses', 'Persona o empresa, con una cuenta bancaria propia'];
+const APLICA_IVA = ['Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura', 'Factura emitida antes de que rija la Ley de Rescate y con menos de 4 años y 11 meses', 'Persona o empresa, con una cuenta bancaria propia'];
 
 test('las tarjetas: «Para quién» con lo que SÍ aplica, antes de «Incluye», y sus partes alineadas en fila con dos columnas', () => {
   assert.ok(HOME.replace(/\s+/g, ' ').includes('@supports (grid-template-rows: subgrid) { @media (min-width: 901px) { .svc-col { display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 0; align-content: start; }'));
@@ -50,6 +50,17 @@ test('si hay dist/: la home pinta las dos listas y ninguna página dice «Ir al 
   const h = readFileSync(new URL('index.html', DIST), 'utf8');
   for (const t of [...APLICA_UPME, ...APLICA_IVA]) assert.ok(h.includes(t), t);
   assert.equal(h.split('>Para quién</p>').length - 1, 2);
+  // `grid-row: span 9` del subgrid: cada tarjeta tiene exactamente 9 hijos directos (si cambia, la alineación se rompe en silencio).
+  const tarjetas = [...h.matchAll(/<article class="svc-col[^"]*">([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  assert.equal(tarjetas.length, 2);
+  for (const t of tarjetas) {
+    let prof = 0, hijos = 0;
+    for (const m of t.matchAll(/<(\/?)([a-z0-9]+)[^>]*?(\/?)>/g)) {
+      if (['br', 'img', 'path', 'line', 'polyline', 'circle'].includes(m[2]) || m[3]) { if (prof === 0) hijos++; continue; }
+      if (m[1]) prof--; else { if (prof === 0) hijos++; prof++; }
+    }
+    assert.equal(hijos, 9, 'hijos directos de la tarjeta');
+  }
   const paginas = htmls(fileURLToPath(DIST));
   assert.ok(paginas.length > 40, `solo ${paginas.length} páginas`);
   const conElViejo = paginas.filter((p) => readFileSync(p, 'utf8').includes('Ir al portal'));

@@ -211,6 +211,7 @@ ${CSS_CALC}
   @supports (grid-template-rows: subgrid) { @media (min-width: 901px) {
     .svc-col { display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
     .svc-col .cv-btn { margin-top: 0; align-self: end; justify-self: stretch; }
+    .svc-col .price { align-self: end; } /* si «Desde $606.000» parte en dos renglones, la cifra corta sigue pegada a su nota */
   } }
 
 ${CSS_RIEL}
@@ -1002,7 +1003,7 @@ function Servicios() {
       // devolución); la venta se cierra a los 4 años y 11 meses de la factura (`invoice-age.ts` del portal, Términos); la misma
       // frontera de la Ley de Rescate (por la fecha de emisión de la factura); el certificado bancario de una cuenta a nombre de quien la
       // pide. Solo eléctricos e híbridos: el IVA no se ofrece para gas natural (Términos).
-      aplica: ["Carro eléctrico o híbrido, con el IVA pagado en la factura", "Factura emitida antes de que rija la Ley de Rescate", "Factura con menos de 4 años y 11 meses", "Persona o empresa, con una cuenta bancaria propia"],
+      aplica: ["Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura", "Factura emitida antes de que rija la Ley de Rescate y con menos de 4 años y 11 meses", "Persona o empresa, con una cuenta bancaria propia"],
       features: ["Generamos tu expediente", "Correo listo para que lo reenvíes", "Firmas en línea, sin papeleo", "Respuesta a requerimientos DIAN"],
       // ⚠️ **AQUÍ VIVÍA LA NOTA «¿Cómo se radica?», Y SE RETIRÓ EL 9-SEP-2026 (Julian).** Su aviso
       // decía «ESTA NOTA NO SE QUITA», y el motivo era bueno: es la única tarea que la DIAN no
