@@ -147,15 +147,18 @@ export function inversionEnUvt(valorSinIva: number, anio: number): number {
 /** **La tasa de un valor sin IVA con la UVT de `anio`**, en pesos, sin escalar. */
 export function tasaUpmeConUvtDe(valorSinIva: number, anio: number): number {
   const uvt = uvtDeLaTasa(anio);
-  const pago = pagoEnUvt(inversionEnUvt(valorSinIva, anio));
-  // Desde 2027 el pago también va en UVT con dos decimales (el mismo artículo) antes de pasarlo a pesos.
-  return Math.round((anio >= DOS_DECIMALES_EN_UVT_DESDE ? Math.round(pago * 100) / 100 : pago) * uvt);
+  // Solo la INVERSIÓN va con dos decimales (lo que documenta la investigación, `INVESTIGACION-LEGAL.md` §3); el pago se pasa a pesos
+  // sin redondearlo en UVT. Cómo redondea el aplicativo de la UPME (redondeo o truncado, y en qué orden) está sin confirmar.
+  return Math.round(pagoEnUvt(inversionEnUvt(valorSinIva, anio)) * uvt);
 }
 
 /** Los bordes de los tramos (en pesos) con la UVT de `anio`: 1,2 / 3,4 / 6,7 / 13,4 UVT y el inicio de la fórmula. */
 export function bordesDeLaTasa(anio: number): { readonly hasta12: number; readonly hasta34: number; readonly hasta67: number; readonly hasta134: number } {
   const uvt = uvtDeLaTasa(anio);
-  return { hasta12: 275 * uvt, hasta34: 826 * uvt, hasta67: 1_652 * uvt, hasta134: 3_305 * uvt };
+  // Con la inversión en dos decimales (desde 2027), el tramo cambia en el primer peso cuya inversión REDONDEADA llega al borde:
+  // (borde − 0,005) UVT, hacia arriba. Antes, el borde exacto en pesos.
+  const b = (uvts: number) => (anio >= DOS_DECIMALES_EN_UVT_DESDE ? Math.ceil((uvts - 0.005) * uvt) : uvts * uvt);
+  return { hasta12: b(275), hasta34: b(826), hasta67: b(1_652), hasta134: b(3_305) };
 }
 
 /** **El año de la UVT VIGENTE para cobrar en `instante`** (`CAMBIOS_DE_LA_TASA_UPME`). Ilegible LANZA (como `tarifaVigente`). */
