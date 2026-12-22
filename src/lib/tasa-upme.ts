@@ -21,14 +21,22 @@
  * ── Las decisiones de Julian (1, 2 y 9-dic-2026) ──
  *
  *  1. Lo que se COBRA y se factura como ingreso para terceros (`laTasaCobradaEn`): la tasa con la UVT del año del instante en que
- *     el servidor inicia el cobro (`CAMBIOS_DE_LA_TASA_UPME`): hasta el 31-dic-2026 a las 23:59:59 COT la UVT 2026 y desde el
- *     1-ene-2027 a las 00:00 COT la UVT 2027. Nada más. (La regla del 2-dic «la MENOR de las dos desde el corte» se RETIRÓ el
+ *     el servidor inicia el cobro (`CAMBIOS_DE_LA_TASA_UPME`): la UVT 2026 hasta la reapertura de la recepción
+ *     (`RECEPCION_CON_LA_VENTANA_CERRADA_DESDE`, 21-dic-2026) y la UVT 2027 desde ahí: lo que se recibe desde entonces se radica desde
+ *     el 1-feb-2027 y la UPME lo cobra con la UVT 2027. Nada más. (La regla del 2-dic «la MENOR de las dos desde el corte» se RETIRÓ el
  *     9-dic-2026, decisión de Julian, junto con su devolución por la tasa menor: desde el corte no se crea ni se paga ningún
  *     trámite UPME, así que no hay a quién aplicársela.)
  *  2. Lo que CUESTA (Gross Profit, Finanzas): la tasa del año en que se radica. Lo que «entra» (pagado y sin nada pendiente
  *     del cliente) desde el corte de entrada (`CORTES_DE_LA_VENTANA_UPME`, el 15-dic-2026 a las 00:00 COT desde el 9-dic) se
  *     radica el año siguiente (`anioDeLaTasaDelCosto`).
  */
+
+/**
+ * **Desde qué instante CertiVeh vuelve a recibir y cobrar trámites del certificado con la ventana de la UPME cerrada** (Julian,
+ * 21-dic-2026). Es el MISMO instante que `app_settings.upme_recibimos_con_la_ventana_cerrada.desde` (migración 20280122100000 del
+ * panel): desde él se cobra con la UVT 2027, porque todo lo que se recibe se radica desde el 1-feb-2027.
+ */
+export const RECEPCION_CON_LA_VENTANA_CERRADA_DESDE = '2026-12-22T00:00:00-05:00';
 
 /** Una UVT. `oficial: false` = la cifra de un PROYECTO de resolución: se cobra con ella, pero el 010 no la acepta. */
 export interface UvtDeUnAnio {
@@ -40,6 +48,8 @@ export interface UvtDeUnAnio {
 /**
  * **La UVT de cada año. ÚNICO sitio donde se cambia.** Cuando la DIAN firme la de 2027: su cifra, `oficial: true` y la
  * resolución en `fuente` (y `scripts/copiar-la-tasa-upme.sh`). Con `oficial: true` la acepta también el formulario 010.
+ * Si la cifra firmada difiere de la del proyecto, lo ya cobrado no cambia (se guardó con su UVT en `billing.tasa_upme`); la
+ * diferencia con lo que pague CertiVeh al radicar la asume CertiVeh o se ajusta aparte (decisión de Julian si llega a pasar).
  */
 export const UVT_DE_LA_TASA_UPME: Readonly<Record<number, UvtDeUnAnio>> = {
   2026: { cop: 52_374, oficial: true, fuente: 'Res. DIAN 000238 del 15-dic-2025' },
@@ -52,8 +62,9 @@ export const UVT_DE_LA_TASA_UPME: Readonly<Record<number, UvtDeUnAnio>> = {
  */
 export const CAMBIOS_DE_LA_TASA_UPME: ReadonlyArray<{ readonly anio: number; readonly desde: string }> = [
   { anio: 2026, desde: '2026-01-01T00:00:00-05:00' },
-  // Julian, 1-dic-2026: «del 15 de diciembre al 1 de enero se mantiene la de 2026». Desde el 1-ene a las 00:00 COT, la de 2027.
-  { anio: 2027, desde: '2027-01-01T00:00:00-05:00' },
+  // Julian, 21-dic-2026: desde que se vuelve a recibir con la ventana cerrada, la de 2027 (se radica desde el 1-feb-2027). Antes,
+  // la regla del 1-dic («del 15 de diciembre al 1 de enero se mantiene la de 2026») ponía el cambio el 1-ene a las 00:00 COT.
+  { anio: 2027, desde: RECEPCION_CON_LA_VENTANA_CERRADA_DESDE },
 ];
 
 /**
@@ -120,10 +131,25 @@ export function pagoEnUvt(inversionUvt: number): number {
   return Math.min(13.4 + (inversionUvt - 3_305) * 0.405 * 0.005, 275);
 }
 
+/**
+ * **Desde qué año la inversión se expresa en UVT con dos cifras decimales** (Res. UPME 563, art. 10: «expresados en UVT con dos
+ * cifras decimales»). Antes (2026) se dividía sin redondear y así se cobró y se guardó: no se cambia hacia atrás (un peso de
+ * diferencia en algunos valores, p. ej. $184M o $500M).
+ */
+export const DOS_DECIMALES_EN_UVT_DESDE = 2027;
+
+/** La inversión en UVT de `anio`: con dos decimales (redondeo al más cercano) desde `DOS_DECIMALES_EN_UVT_DESDE`. */
+export function inversionEnUvt(valorSinIva: number, anio: number): number {
+  const enUvt = valorSinIva / uvtDeLaTasa(anio);
+  return anio >= DOS_DECIMALES_EN_UVT_DESDE ? Math.round(enUvt * 100) / 100 : enUvt;
+}
+
 /** **La tasa de un valor sin IVA con la UVT de `anio`**, en pesos, sin escalar. */
 export function tasaUpmeConUvtDe(valorSinIva: number, anio: number): number {
   const uvt = uvtDeLaTasa(anio);
-  return Math.round(pagoEnUvt(valorSinIva / uvt) * uvt);
+  const pago = pagoEnUvt(inversionEnUvt(valorSinIva, anio));
+  // Desde 2027 el pago también va en UVT con dos decimales (el mismo artículo) antes de pasarlo a pesos.
+  return Math.round((anio >= DOS_DECIMALES_EN_UVT_DESDE ? Math.round(pago * 100) / 100 : pago) * uvt);
 }
 
 /** Los bordes de los tramos (en pesos) con la UVT de `anio`: 1,2 / 3,4 / 6,7 / 13,4 UVT y el inicio de la fórmula. */
