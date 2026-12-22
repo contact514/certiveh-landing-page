@@ -17,7 +17,7 @@ export function useTarifaDeLaIsla(idDelBuild?: string): Tarifa {
 }
 
 /**
- * **El instante con que una isla calcula la tasa de la UPME** (`tasa-upme.ts`: la UVT 2027 desde el 1-ene-2027 a las 00:00 COT).
+ * **El instante con que una isla calcula la tasa de la UPME** (`tasa-upme.ts`: la UVT 2027 desde la reapertura de la recepción, `RECEPCION_CON_LA_VENTANA_CERRADA_DESDE`, 2026-12-22 00:00 COT).
  * Como la tarifa: pinta con el instante del BUILD (sin desajuste de hidratación) y, tras hidratar, con el reloj del cliente;
  * además se repinta SOLO en el instante del próximo cambio (un temporizador) y al volver a la pestaña. Sin build, el reloj.
  */

@@ -22,8 +22,8 @@ import { tasaUpmeCobradaEn } from './tasa-upme.ts';
 
 /**
  * La tasa del trámite ante la UPME (Res. UPME 563 de 2026), en pesos, la que se COBRA en `instante`: la misma regla que el
- * portal (`tasa-upme.ts`, quinta copia byte a byte; la vigila `scripts/guarda-de-la-tasa-upme.mjs`). Hasta el 31-dic-2026 la UVT
- * 2026; desde el 1-ene-2027 a las 00:00 COT, la UVT 2027 (la regla de la tasa menor del 2-dic se retiró el 9-dic-2026).
+ * portal (`tasa-upme.ts`, quinta copia byte a byte; la vigila `scripts/guarda-de-la-tasa-upme.mjs`). Hasta la reapertura de la
+ * recepción (2026-12-22 00:00 COT) la UVT 2026; desde ahí, la UVT 2027 (la regla de la tasa menor del 2-dic se retiró el 9-dic-2026).
  * `instante` es OBLIGATORIO: en el build, el del build; en el navegador, el reloj del cliente.
  */
 export function tasaUpme(valorSinIva: number, instante: Date | string | number): number {
@@ -33,25 +33,14 @@ export function tasaUpme(valorSinIva: number, instante: Date | string | number):
 const iva19 = (x: number) => Math.round(x * 0.19);
 
 /** La calculadora de la home (eléctricos e híbridos), con o sin la gestión de la devolución de IVA. */
-export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tarifa, instante: Date | string | number, ivaSuelto = false) {
+export function cotizacionDeLaHome(valorSinIva: number, conIva: boolean, t: Tarifa, instante: Date | string | number) {
   const costoUPME = tasaUpme(valorSinIva, instante);
   const honorariosBase = honorariosCertivehSinEscalar('veh', valorSinIva, t);
   const ivaServicio = iva19(honorariosBase);
-  // 14-dic-2026: con el certificado en pausa, la gestión del IVA es la suelta (el paquete no se contrata).
-  const honorariosIvaRefund = conIva ? (ivaSuelto ? costoIvaStandalone(valorSinIva, t) : costoIvaBundled(valorSinIva, t)) : 0;
+  const honorariosIvaRefund = conIva ? costoIvaBundled(valorSinIva, t) : 0;
   const ivaIvaRefund = iva19(honorariosIvaRefund);
   const costoTotal = costoUPME + honorariosBase + ivaServicio + honorariosIvaRefund + ivaIvaRefund;
   return { costoUPME, honorariosBase, ivaServicio, honorariosIvaRefund, ivaIvaRefund, costoTotal };
-}
-
-/**
- * 15-dic-2026 (Julian): la calculadora de la home con el certificado UPME en pausa. Quien la usa ya tiene su certificado: el costo
- * es SOLO la gestión de la Devolución de IVA por separado (sin tasa UPME ni certificado), con su IVA del 19 %.
- */
-export function cotizacionDelIvaSuelto(valorSinIva: number, t: Tarifa) {
-  const honorarios = costoIvaStandalone(valorSinIva, t);
-  const iva = iva19(honorarios);
-  return { honorarios, iva, total: honorarios + iva };
 }
 
 /** La calculadora de «otros activos» (gas natural). */

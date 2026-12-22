@@ -13,6 +13,7 @@ import { tarifaPorId, TARIFAS } from '../src/lib/tipos-de-activo.ts';
 import { cotizacionDeLaHome, cotizacionDeGas, preciosDesde, descripcionDeGas, tasaUpme } from '../src/lib/precios-de-la-landing.ts';
 import { SHA_TIPOS_DE_ACTIVO, preciosProhibidos, preciosViejosEn, preciosDeLosOffers, derivadasProhibidas, derivadasViejasEn } from '../scripts/guarda-de-la-tarifa.mjs';
 import * as MODULO from '../src/lib/tipos-de-activo.ts';
+import { RECEPCION_CON_LA_VENTANA_CERRADA_DESDE } from '../src/lib/tasa-upme.ts';
 
 const T2 = tarifaPorId('desde-2026-08-04');
 const T3 = tarifaPorId('ajuste-oct-2026');
@@ -137,31 +138,40 @@ test('la guarda caza las cifras DERIVADAS de otra tarifa (AUDITORIA-LOTE4-R1, M1
 });
 
 
-// ── La tasa con la UVT de cada año (`tasa-upme.ts`, 1-dic-2026): el 31-dic a las 23:59:59 COT, la de 2026; el 1-ene a las 00:00, la de 2027.
-test('la tasa de la landing cambia a la UVT 2027 el 1-ene-2027 a las 00:00 COT', () => {
-  assert.equal(tasaUpme(120_000_000, '2026-12-31T23:59:59-05:00'), 701_812);
-  assert.equal(tasaUpme(120_000_000, '2027-01-01T00:00:00-05:00'), 746_018);
-  assert.equal(tasaUpme(89_000_000, '2027-01-01T00:00:00-05:00'), 373_009);
-  assert.equal(cotizacionDeLaHome(120_000_000, false, T3, '2027-01-01T05:00:00Z').costoUPME, 746_018);
-  assert.equal(cotizacionDeGas(250_000_000, T3, '2027-01-01T05:00:00Z').costoUPME, 879_670);
+// ── La tasa con la UVT de cada año (`tasa-upme.ts`, 21-dic-2026, Julian): la de 2026 hasta la reapertura de la recepción
+// (`RECEPCION_CON_LA_VENTANA_CERRADA_DESDE`, 2026-12-22 00:00 COT) y la de 2027 desde ahí, porque todo lo recibido se radica desde el
+// 1-feb-2027. La calculadora de la home cobra EXACTO lo que cobra el portal (la misma copia, guardada por su huella).
+test('la tasa de la landing cambia a la UVT 2027 en la reapertura de la recepción (2026-12-22 00:00 COT), la misma del portal', () => {
+  assert.equal(RECEPCION_CON_LA_VENTANA_CERRADA_DESDE, '2026-12-22T00:00:00-05:00');
+  assert.equal(tasaUpme(120_000_000, '2026-12-21T23:59:59-05:00'), 701_812);
+  assert.equal(tasaUpme(120_000_000, '2026-12-22T00:00:00-05:00'), 746_018);
+  assert.equal(tasaUpme(89_000_000, '2026-12-22T00:00:00-05:00'), 373_009);
+  assert.equal(cotizacionDeLaHome(120_000_000, false, T3, '2026-12-22T05:00:00Z').costoUPME, 746_018);
+  // Desde 2027, la de la calculadora oficial de la UPME (redondea la inversión y el incremento): las cifras del portal (77897ee).
+  assert.equal(cotizacionDeGas(250_000_000, T3, '2026-12-22T05:00:00Z').costoUPME, 879_633);
+  assert.equal(tasaUpme(500_000_000, '2026-12-22T00:00:00-05:00'), 1_385_701);
   assert.throws(() => tasaUpme(120_000_000, 'no es una fecha'));
 });
 
-// ── 9-dic-2026 · La regla de la tasa MENOR (2-dic) se RETIRÓ: desde el corte no se crea ni se paga ningún UPME. La landing cobra la de 2026
-// hasta el 31-dic a las 23:59:59 y la de 2027 desde el 1-ene, en TODOS los tramos (también los que bajan).
-test('la tasa de la landing: la de 2026 hasta el 31-dic en todos los tramos (el corte de entrada no la cambia); la de 2027 desde el 1-ene', () => {
-  const CORTE = '2026-12-15T00:00:00-05:00', TRAS = '2026-12-15T00:00:00.001-05:00', VENTANA = '2026-12-20T10:00:00-05:00', ULTIMO = '2026-12-31T23:59:59-05:00', ENERO = '2027-01-01T00:00:00-05:00';
+// ── 9-dic-2026 · La regla de la tasa MENOR (2-dic) se RETIRÓ. Desde el 21-dic la de 2026 llega hasta la reapertura de la recepción y
+// la de 2027 rige desde ahí, en TODOS los tramos (también los que bajan).
+test('la tasa de la landing: la de 2026 hasta la reapertura de la recepción en todos los tramos; la de 2027 desde ella (y en enero)', () => {
+  const CORTE = '2026-12-15T00:00:00-05:00', TRAS = '2026-12-15T00:00:00.001-05:00', VENTANA = '2026-12-20T10:00:00-05:00', ULTIMO = '2026-12-21T23:59:59-05:00';
+  const REAPERTURA = '2026-12-22T00:00:00-05:00', ENERO = '2027-01-01T00:00:00-05:00';
   for (const i of [CORTE, TRAS, VENTANA, ULTIMO]) {
     assert.equal(tasaUpme(89_000_000, i), 701_812, i);
     assert.equal(tasaUpme(15_000_000, i), 178_072, i);
     assert.equal(tasaUpme(44_000_000, i), 350_906, i);
     assert.equal(tasaUpme(120_000_000, i), 701_812, i);
   }
-  assert.equal(tasaUpme(89_000_000, ENERO), 373_009);
-  assert.equal(tasaUpme(15_000_000, ENERO), 66_808);
-  assert.equal(tasaUpme(120_000_000, ENERO), 746_018);
+  for (const i of [REAPERTURA, ENERO]) {
+    assert.equal(tasaUpme(89_000_000, i), 373_009, i);
+    assert.equal(tasaUpme(15_000_000, i), 66_808, i);
+    assert.equal(tasaUpme(120_000_000, i), 746_018, i);
+  }
   assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoUPME, 701_812);
   assert.equal(cotizacionDeLaHome(89_000_000, false, T3, VENTANA).costoTotal, 701_812 + 494_000 + 93_860);
+  assert.equal(cotizacionDeLaHome(89_000_000, false, T3, REAPERTURA).costoTotal, 373_009 + 494_000 + 93_860);
   assert.equal(cotizacionDeGas(89_000_000, T3, VENTANA).costoUPME, 701_812);
-  assert.equal(cotizacionDeGas(89_000_000, T3, ENERO).costoUPME, 373_009);
+  assert.equal(cotizacionDeGas(89_000_000, T3, REAPERTURA).costoUPME, 373_009);
 });

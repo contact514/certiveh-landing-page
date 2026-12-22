@@ -1,12 +1,12 @@
 /*
- * La franja de la pausa de las solicitudes del certificado UPME (desde el 15-dic-2026 a las 00:00 de Colombia, hasta nuevo aviso):
- * la enciende el reloj del navegador (no el del build).
+ * La franja del certificado UPME (de la pausa, 15 al 21-dic-2026; desde el 21-dic-2026, la de la recepción, hasta el 1 de febrero
+ * de 2027 a las 00:00 de Colombia): la enciende y la apaga el reloj del navegador (no el del build).
  *
  * NO es un módulo: FranjaDeLaPausaUpme.astro lo incrusta tal cual (`?raw`) en un <script is:inline> justo detrás de la franja,
  * para que decida antes de pintar la primera vez (sin parpadeo ni salto). El test lo evalúa con los mismos bytes. Sin cuenta
- * regresiva: no hay fecha a la que contar.
+ * regresiva.
  *
- *   laFranjaDeLaPausaUpme(window, desdeMs, hastaMs)        // hastaMs = Infinity: hasta nuevo aviso
+ *   laFranjaDeLaPausaUpme(window, desdeMs, hastaMs)        // hastaMs = Infinity: sin fin
  *
  * - Se ve si desde <= ahora < hasta. Fuera, `hidden` (como viene en el HTML).
  * - Si la página sigue abierta, se enciende sola a la hora de empezar (temporizador, como mucho cada hora, y se vuelve a

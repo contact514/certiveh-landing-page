@@ -20,8 +20,10 @@ test('🔴 la comisión, del primer trámite de cada amigo, antes de IVA y sin l
 });
 
 test('🔴 «al menos» en las cifras del paquete y el beneficio con su forma', () => {
-  // 14-dic-2026: con el certificado en pausa (y antes de montar) el ejemplo va con la Devolución de IVA suelta; las dos frases llevan «al menos».
-  assert.match(ww, /"en el paquete de certificado UPME y Devolución de IVA \(5% del valor del vehículo\)" : "en la Devolución de IVA \(5% del valor del vehículo\)"\} son al menos \$\{formatoDelPortal\(descuentoPaquete\)\} menos/);
+  // 21-dic-2026: de vuelta al paquete (con la reapertura de la recepción del certificado, ya no hay rama de la pausa).
+  assert.match(ww, /en el paquete de certificado UPME y Devolución de IVA \(5% del valor del vehículo\) son al menos \$\{formatoDelPortal\(descuentoPaquete\)\} menos/);
+  assert.match(ww, /const paquete = desde\.certificado \+ desde\.ivaPaquete;/);
+  assert.doesNotMatch(ww, /enPausa|conPaquete|ivaSuelto/);
   assert.match(ww, /son al menos \$\{formatoDelPortal\(comisionPaquete\)\} para ti/);
 });
 

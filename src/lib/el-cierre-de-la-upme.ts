@@ -1,7 +1,6 @@
 /**
- * **El enlace al artículo del proyecto de la Ley de Rescate** (blog: art. 66 en la ponencia del 1.er debate, art. 69 en la del 2.º,
- * 14-dic-2026; la URL se queda), que cita la franja de la pausa del certificado UPME (`FranjaDeLaPausaUpme.astro`).
- *
- * 15-dic-2026 (Julian): desde la pausa, la única franja del sitio es la de la pausa; este enlace es lo único que queda aquí.
+ * **El enlace al artículo de la Ley de Rescate aprobada** (21-dic-2026), que cita la franja del certificado UPME
+ * (`FranjaDeLaPausaUpme.astro`). Hasta el 21-dic-2026 era el del proyecto (`/blog/articulo-66-…`, que sigue publicado con una nota
+ * que lleva a este).
  */
-export const ENLACE_DEL_ARTICULO_66 = '/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos';
+export const ENLACE_DE_LA_LEY_DE_RESCATE = '/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos';
