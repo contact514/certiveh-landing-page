@@ -133,23 +133,40 @@ export function pagoEnUvt(inversionUvt: number): number {
 
 /**
  * **Desde qué año la inversión se expresa en UVT con dos cifras decimales** (Res. UPME 563, art. 10: «expresados en UVT con dos
- * cifras decimales»). Antes (2026) se dividía sin redondear y así se cobró y se guardó: no se cambia hacia atrás (un peso de
+ * cifras decimales»; la calculadora oficial de la UPME REDONDEA: `Math.round(Price*100/UVT)/100`). Antes (2026) se dividía sin redondear y así se cobró y se guardó: no se cambia hacia atrás (un peso de
  * diferencia en algunos valores, p. ej. $184M o $500M).
  */
 export const DOS_DECIMALES_EN_UVT_DESDE = 2027;
 
 /** La inversión en UVT de `anio`: con dos decimales (redondeo al más cercano) desde `DOS_DECIMALES_EN_UVT_DESDE`. */
 export function inversionEnUvt(valorSinIva: number, anio: number): number {
-  const enUvt = valorSinIva / uvtDeLaTasa(anio);
-  return anio >= DOS_DECIMALES_EN_UVT_DESDE ? Math.round(enUvt * 100) / 100 : enUvt;
+  const uvt = uvtDeLaTasa(anio);
+  // Desde 2027, la operación de la calculadora de la UPME: `Math.round(Price*100/UVT)/100`.
+  return anio >= DOS_DECIMALES_EN_UVT_DESDE ? Math.round(valorSinIva * 100 / uvt) / 100 : valorSinIva / uvt;
 }
 
-/** **La tasa de un valor sin IVA con la UVT de `anio`**, en pesos, sin escalar. */
+/**
+ * **El pago en UVT como lo calcula la UPME** (su calculadora oficial, `https://app.upme.gov.co/Calculadora/Calculator.js`, leída el
+ * 22-dic-2026): la inversión ya en UVT con dos decimales; en los tramos, el valor fijo; desde 3.305 UVT, 13,4 UVT más el incremento
+ * REDONDEADO a dos decimales, con tope de 275 UVT. Transcrito operación por operación (el mismo orden de la coma flotante):
+ * `Math.min((13.4 + (Math.round(((inv-3305)*(0.405*0.005)*100))/100)),275)`. Lo confirman los pagos reales por PSE a la UPME de
+ * oct-2026 (`finanzas_movimientos`, concepto `tasa_upme`): todos son múltiplos exactos de 0,01 UVT.
+ */
+export function pagoEnUvtDeLaUpme(inversionUvtConDosDecimales: number): number {
+  const inv = inversionUvtConDosDecimales;
+  if (inv < 3_305) return pagoEnUvt(inv);
+  return Math.min((13.4 + (Math.round(((inv - 3305) * (0.405 * 0.005) * 100)) / 100)), 275);
+}
+
+/**
+ * **La tasa de un valor sin IVA con la UVT de `anio`**, en pesos, sin escalar. Desde 2027, exactamente la calculadora de la UPME
+ * (inversión redondeada a dos decimales, `pagoEnUvtDeLaUpme` y `Math.round(pago * UVT)`). En 2026, como se cobró y se guardó (sin
+ * los redondeos en UVT: hasta ~$260 de diferencia con lo que liquidaba la UPME en la fórmula; no se cambia hacia atrás).
+ */
 export function tasaUpmeConUvtDe(valorSinIva: number, anio: number): number {
   const uvt = uvtDeLaTasa(anio);
-  // Solo la INVERSIÓN va con dos decimales (lo que documenta la investigación, `INVESTIGACION-LEGAL.md` §3); el pago se pasa a pesos
-  // sin redondearlo en UVT. Cómo redondea el aplicativo de la UPME (redondeo o truncado, y en qué orden) está sin confirmar.
-  return Math.round(pagoEnUvt(inversionEnUvt(valorSinIva, anio)) * uvt);
+  if (anio < DOS_DECIMALES_EN_UVT_DESDE) return Math.round(pagoEnUvt(valorSinIva / uvt) * uvt);
+  return Math.round(pagoEnUvtDeLaUpme(Math.round(valorSinIva * 100 / uvt) / 100) * uvt);
 }
 
 /** Los bordes de los tramos (en pesos) con la UVT de `anio`: 1,2 / 3,4 / 6,7 / 13,4 UVT y el inicio de la fórmula. */
