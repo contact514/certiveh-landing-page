@@ -197,13 +197,21 @@ ${CSS_CALC}
   .svc-col.dark .kick, .svc-col.dark .per { color: var(--cv-field-soft); }
   .svc-col.dark .price { color: var(--cv-mint); }
   .svc-col .d { margin-top: 22px; max-width: 46ch; }
-  .svc-col ul { list-style: none; margin: 12px 0 30px; display: grid; gap: 8px; font-size: 1rem; }
+  .svc-col ul { list-style: none; margin: 12px 0 30px; display: grid; gap: 8px; align-content: start; font-size: 1rem; }
   /* «Para quién» e «Incluye»: el rótulo de cada lista, en la letra del «Servicio 1/2» (.kick). */
   .svc-col .svc-k { margin-top: 26px; font-size: var(--cv-small); font-weight: 600; color: var(--cv-soft); }
   .svc-col.dark .svc-k { color: var(--cv-field-soft); }
   .svc-col ul.svc-aplica { margin-bottom: 0; }
   .svc-col.dark .cv-sq::before { background: var(--cv-mint); }
   .svc-col .cv-btn { margin-top: auto; }
+  /* 22-dic-2026: las partes de las dos tarjetas comparten fila (subgrid): con «Para quién» e «Incluye», una descripción o una
+     lista más larga en una sola tarjeta desalineaba los rótulos de la otra (28 px a 1024). Las 9 partes: cabecera, precio, nota,
+     descripción, rótulo, lista, rótulo, lista y botón. Solo con las dos columnas (desde 901 px); apiladas, o sin subgrid, cada tarjeta
+     queda como antes. */
+  @supports (grid-template-rows: subgrid) { @media (min-width: 901px) {
+    .svc-col { display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+    .svc-col .cv-btn { margin-top: 0; align-self: end; justify-self: stretch; }
+  } }
 
 ${CSS_RIEL}
 ${CSS_UI}
@@ -883,7 +891,7 @@ function Servicios() {
       // 22-dic-2026 (Julian): quién SÍ aplica, verdadero y corto. Las reglas: híbridos ligeros y usados fuera (FAQ «¿Qué vehículos
       // califican?», Términos), sin facturar bloqueado (`upme_sin_facturar`), factura anterior a la promulgación de la Ley de Rescate
       // (`la_ley_de_rescate_rige_desde`), a nombre de quien compra y, con leasing, del locatario.
-      aplica: ["Carros eléctricos e híbridos nuevos, no los híbridos ligeros", "Factura ya emitida, antes de que rija la Ley de Rescate", "Persona natural o empresa; con leasing, el locatario"],
+      aplica: ["Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros", "Factura emitida antes de que rija la Ley de Rescate", "Persona o empresa; con leasing, el locatario"],
       features: ["Radicamos por ti ante la UPME", "Radicamos modelos no listados", "Respuesta a requerimientos UPME", "Certificado digital descargable", "Desbloquea tus beneficios"],
       accentColor: "var(--emerald-600)",
       iconBg: "rgba(5,150,105,0.1)",
@@ -992,8 +1000,9 @@ function Servicios() {
       // retoque, que cuente los renglones a 360, 375 y 390 px antes y después, aquí y en el portal.
       // 22-dic-2026 (Julian): quién SÍ aplica. Pagó el IVA en la factura (con el certificado antes, la factura sale sin IVA y no hay
       // devolución); la venta se cierra a los 4 años y 11 meses de la factura (`invoice-age.ts` del portal, Términos); la misma
-      // frontera de la Ley de Rescate; el certificado bancario de una cuenta a nombre de quien la pide.
-      aplica: ["Pagaste el IVA en la factura, antes de que rija la Ley de Rescate", "Tu factura tiene menos de 4 años y 11 meses", "Persona natural o empresa, con una cuenta bancaria a su nombre"],
+      // frontera de la Ley de Rescate (por la fecha de emisión de la factura); el certificado bancario de una cuenta a nombre de quien la
+      // pide. Solo eléctricos e híbridos: el IVA no se ofrece para gas natural (Términos).
+      aplica: ["Carro eléctrico o híbrido, con el IVA pagado en la factura", "Factura emitida antes de que rija la Ley de Rescate", "Factura con menos de 4 años y 11 meses", "Persona o empresa, con una cuenta bancaria propia"],
       features: ["Generamos tu expediente", "Correo listo para que lo reenvíes", "Firmas en línea, sin papeleo", "Respuesta a requerimientos DIAN"],
       // ⚠️ **AQUÍ VIVÍA LA NOTA «¿Cómo se radica?», Y SE RETIRÓ EL 9-SEP-2026 (Julian).** Su aviso
       // decía «ESTA NOTA NO SE QUITA», y el motivo era bueno: es la única tarea que la DIAN no

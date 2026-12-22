@@ -101,6 +101,7 @@ const NAV_CSS = `
   @media (max-width: 1400px) {
     .shared-nav { padding: 0 32px; }
     .shared-nav-links { gap: 20px; }
+    .shared-mobile-menu { padding-inline: 32px; }
   }
   /* 22-dic-2026: con «Empezar mi trámite» (45 px más largo que el texto anterior) los enlaces dejan de caber por debajo de ~1170 px (~1215 en otros activos, con su enlace más largo): entre
      1101 y 1220 el botón partía en dos renglones y el primer enlace tocaba el logo. Ahí pasa al menú del celular. Los márgenes
@@ -112,6 +113,7 @@ const NAV_CSS = `
   }
   @media (max-width: 1100px) {
     .shared-nav { padding: 0 20px; }
+    .shared-mobile-menu { padding-inline: 20px; }
   }
   /* Celular: el logo (enlace al inicio) como blanco de toque de 44 px */
   @media (max-width: 640px) { .shared-nav-logo { min-height: 44px; } }

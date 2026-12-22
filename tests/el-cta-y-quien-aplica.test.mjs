@@ -23,14 +23,17 @@ test('la barra (escritorio y celular) y el pie dicen «Empezar mi trámite», no
 test('la barra pasa al menú del celular por debajo de 1220 px; los márgenes siguen cambiando en 1100 (los copia la franja)', () => {
   const css = NAV.replace(/\s+/g, ' ');
   assert.ok(css.includes('@media (max-width: 1220px) { .shared-nav-links { display: none; } .shared-mobile-btn { display: flex; } .shared-mobile-overlay { display: block; } }'));
-  assert.ok(css.includes('@media (max-width: 1100px) { .shared-nav { padding: 0 20px; } }'));
   assert.ok(css.includes('white-space: nowrap;'), 'el botón no parte en dos renglones');
+  // El menú abierto con los mismos márgenes que la barra (32 px de 1101 a 1400, 20 px hasta 1100).
+  assert.ok(css.includes('.shared-nav-links { gap: 20px; } .shared-mobile-menu { padding-inline: 32px; } }'));
+  assert.ok(css.includes('.shared-nav { padding: 0 20px; } .shared-mobile-menu { padding-inline: 20px; } }'));
 });
 
-const APLICA_UPME = ['Carros eléctricos e híbridos nuevos, no los híbridos ligeros', 'Factura ya emitida, antes de que rija la Ley de Rescate', 'Persona natural o empresa; con leasing, el locatario'];
-const APLICA_IVA = ['Pagaste el IVA en la factura, antes de que rija la Ley de Rescate', 'Tu factura tiene menos de 4 años y 11 meses', 'Persona natural o empresa, con una cuenta bancaria a su nombre'];
+const APLICA_UPME = ['Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros', 'Factura emitida antes de que rija la Ley de Rescate', 'Persona o empresa; con leasing, el locatario'];
+const APLICA_IVA = ['Carro eléctrico o híbrido, con el IVA pagado en la factura', 'Factura emitida antes de que rija la Ley de Rescate', 'Factura con menos de 4 años y 11 meses', 'Persona o empresa, con una cuenta bancaria propia'];
 
-test('las tarjetas: «Para quién» con lo que SÍ aplica, antes de «Incluye»', () => {
+test('las tarjetas: «Para quién» con lo que SÍ aplica, antes de «Incluye», y sus partes alineadas en fila con dos columnas', () => {
+  assert.ok(HOME.replace(/\s+/g, ' ').includes('@supports (grid-template-rows: subgrid) { @media (min-width: 901px) { .svc-col { display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 0; align-content: start; }'));
   assert.ok(HOME.includes(`aplica: ${JSON.stringify(APLICA_UPME).replace(/","/g, '", "')},`));
   assert.ok(HOME.includes(`aplica: ${JSON.stringify(APLICA_IVA).replace(/","/g, '", "')},`));
   const tarjeta = HOME.slice(HOME.indexOf('<p className="d">{s.desc}</p>'), HOME.indexOf('<a className={`cv-btn ${i === 1'));
