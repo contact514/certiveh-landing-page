@@ -1067,7 +1067,7 @@ function PorQueNoSolo() {
     {
       num: "03", // taste-skill-ignore: clave interna del dato, no se pinta
       title: "El valor debe registrarse antes de impuestos",
-      problema: "El valor en el certificado debe ser antes de impuestos y descuentos. Registrar el total de la factura puede impedir la aplicación de los beneficios.",
+      problema: "El valor en el certificado es el de la factura antes de impuestos y ya con los descuentos (el subtotal o base gravable). Registrar el total de la factura puede impedir la aplicación de los beneficios.",
       solucion: "Validamos todos los valores antes de radicar para que el certificado sea coherente con la DIAN.",
     },
     {
@@ -1217,7 +1217,7 @@ function PiezaDelPaso({ i }: { i: number }) {
         <div className="pp-fld"><div className="pp-lab"><label>Cédula del propietario<span>*</span></label></div><span className="pp-in pp-off">1234567890</span><p className="pp-ayuda">Solo dígitos</p></div>
       </div></div>
       <div className="pp-bloque"><div className="pp-sep" /><p className="pp-sec">Información de compra</p><div className="pp-grid">
-        <div className="pp-fld"><div className="pp-lab"><label>Valor del vehículo sin IVA (COP)<span>*</span><span className="pp-tip"><Info size={14} className="pp-info" /></span></label></div><span className="pp-in">120.000.000</span><p className="pp-ayuda">Valor bruto del vehículo, sin IVA ni otros impuestos o descuentos</p></div>
+        <div className="pp-fld"><div className="pp-lab"><label>Valor del vehículo sin IVA (COP)<span>*</span><span className="pp-tip"><Info size={14} className="pp-info" /></span></label></div><span className="pp-in">120.000.000</span><p className="pp-ayuda">Ya con los descuentos de la factura, sin IVA ni otros impuestos</p></div>
         <div className="pp-fld pp-f-fecha"><div className="pp-lab"><label>Fecha de compra<span>*</span></label></div><span className="pp-in pp-cb">02/10/2026<Calendar size={16} /></span></div>
       </div></div>
       <p className="ej">Datos de ejemplo</p>
@@ -1634,7 +1634,7 @@ function FAQ() {
     // los dos: sin la fecha de la reconsideración, el cliente cree que le estamos discutiendo su
     // fuente. Ratificado después en los conceptos 14611/2025, 146/2026, 673/2026 y 3086/2026.
     { q: "¿La devolución del IVA solo aplica a empresas?", a: "No. También aplica a personas naturales que compran para uso personal. La DIAN lo había negado en el Concepto 012101 de agosto de 2025, pero reconsideró esa posición un mes después en el Concepto 013853 del 5 de septiembre de 2025, que es el que está vigente. El Concepto 673 de 2026 incluso previó el caso de quien no lleva contabilidad: puede reemplazar las certificaciones de contador por una declaración juramentada." },
-    { q: "¿Cuánto tiempo tengo para reclamar mis beneficios?", a: "Para la devolución de IVA, tienes hasta 5 años desde la fecha de la factura de compra (artículo 2536 del Código Civil, Concepto DIAN 673 de 2026). Para la deducción en renta, tienes un periodo máximo de 15 años contados a partir del año gravable siguiente a la entrada en operación del vehículo (artículo 11, Ley 1715 de 2014). El certificado UPME puede obtenerse antes o después de la compra." },
+    { q: "¿Cuánto tiempo tengo para reclamar mis beneficios?", a: "Para la devolución de IVA, tienes hasta 5 años desde la fecha de la factura de compra (artículo 2536 del Código Civil, Concepto DIAN 673 de 2026). Para la deducción en renta, tienes un periodo máximo de 15 años contados a partir del año gravable siguiente a la entrada en operación del vehículo (artículo 11, Ley 1715 de 2014). El certificado UPME no tiene ese plazo. La norma permite pedirlo antes o después de la compra, pero por ahora en CertiVeh solo recibimos solicitudes con la factura ya emitida." },
     // ⚠️ Esta respuesta medía 780 caracteres, el triple que cualquier otra de la lista, y la
     // enumeración de las cinco seccionales se llevaba una línea entera para un dato que el cliente
     // no puede usar todavía (su vía se la decimos nosotros al leer su RUT). Acortada el
