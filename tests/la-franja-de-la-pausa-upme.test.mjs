@@ -137,7 +137,7 @@ test('el texto: la recepción, la radicación desde el 1 de febrero de 2027 y la
   const a = leer('../src/app/components/FranjaDeLaPausaUpme.astro');
   const html = a.slice(a.indexOf('<aside'), a.indexOf('</aside>'));
   for (const debe of ['<strong>Recibimos tu solicitud del certificado UPME:</strong> la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME.',
-    'Verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la Ley de Rescate.',
+    'Verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate.',
     '<a class="cv-pu-mas" href={ENLACE_DE_LA_LEY_DE_RESCATE}>Qué cambia con la ley</a>', 'aria-label="Solicitudes del certificado UPME"', ' hidden>']) assert.ok(html.includes(debe), debe);
   assert.doesNotMatch(html, /—|[Pp]ausa|1 de enero|garantiz|pierdes|Devolución de IVA \(5% del valor del vehículo\) siguen|\bBEV\b|\bPHEV\b|\bMHEV\b/);
   assert.equal(ENLACE_DE_LA_FRANJA_DE_LA_PAUSA, 'https://portal.certiveh.co/?utm_source=landing&utm_campaign=reapertura-upme');

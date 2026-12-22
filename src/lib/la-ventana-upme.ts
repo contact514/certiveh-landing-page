@@ -39,4 +39,4 @@ export const ANIO_ANTES_DE_MONTAR = 2027;
 
 export const recibimos = (anio: number) =>
   `Recibimos tu solicitud del certificado UPME y la radicamos desde el 1 de febrero de ${anio}, cuando reabre la ventana de la UPME.`;
-export const LA_FACTURA = 'Verificamos que la factura de tu vehículo sea anterior a la entrada en vigor de la Ley de Rescate.';
+export const LA_FACTURA = 'Verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate.';
