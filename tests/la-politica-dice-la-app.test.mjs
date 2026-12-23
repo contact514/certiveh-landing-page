@@ -88,9 +88,9 @@ test('🔴 la fecha de la 2.4, si está fijada, no es anterior a la auditoría (
   const m = v.match(/export const VIGENTE_DESDE_LA_POLITICA_2_4: string = ([^;]+);/);
   assert.ok(m, 'no encuentro VIGENTE_DESDE_LA_POLITICA_2_4');
   if (m[1].trim() === 'PENDIENTE_DE_FIJAR') return;
-  const f = m[1].match(/'(\d{1,2}) de (diciembre|enero|febrero|marzo) de (\d{4})'/);
+  const f = m[1].match(/'(\d{1,2})(?:\.º)? de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de (\d{4})'/);
   assert.ok(f, `fecha con forma inesperada: ${m[1]}`);
-  const mes = { enero: 1, febrero: 2, marzo: 3, diciembre: 12 }[f[2]];
+  const mes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'].indexOf(f[2]) + 1;
   const fecha = Number(f[3]) * 10000 + mes * 100 + Number(f[1]);
   assert.ok(fecha >= 20261223, `la 2.4 no puede regir desde ${m[1]}`);
 });
