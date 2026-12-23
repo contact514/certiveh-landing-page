@@ -30,7 +30,7 @@ export const laVigenciaDeLaBienvenidaEstaPendiente = (): boolean => VIGENTE_DESD
  * Terceros Beneficiarios; auditoría del 23-dic-2026). Se fija el MISMO día en que se publica, con la forma de las demás, por
  * ejemplo `'24 de diciembre de 2026'`. Mientras valga `PENDIENTE_DE_FIJAR`, la misma guarda impide publicar la Política.
  */
-export const VIGENTE_DESDE_LA_POLITICA_2_4: string = PENDIENTE_DE_FIJAR;
+export const VIGENTE_DESDE_LA_POLITICA_2_4: string = '30 de diciembre de 2026';
 export const laVigenciaDeLaPolitica24EstaPendiente = (): boolean => VIGENTE_DESDE_LA_POLITICA_2_4 === PENDIENTE_DE_FIJAR;
 
 /**
