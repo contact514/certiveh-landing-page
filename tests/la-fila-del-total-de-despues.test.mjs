@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { CAMBIOS_DE_LA_TASA_UPME } from '../src/lib/tasa-upme.ts';
 
 const FICHA = readFileSync(new URL('../src/pages/vehiculos/[slug].astro', import.meta.url), 'utf8');
 
@@ -31,7 +32,11 @@ test('en dist/, cada fila de después del cambio empieza por «Total desde el» 
     const m = html.match(/<div class="m" data-solo-antes-del-cambio>\s*<span>([^<]*)<\/span>\s*<span>([^<]*)<\/span>\s*<\/div>/);
     if (m) filas.push({ slug, texto: m[1], cifra: m[2] });
   }
-  assert.ok(filas.length > 0, 'ningún vehículo con un cambio de tasa por delante en dist/ (el build es de después del 1-ene-2027?)');
+  // Con un cambio de la tasa por delante del build, cada ficha lleva la fila; sin ninguno (desde el 21-dic-2026 el último es la
+  // reapertura de la recepción, 2026-12-22 00:00 COT), ninguna. Se compara con el reloj del test: el build es de justo antes.
+  const hayCambioPorDelante = Date.now() < Date.parse(CAMBIOS_DE_LA_TASA_UPME.at(-1).desde);
+  if (!hayCambioPorDelante) { assert.equal(filas.length, 0, 'sin cambio de tasa por delante, ninguna ficha debería llevar la fila de después'); return; }
+  assert.ok(filas.length > 0, 'ningún vehículo con un cambio de tasa por delante en dist/');
   for (const f of filas) {
     assert.match(f.texto, /^Total desde el \d{1,2}-[a-z]{3}-\d{4}( a las \d{1,2}:\d{2} (a\. m\.|p\. m\.|m\.))? \((se radica en\u00a0\d{4}|con la tasa UPME de\u00a0\d{4})\)$/, `${f.slug}: ${f.texto}`);
     assert.match(f.cifra, /^\$[\d.]+ COP$/, `${f.slug}: ${f.cifra}`);

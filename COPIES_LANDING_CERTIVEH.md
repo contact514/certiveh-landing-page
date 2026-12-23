@@ -419,7 +419,7 @@ https://portal.certiveh.co
 
 ### Honorarios CertiVeh
 - Los precios salen de la tarifa vigente (`src/lib/tipos-de-activo.ts`), con la frase de cada regla de `textoDeLaRegla`. No se escriben a mano en ningún texto.
-- Desde el ajuste de octubre de 2026: certificado UPME $494.000 + IVA (tarifa fija). Gestión del IVA: $606.000 contratada junto al certificado y $796.000 por separado, + IVA, para vehículos de hasta $200M (valor sin IVA); por encima, la regla por tramos de la tarifa. En gas natural, $880.000 + IVA hasta $150M y por tramos encima.
+- Desde el ajuste de octubre de 2026: certificado UPME $494.000 + IVA (tarifa fija). Gestión del IVA: $606.000 contratada junto al certificado y $796.000 por separado, + IVA, para vehículos de hasta $200M (valor sin IVA); por encima, la regla por tramos de la tarifa. Desde el 16-dic-2026 a las 00:00 (tarifa `iva-dic-2026`, fin del experimento de precio), la gestión del IVA por separado (suelto y post-UPME) es de $696.000 + IVA hasta $200M; el resto no cambia. En gas natural, $880.000 + IVA hasta $150M y por tramos encima.
 - Hasta el ajuste (tarifa de agosto de 2026): $599.990, $499.990 y $599.990, con el 0,25% y el 0,3% por encima de $200M.
 
 ### Tiempos del Proceso

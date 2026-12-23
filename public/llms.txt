@@ -2,11 +2,11 @@
 
 > CertiVeh es una plataforma colombiana que tramita ante la UPME (Unidad de Planeación Minero Energética) el certificado que habilita los beneficios tributarios de los vehículos eléctricos e híbridos (Ley 1715 de 2014, Ley 2099 de 2021 y Resolución UPME 563 de 2026), y arma el expediente para pedir la devolución del IVA ante la DIAN. Opera en toda Colombia, en línea, desde https://portal.certiveh.co.
 
-Información vigente a noviembre de 2026 (última revisión: 25 de noviembre de 2026). CertiVeh es una marca de CERTIVEH S.A.S., NIT 902051875-8, con domicilio en Medellín (Antioquia), fundada en 2025. Contacto: contacto@certiveh.co.
+Información vigente a diciembre de 2026 (última revisión: 21 de diciembre de 2026). CertiVeh es una marca de CERTIVEH S.A.S., NIT 902051875-8, con domicilio en Medellín (Antioquia), fundada en 2025. Contacto: contacto@certiveh.co.
 
 ## Qué hace CertiVeh
 
-CertiVeh presta dos servicios, que se contratan juntos o por separado:
+CertiVeh presta dos servicios. Recibe solicitudes del certificado UPME con la factura de compra ya emitida y, mientras la ventana de la UPME está cerrada, las radica desde el 1 de febrero de 2027, cuando reabre. Verifica la fecha de la factura del vehículo: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate. Los dos servicios:
 
 1. **Certificado UPME.** CertiVeh prepara la solicitud y la radica ante la UPME en nombre del cliente: la radicación la hace un agente de software en el portal de la UPME. Después hace el seguimiento, prepara la respuesta si la UPME pide información adicional y avisa al cliente por WhatsApp y correo en cada etapa. El certificado es el requisito previo de los beneficios tributarios.
 2. **Devolución de IVA (5% del valor del vehículo).** Con el certificado UPME, CertiVeh arma y revisa el expediente para pedir la devolución ante la DIAN: diligencia el Formulario 010, prepara la declaración juramentada de IVA, el poder de los copropietarios cuando la factura tiene varios compradores y un instructivo, y pide la cita ante la DIAN si la seccional del RUT del cliente la exige. El cliente firma en línea el Formulario 010 y la declaración juramentada, y reenvía desde el correo inscrito en su RUT el correo de radicación que CertiVeh le deja preparado.
@@ -22,24 +22,33 @@ Pueden usarlo personas naturales, independientes y empresas. El certificado va a
 
 ## Beneficios tributarios que habilita el certificado UPME
 
-- **Devolución de IVA (5% del valor del vehículo)** (artículo 12 de la Ley 1715 de 2014). El valor del vehículo es el precio de lista sin IVA, antes de impuestos y descuentos. Aplica a vehículos eléctricos e híbridos, no a los híbridos ligeros. Si el certificado se obtiene antes de que el concesionario facture, el comprador puede pedir que la factura salga sin IVA (Concepto DIAN 2242 de 2026); el certificado vale para ese vehículo, ese año y ese concesionario, y la factura no debe superar el valor de la cotización.
+- **Devolución de IVA (5% del valor del vehículo)** (artículo 12 de la Ley 1715 de 2014). El valor del vehículo es la base gravable de la factura: el valor antes de impuestos (IVA, impoconsumo) y ya con los descuentos que trae la factura, normalmente su «Subtotal» o «Base gravable». No es el precio de lista antes del descuento ni el total a pagar. Aplica a vehículos eléctricos e híbridos, no a los híbridos ligeros. Si el certificado se obtiene antes de que el concesionario facture, el comprador puede pedir que la factura salga sin IVA (Concepto DIAN 2242 de 2026); el certificado vale para ese vehículo, ese año y ese concesionario, y la factura no debe superar el valor certificado. Es la regla general: hoy CertiVeh solo recibe solicitudes con la factura ya emitida, y la Ley de Rescate, aprobada y pendiente de sanción, quitaría la exclusión a los vehículos livianos de uso particular facturados desde su entrada en vigor.
 - **Deducción en renta del 50%** del valor de la inversión, en un periodo de hasta 15 años contados desde el año gravable siguiente a la entrada en operación del vehículo (artículo 11 de la Ley 1715 de 2014). Aplica a quien declara renta. En personas naturales está sujeta al límite del numeral 3 del artículo 336 del Estatuto Tributario (Concepto DIAN 017277 de 2025).
 - **Arancel del 0%** en importación directa (artículo 13 de la Ley 1715 de 2014).
 - **Depreciación acelerada** para independientes y empresas, a una tasa de hasta el 33,33% anual, es decir, en 3 años (artículo 14 de la Ley 1715 de 2014).
 
 La devolución del IVA también aplica a personas naturales que compran para uso personal (Concepto DIAN 013853 del 5 de septiembre de 2025, que reconsideró el 012101 de agosto de 2025).
 
+## Ley de Rescate (estado al 21 de diciembre de 2026)
+
+- El 21 de diciembre de 2026 las plenarias del Congreso aprobaron la conciliación de la Ley de Rescate Económico. Está pendiente de sanción presidencial y de promulgación.
+- Su artículo 60, que aún no rige, dice que los beneficios de los artículos 11 y 12 de la Ley 1715 de 2014 (la deducción en renta y la exclusión del IVA, de donde sale la devolución) no serán aplicables a los vehículos eléctricos o híbridos livianos de uso particular. El artículo tuvo los números 66, 70 y 69 en los textos anteriores del proyecto.
+- La ley rige desde su promulgación (artículo 166), salvo disposiciones particulares; el artículo 60 no tiene una fecha propia. El IVA del 19 % para los vehículos de las partidas 87.02 a 87.07 aplica desde el 1 de enero de 2028 (artículo 166, numeral 4, literal b), con dos salvedades del artículo 40: los vehículos eléctricos e híbridos de transporte público de pasajeros y de mercancías siguen en el 5 %, y únicamente durante 2028 los eléctricos puros de hasta 1.440 UVT también pagan el 5 %.
+- Las leyes tributarias no son retroactivas (artículo 363 de la Constitución). Un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN del 18 de diciembre de 2026, a una contribuyente que ya tiene su certificado UPME, dice que quien compró su vehículo bajo la ley vigente conserva su derecho y tiene 5 años desde la factura para pedir la devolución.
+- La frontera es la fecha en que la ley entre en vigor, no una fecha fija como el 1 de enero. CertiVeh verifica la fecha de la factura: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación.
+
 ## Ventana y plazos de la UPME
 
 - La Resolución UPME 563 de 2026, expedida el 5 de agosto de 2026, es la norma vigente del trámite. Derogó, entre otras, las Resoluciones UPME 135 de 2025 y 400 de 2026.
 - La UPME recibe solicitudes de forma continua del 1 de febrero al 15 de diciembre de cada año (numeral 6.1). Ya no hay ciclos de recepción. Lo que se radique fuera de esa ventana se entiende como no presentado.
+- CertiVeh recibe solicitudes del certificado también con la ventana cerrada y las radica cuando reabre: las de diciembre de 2026 y enero de 2027, desde el 1 de febrero de 2027.
 - Dentro de la ventana, CertiVeh radica cuando los documentos del cliente están completos.
 - Desde la radicación, la UPME tiene hasta 30 días hábiles para resolver (numeral 6.3.1). Si hace un requerimiento, el plazo se suspende hasta que se responde, y al reanudarse quedan hasta 10 días hábiles adicionales.
 
 ## Cómo funciona el certificado UPME
 
 1. El cliente sube en https://portal.certiveh.co su cédula y la factura de compra. CertiVeh busca la placa en el RUNT con el VIN de la factura; la tarjeta de propiedad solo se pide si no se logra comprobar el vehículo. Una persona natural aporta también su RUT, que puede subir después de pagar, pero sin él no se radica. Una empresa aporta el certificado de cámara de comercio (de máximo 30 días) y el documento del representante legal; su RUT solo se pide para la devolución del IVA.
-2. Si el concesionario aún no ha facturado, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato de leasing firmado).
+2. CertiVeh solo recibe solicitudes con la factura de compra ya emitida: con la cotización del concesionario, por ahora no.
 3. El cliente revisa los datos leídos de sus documentos y paga una vez.
 4. CertiVeh radica la solicitud ante la UPME dentro de la ventana del 1 de febrero al 15 de diciembre, hace el seguimiento y avisa al cliente cuando el certificado está listo para descargar.
 
@@ -53,7 +62,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 
 ## Vehículos a gas natural (GNV) y otros activos
 
-- **Vehículos a gas natural vehicular (GNV), como camiones:** CertiVeh tramita el certificado UPME y también arma el expediente para pedir la devolución del IVA. En estos vehículos la tasa del IVA es del 19%, no del 5%. La devolución del IVA de un vehículo a gas no se contrata en el portal: se coordina con el equipo de CertiVeh en contacto@certiveh.co.
+- **Vehículos a gas natural vehicular (GNV): camiones, tractocamiones, volquetas, buses y microbuses.** CertiVeh tramita el certificado UPME. La gestión de la devolución del IVA no se presta para vehículos a gas natural: el servicio es solo para vehículos eléctricos e híbridos.
 - **Cargadores, energía solar y otros proyectos de gestión eficiente de la energía o de fuentes no convencionales:** CertiVeh tramita el certificado UPME. Más información en https://certiveh.co/otros-activos/.
 
 ## Preguntas frecuentes
@@ -62,19 +71,21 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 
 **¿Qué vehículos califican?** Vehículos eléctricos e híbridos nuevos y, para el certificado UPME, también los de gas natural vehicular. No califican los híbridos ligeros ni los vehículos usados. El directorio de CertiVeh lista 498 modelos de 62 marcas certificados por la UPME.
 
-**¿Cuándo se puede radicar?** Del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026, numeral 6.1). Lo que se presente fuera de esa ventana se entiende como no presentado.
+**¿Cuándo se puede radicar?** Del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026, numeral 6.1). Lo que se presente fuera de esa ventana se entiende como no presentado. CertiVeh recibe solicitudes del certificado aunque la ventana esté cerrada y las radica cuando reabre, desde el 1 de febrero de 2027.
+
+**¿Qué cambia con la Ley de Rescate?** Al 21 de diciembre de 2026 la ley está aprobada por el Congreso y pendiente de sanción y promulgación. Su artículo 60 quitaría la deducción en renta y la exclusión del IVA a los vehículos eléctricos e híbridos livianos de uso particular desde que la ley entre en vigor. Quien compró antes conserva su derecho (artículo 363 de la Constitución). CertiVeh verifica la fecha de la factura: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación de la ley.
 
 **¿Cuánto tarda la UPME?** Hasta 30 días hábiles desde la radicación (numeral 6.3.1). Un requerimiento de la UPME suspende ese plazo hasta que se responde.
 
 **¿CertiVeh radica la devolución del IVA ante la DIAN?** No. CertiVeh arma el expediente y pide la cita si la seccional la exige; el cliente firma en línea y reenvía el correo de radicación desde el correo de su RUT.
 
-**¿Cuánto IVA se devuelve?** En vehículos eléctricos e híbridos, Devolución de IVA (5% del valor del vehículo), calculado sobre el precio de lista sin IVA. En vehículos a gas natural la tasa del IVA es otra, del 19%.
+**¿Cuánto IVA se devuelve?** En vehículos eléctricos e híbridos, Devolución de IVA (5% del valor del vehículo): el IVA pagado sobre la base gravable de la factura, antes de impuestos y ya con los descuentos. CertiVeh no gestiona la devolución del IVA de los vehículos a gas natural.
 
 **¿Hasta cuándo se puede pedir la devolución del IVA?** Hasta 5 años desde la fecha de la factura de compra (artículo 2536 del Código Civil, Concepto DIAN 673 de 2026).
 
 **¿Hay que conservar el vehículo?** Para la devolución del IVA, ninguna norma lo exige. En la deducción en renta, si el vehículo se vende antes de terminar su periodo de depreciación, lo deducido se reversa (Decreto 1625 de 2016, artículo 1.2.1.18.76).
 
-**¿Qué pasa si la UPME rechaza la solicitud?** Si el rechazo se debe a un error de CertiVeh, CertiVeh lo corrige y radica de nuevo sin costo. Si se debe a información incorrecta del cliente, la nueva solicitud se cobra según las condiciones vigentes y el valor se informa antes de cobrar. Si se pidió con la cotización del concesionario y la UPME la niega, se radica de nuevo sin costo.
+**¿Qué pasa si la UPME rechaza la solicitud?** Si el rechazo se debe a un error de CertiVeh, CertiVeh lo corrige y radica de nuevo sin costo. Si se debe a información incorrecta del cliente, la nueva solicitud se cobra según las condiciones vigentes y el valor se informa antes de cobrar.
 
 **¿Se puede tramitar a nombre de otra persona o de una empresa?** Sí. Una cuenta puede registrar varios titulares, personas naturales o empresas. Cada trámite va a nombre de quien compra el vehículo, o del locatario si es con leasing.
 
@@ -112,6 +123,7 @@ Cada página calcula los beneficios tributarios de ese modelo.
 
 ## Guías
 
+- [Ley de Rescate aprobada: qué pasa con el beneficio de tu carro eléctrico o híbrido](https://certiveh.co/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos/): el artículo 60, desde cuándo rige y qué pasa si compraste antes (21-dic-2026).
 - [Qué es el certificado UPME](https://certiveh.co/blog/que-es-certificado-upme-vehiculo-electrico-colombia/): para qué sirve y qué beneficios habilita.
 - [Certificación UPME: proceso, documentos y plazos](https://certiveh.co/blog/certificacion-upme-proceso-documentos-plazos/): el trámite según la Resolución UPME 563 de 2026.
 - [Ventana UPME 2026: cierra el 15 de diciembre](https://certiveh.co/blog/cierre-ventana-upme-15-diciembre-2026/): qué pasa con las solicitudes al cierre de la ventana de 2026.
@@ -119,7 +131,7 @@ Cada página calcula los beneficios tributarios de ese modelo.
 - [Devolución del IVA en vehículos eléctricos e híbridos](https://certiveh.co/blog/devolucion-iva-vehiculos-electricos-hibridos-colombia/): cómo funciona.
 - [Cómo recuperar el IVA paso a paso](https://certiveh.co/blog/como-recuperar-iva-carro-electrico-paso-a-paso/): documentos y radicación ante la DIAN.
 - [Cita en la DIAN para la devolución del IVA](https://certiveh.co/blog/cita-dian-devolucion-iva-carro-electrico-hibrido/): qué seccionales la exigen y cómo se atiende.
-- [Certificado UPME antes de comprar](https://certiveh.co/blog/certificado-upme-antes-de-comprar-factura-sin-iva/): cómo pedir la factura sin IVA.
+- [Certificado UPME antes de comprar](https://certiveh.co/blog/certificado-upme-antes-de-comprar-factura-sin-iva/): cómo funciona la factura sin IVA (CertiVeh, por ahora, solo recibe solicitudes con la factura ya emitida).
 - [Deducción del 50% en renta](https://certiveh.co/blog/deduccion-renta-vehiculo-electrico-hibrido-colombia/): cómo funciona y qué errores evitar.
 - [Cuánto se ahorra en impuestos](https://certiveh.co/blog/cuanto-ahorro-impuestos-vehiculo-electrico-colombia/): ejemplos con cifras.
 - [Beneficios después de comprar](https://certiveh.co/blog/beneficios-tributarios-vehiculo-electrico-despues-de-comprar/): si ya compró el vehículo y no reclamó los beneficios.
@@ -138,8 +150,8 @@ Cada página calcula los beneficios tributarios de ese modelo.
 
 ## Optional
 
-- [Artículo 66 de la Ley de Rescate](https://certiveh.co/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos/): la ponencia quitaría la exclusión del IVA y la deducción en renta de la Ley 1715 a los carros eléctricos e híbridos livianos de uso particular (proyecto en trámite).
-- [Ley de Rescate: el texto radicado y el IVA de los carros eléctricos](https://certiveh.co/blog/ley-de-rescate-iva-carros-electricos-hibridos-ley-1715/): lo que proponía el texto radicado y lo que cambió la ponencia del 2 de diciembre (proyecto en trámite).
+- [Artículo 69 de la Ley de Rescate](https://certiveh.co/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos/): antecedente. El artículo en la ponencia para segundo debate (14-dic-2026); en el texto aprobado es el artículo 60.
+- [Ley de Rescate: el texto radicado y el IVA de los carros eléctricos](https://certiveh.co/blog/ley-de-rescate-iva-carros-electricos-hibridos-ley-1715/): antecedente: lo que proponía el texto radicado y lo que cambió la ponencia del 2 de diciembre.
 - [Vehículos eléctricos e híbridos elegibles en 2026](https://certiveh.co/blog/vehiculos-electricos-hibridos-elegibles-beneficios-tributarios-2026/)
 - [Resolución UPME 400 de 2026](https://certiveh.co/blog/resolucion-upme-400-2026-ventana-continua-certificado/): antecedente histórico. La 400 eliminó los ciclos y hoy está derogada por la Resolución UPME 563 de 2026.
 - [Programa de aliados](https://certiveh.co/aliados/): para concesionarios y empresas que refieren clientes.

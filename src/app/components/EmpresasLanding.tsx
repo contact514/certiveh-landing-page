@@ -617,7 +617,7 @@ function FAQ() {
     { q: "¿El certificado vence?", a: "No. Según la Resolución UPME 563 de 2026 (artículo 9), los certificados de la UPME no tienen fecha de vencimiento, incluidos los expedidos bajo las Resoluciones 319 de 2022 y 135 de 2025. Pueden modificarse (por ejemplo, para cambiar o incluir la subpartida arancelaria, o los roles de importador, proveedor o financiador) dentro de los 2 años siguientes a su ejecutoria (artículo 7). El certificado de un vehículo eléctrico o híbrido no se modifica: se presenta una solicitud nueva." },
     { q: "¿Aplica si la inversión se hizo con leasing?", a: "Sí. El Decreto 895 de 2022 contempla expresamente las inversiones realizadas mediante leasing financiero (art. 1.2.1.18.72). Esto es especialmente relevante para flotas de vehículos y equipos de alto valor." },
     { q: "¿Puedo combinar la deducción de renta con la depreciación acelerada?", a: "Sí. La norma establece que tomar ambos beneficios no se considera concurrencia de beneficios (Decreto 895 de 2022). Cada caso debe validarse con asesoría tributaria." },
-    { q: "¿Qué pasa con el IVA que ya pagué?", a: "Con el certificado UPME puede pedirse la devolución del IVA ante la DIAN, con el certificado como soporte. En los vehículos a gas natural (GNV), como camiones, CertiVeh también arma el expediente para pedirla; en ellos la tasa del IVA es del 19%. Ese servicio no se contrata en el portal: se coordina con el equipo en contacto@certiveh.co. En cargadores, energía solar y otros proyectos, el trámite del IVA lo adelanta el contribuyente. En todos los casos, la solicitud a la DIAN la envía el contribuyente desde el correo inscrito en su RUT." },
+    { q: "¿Qué pasa con el IVA que ya pagué?", a: "Con el certificado UPME puede pedirse la devolución del IVA ante la DIAN, con el certificado como soporte. En los vehículos a gas natural (GNV), donde la tasa del IVA es del 19%, CertiVeh no presta la gestión de la devolución: ese trámite lo adelanta el contribuyente, como en cargadores, energía solar y otros proyectos. En todos los casos, la solicitud a la DIAN la envía el contribuyente desde el correo inscrito en su RUT." },
   ];
   return (
     <section id="faq" aria-label="Preguntas frecuentes" className="oa-sec">
@@ -704,7 +704,7 @@ function WhatsAppFAB() {
 export default function EmpresasLanding({ tarifaDelBuild, instanteDelBuild }: { tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
-  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el 1-ene-2027).
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (la reapertura de la recepción, 2026-12-22 00:00 COT).
   const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   useEntradas();
   return (

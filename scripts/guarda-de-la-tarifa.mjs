@@ -27,7 +27,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const COPIA = join(RAIZ, 'src/lib/tipos-de-activo.ts');
 
 /** La huella de las cinco copias. La reescribe el script de la vigencia del portal; nunca a mano. */
-export const SHA_TIPOS_DE_ACTIVO = '48345060460928081ae2773a29f56c9c93247c458a77754d0ffa3dee413a8c5b';
+export const SHA_TIPOS_DE_ACTIVO = 'a846802aaad0fe6a54fa3f633feb783d930e0464666927baab41d75f92dce147';
 
 const sha = (texto) => createHash('sha256').update(texto).digest('hex');
 

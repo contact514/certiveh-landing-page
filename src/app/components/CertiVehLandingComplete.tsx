@@ -2,8 +2,10 @@ import { useState, useEffect, useCallback, useRef, createContext, useContext } f
 import { Navbar } from "./Navbar";
 import { SiteFooter } from "./SiteFooter";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Banknote, Calendar, Check, CheckCircle2, ChevronDown, Copy, Download, ExternalLink, FileText, Gift, HelpCircle, Info, Receipt, Users } from "lucide-react";
+import { ArrowRight, Banknote, Calendar, Check, CheckCircle2, ChevronDown, Copy, Download, ExternalLink, FileText, Gift, HelpCircle, Info, Users } from "lucide-react";
 import { cotizacionDeLaHome, preciosDesde } from '@/lib/precios-de-la-landing.ts';
+import { ANIO_ANTES_DE_MONTAR, LA_FACTURA, anioQueReabre, estadoVentanaUpme, recibimos } from '@/lib/la-ventana-upme.ts';
+import { ENLACE_DE_LA_LEY_DE_RESCATE } from '@/lib/el-cierre-de-la-upme.ts';
 import { InstanteDeLaTasaDeLaIsla, TarifaDeLaIsla, useInstanteDeLaTasa, useInstanteDeLaTasaDeLaIsla, useTarifa, useTarifaDeLaIsla } from './la-tarifa-de-la-isla.ts';
 import { VIGENTE_DESDE, laVigenciaEstaPendiente } from '@/lib/vigencia-de-los-codigos.ts';
 import { CSS_CALC, CSS_CALC_MOVIL, CSS_RIEL, CSS_RIEL_MOVIL, CSS_UI } from './piezas-de-la-marca.ts';
@@ -195,9 +197,22 @@ ${CSS_CALC}
   .svc-col.dark .kick, .svc-col.dark .per { color: var(--cv-field-soft); }
   .svc-col.dark .price { color: var(--cv-mint); }
   .svc-col .d { margin-top: 22px; max-width: 46ch; }
-  .svc-col ul { list-style: none; margin: 18px 0 30px; display: grid; gap: 8px; font-size: 1rem; }
+  .svc-col ul { list-style: none; margin: 12px 0 30px; display: grid; gap: 8px; align-content: start; font-size: 1rem; }
+  /* «Para quién» e «Incluye»: el rótulo de cada lista, en la letra del «Servicio 1/2» (.kick). */
+  .svc-col .svc-k { margin-top: 26px; font-size: var(--cv-small); font-weight: 600; color: var(--cv-soft); }
+  .svc-col.dark .svc-k { color: var(--cv-field-soft); }
+  .svc-col ul.svc-aplica { margin-bottom: 0; }
   .svc-col.dark .cv-sq::before { background: var(--cv-mint); }
   .svc-col .cv-btn { margin-top: auto; }
+  /* 22-dic-2026: las partes de las dos tarjetas comparten fila (subgrid): con «Para quién» e «Incluye», una descripción o una
+     lista más larga en una sola tarjeta desalineaba los rótulos de la otra (28 px a 1024). Las 9 partes: cabecera, precio, nota,
+     descripción, rótulo, lista, rótulo, lista y botón. Solo con las dos columnas (desde 901 px); apiladas, o sin subgrid, cada tarjeta
+     queda como antes. */
+  @supports (grid-template-rows: subgrid) { @media (min-width: 901px) {
+    .svc-col { display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+    .svc-col .cv-btn { margin-top: 0; align-self: end; justify-self: stretch; }
+    .svc-col .price { align-self: end; } /* si «Desde $606.000» parte en dos renglones, la cifra corta sigue pegada a su nota */
+  } }
 
 ${CSS_RIEL}
 ${CSS_UI}
@@ -254,10 +269,8 @@ ${CSS_UI}
   @media (min-width: 901px) and (max-height: 1049px) { .flow-panel .tc-iva-paso .tc-rail-x { display: none; } }
   @media (min-width: 901px) and (max-height: 800px) { #como-funciona .flow-sticky { top: 84px; } }
   @media (min-width: 901px) and (max-height: 650px) { #como-funciona .flow-sticky { top: 72px; padding-block: 8px; } }
-  /* Las piezas de los pasos 1 y 2 son más altas que el panel en pantallas bajas. Ahí el panel enseña un tramo CONTIGUO de la
-     misma pantalla, el que se ve en el portal al desplazar, nunca una composición: en el paso 1, la factura y la placa, sin la
-     pregunta de arriba (≤ 800 px de alto); en el paso 2, desde «Tipo de propulsión» (< 1050 px) o desde «Propietario registrado» (≤ 760 px). */
-  @media (min-width: 901px) and (max-height: 800px) { .flow-panel .pp-q { display: none; } }
+  /* La pieza del paso 2 es más alta que el panel en pantallas bajas. Ahí el panel enseña un tramo CONTIGUO de la
+     misma pantalla, el que se ve en el portal al desplazar, nunca una composición: desde «Tipo de propulsión» (< 1050 px) o desde «Propietario registrado» (≤ 760 px). */
   @media (min-width: 901px) and (max-height: 1049px) { .flow-panel .pp-f-marca, .flow-panel .pp-f-linea { display: none; } }
   @media (min-width: 901px) and (max-height: 760px) { .flow-panel .pp-f-prop, .flow-panel .pp-b-dueno > .pp-sep { display: none; } }
   @container tc (max-width: 511px) {
@@ -311,17 +324,6 @@ ${CSS_UI}
   .pp-doc-cambiar { font-size: 13px; font-weight: 600; color: var(--pp-muted); }
   /* PreguntaDelPaso dentro de la pieza (en el portal, dentro de .cv-pieza, sin caja propia): el icono en su hueco de 32 px, el
      título de bloque (15/600) y las opciones con su borde; la elegida con el borde y el tinte del color principal. */
-  .pp-q { display: flex; flex-direction: column; gap: 12px; }
-  .pp-q-h { display: flex; align-items: center; gap: 10px; }
-  .pp-q-i { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; color: #047857; }
-  .pp-q-t { font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -0.03em; margin: 0; }
-  .pp-q-ops { display: flex; flex-direction: column; gap: 8px; margin-left: 42px; }
-  .pp-q-op { border: 1px solid var(--pp-border); border-radius: 6px; padding: 12px; } /* taste-skill-ignore: opción de la pregunta del portal (data-ui) */
-  .pp-q-op.on { border-color: #047857; background: rgba(4,120,87,.05); }
-  .pp-q-l { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 20px; font-weight: 600; }
-  .pp-radio { width: 16px; height: 16px; flex: none; margin-top: 2px; border-radius: 50%; border: 1px solid #767676; background: #fff; } /* taste-skill-ignore: el radio nativo del portal (data-ui) */
-  .pp-q-op.on .pp-radio { border-color: #047857; background: #047857; box-shadow: inset 0 0 0 3px #fff; } /* taste-skill-ignore: el punto del radio marcado (data-ui) */
-  .pp-q-a { font-size: 13px; line-height: 1.45; color: var(--pp-muted); margin: 4px 0 0 28px; }
   /* «Placa del vehículo» encontrada (TarjetaConPlaca): la placa bajo el título, el aviso en verde con «Cambiar la placa» y la tarjeta como opción. */
   .pp-placa { margin: 6px 0 0; line-height: 1; }
   .pp-placa .plate { font-size: 13px; line-height: 1.35; letter-spacing: 0.04em; }
@@ -628,30 +630,11 @@ function Ticker() {
 // La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año; las que llegan
 // fuera de ese plazo «se entienden como no presentadas». Regla de CertiVeh (9-dic-2026): lo que entre pagado y completo
 // antes del 15 de diciembre a las 00:00 (el lunes 14 a las 11:59 p. m.) entra en la radicación de ese año. Por eso la cuenta
-// regresiva va contra las 00:00 del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de ese día). Desde ahí NO hay
-// cuenta ni «radicamos de nuevo en»: solo el hecho (cerrada, hasta nuevo aviso: ni «hasta el 1 de febrero») y que la Devolución de IVA sigue.
+// regresiva va contra las 00:00 del 15 de diciembre (nuestro corte; la UPME recibe hasta el final de ese día). Con la ventana cerrada
+// no hay cuenta: recibimos la solicitud y la radicamos cuando reabre (21-dic-2026).
 //
-// ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año,
-// 11, 15)` un visitante en Madrid veía cerrar la ventana seis horas antes que la UPME. Colombia
-// no tiene horario de verano, así que es UTC-5 todo el año y basta con un desfase fijo.
-const DESFASE_BOGOTA_MS = 5 * 3_600_000;
-
-// 🔴 Cuándo vuelve CertiVeh a recibir trámites del certificado UPME (A1 de la auditoría, 10-dic-2026). `null` = HASTA NUEVO AVISO: desde
-// el corte de 2026 la sección se dice cerrada SIN FIN, también el 1 de febrero y después (que la UPME reabra no significa que CertiVeh
-// reciba). DUEÑO: el equipo; al reabrir, aquí la fecha ISO (como `REAPERTURA_DE_CERTIVEH` del portal, `la-ventana-upme-en-el-portal.ts`),
-// la fila del robot, y publicar. La landing no lee la base: esta constante es su única fuente.
-const REAPERTURA_DE_CERTIVEH: string | null = null;
-const CORTE_DE_2026_MS = Date.UTC(2026, 11, 15, 0) + DESFASE_BOGOTA_MS;
-
-function estadoVentanaUpme(ahoraMs: number) {
-  const anio = new Date(ahoraMs - DESFASE_BOGOTA_MS).getUTCFullYear();
-  const abre = Date.UTC(anio, 1, 1) + DESFASE_BOGOTA_MS;    // 1 de febrero, 00:00 en Bogotá
-  const corte = Date.UTC(anio, 11, 15, 0) + DESFASE_BOGOTA_MS; // 15 de diciembre, 00:00 en Bogotá: nuestro corte (el lunes 14 a las 11:59 p. m.)
-  const hastaNuevoAviso = ahoraMs >= CORTE_DE_2026_MS && (REAPERTURA_DE_CERTIVEH === null || ahoraMs < Date.parse(REAPERTURA_DE_CERTIVEH));
-  if (!hastaNuevoAviso && ahoraMs >= abre && ahoraMs < corte) return { abierta: true, objetivo: corte };
-  const reabre = ahoraMs < abre ? abre : Date.UTC(anio + 1, 1, 1) + DESFASE_BOGOTA_MS;
-  return { abierta: false, objetivo: reabre };
-}
+// Las fechas, el estado de la ventana y las frases de la recepción viven en `src/lib/la-ventana-upme.ts` (los tests las ejecutan).
+const AL_PORTAL = "Empezar mi trámite ahora";
 
 function VentanaUPME() {
   const portalUrl = usePortalUrl();
@@ -659,7 +642,7 @@ function VentanaUPME() {
   // ⚠️ **`null` hasta montar, a propósito.** La landing se prerenderiza en el build: con la
   // hora del servidor en el HTML, cada visita hidrataría una cuenta distinta de la que el
   // navegador calcula (y un despliegue de noviembre seguiría diciendo «abierta» en enero).
-  // Antes de montar se pinta el texto que es cierto todo el año y los dígitos en «--».
+  // Antes de montar, ver la nota de `abierta`, más abajo.
   const [ahora, setAhora] = useState<number | null>(null);
   useEffect(() => {
     setAhora(Date.now());
@@ -676,19 +659,22 @@ function VentanaUPME() {
     { val: resta === null ? null : Math.floor((resta % 60_000) / 1000), label: "Seg" },
   ];
   const pad = (n: number | null) => (n === null ? "--" : String(n).padStart(2, "0")); // taste-skill-ignore: dígitos de un reloj
-  const cerrada = estado?.abierta === false;
+  // Antes de montar (prerender y sin JavaScript) se pinta lo de la ventana cerrada con 2027: el build es de antes del 1 de febrero
+  // de 2027 y, si alguien lo ve después, el reloj lo corrige al montar. El botón es el mismo en los dos estados.
+  const abierta = estado?.abierta === true;
+  const anioDeLaReapertura = ahora === null ? ANIO_ANTES_DE_MONTAR : anioQueReabre(ahora) ?? ANIO_ANTES_DE_MONTAR;
   return (
     <section id="ventana-upme" className="win" aria-labelledby="ventana-upme-titulo">
       <div className="h-wrap">
         <h2 id="ventana-upme-titulo" className="h-h2 cv-sec-title">
-          {cerrada ? <>Ventana de la UPME cerrada</> : <>La UPME recibe solicitudes hasta el 15 de diciembre</>}
+          {abierta ? <>La UPME recibe solicitudes hasta el 15 de diciembre</> : <>La UPME reabre el 1 de febrero de {anioDeLaReapertura}</>}
         </h2>
         <p className="s cv-sec-intro">
-          {cerrada
-            ? "No se puede empezar un trámite del certificado UPME; te avisaremos cuando volvamos a recibir solicitudes. La Devolución de IVA (5% del valor del vehículo) sigue disponible."
-            : "Si tu trámite está pagado y completo antes del lunes 14 de diciembre a las 11:59\u00a0p.\u00a0m., entra en la radicación de este año. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."}
+          {abierta
+            ? "Si tu trámite está pagado y completo antes del 14 de diciembre a las 11:59\u00a0p.\u00a0m., entra en la radicación de este año. Tú subes tus documentos y nosotros radicamos tu solicitud ante la UPME."
+            : `${recibimos(anioDeLaReapertura)} ${LA_FACTURA}`}
         </p>
-        {!cerrada && (
+        {abierta && (
           <>
             <p className="clock-k">Para radicar este año quedan</p>
             <div className="clock" role="timer" aria-label="Tiempo que queda para radicar este año">
@@ -700,10 +686,12 @@ function VentanaUPME() {
         )}
         <div className="acts">
           <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">
-            {cerrada ? "Pedir mi Devolución de IVA" : "Empezar mi trámite ahora"} <Arr />
+            {AL_PORTAL} <Arr />
           </a>
           <span className="fine">Resolución UPME 563 de 2026 · Hora de Colombia</span>
-          {!cerrada && <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>}
+          {abierta
+            ? <a className="link" href="/blog/cierre-ventana-upme-15-diciembre-2026">Qué pasa si no alcanzas a radicar</a>
+            : <a className="link" href={ENLACE_DE_LA_LEY_DE_RESCATE}>Qué cambia con la Ley de Rescate</a>}
         </div>
       </div>
     </section>
@@ -764,12 +752,14 @@ function Hero() {
           <h1 className="cv-hero-title">Reclama los beneficios tributarios de tu carro eléctrico o híbrido en Colombia</h1>
           <p className="h-hero-lead">Accede a <span style={{ position: "relative", display: "inline-block" }}><FlipWords words={flipWords} duration={2800}/></span></p>
           <p className="h-hero-sup cv-hero-sub">Tramitamos tu certificado UPME, el documento que desbloquea tus beneficios tributarios, y gestionamos tu devolución de IVA ante la DIAN. Tú subes tus documentos y nosotros preparamos tu solicitud.</p>
+          {/* 21-dic-2026: sin nota. La recepción la dicen la franja de arriba y la sección de la ventana; repetirla aquí era decir lo mismo
+              dos veces en un pantallazo (como se resolvió en la pausa, 289beda). */}
           <div className="h-acts">
             {/* «Calcular mi beneficio» solo lleva a la calculadora: en escritorio ya está al lado y se oculta;
                 en el celular queda debajo de las cifras y el botón ahorra el scroll. Entonces, en escritorio,
                 la acción principal (verde) es empezar el trámite. */}
             <a className="cv-btn cv-btn-a h-solo-movil" href="#calculadora">Calcular mi beneficio <Arr /></a>
-            <a className="cv-btn cv-btn-w h-empezar" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+            <a className="cv-btn cv-btn-w h-empezar" href={portalUrl} target="_blank" rel="noopener noreferrer">{AL_PORTAL} <Arr /></a>
           </div>
           <dl className="h-figs">
             {[
@@ -899,6 +889,10 @@ function Servicios() {
       desc: "Gestionamos todo el trámite por ti: creamos tu cuenta, llenamos formularios y radicamos tu solicitud. Tú solo subes tus documentos.",
       price: desde.pesos.certificado,
       priceNote: "+ IVA + costo trámite UPME",
+      // 22-dic-2026 (Julian): quién SÍ aplica, verdadero y corto. Las reglas: híbridos ligeros y usados fuera (FAQ «¿Qué vehículos
+      // califican?», Términos), sin facturar bloqueado (`upme_sin_facturar`), factura anterior a la Ley de Rescate con un día de margen (22-dic-2026)
+      // (`la_ley_de_rescate_rige_desde`), a nombre de quien compra y, con leasing, del locatario.
+      aplica: ["Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros", "Factura anterior a la Ley de Rescate, con un día de margen", "Persona o empresa; con leasing, el locatario"],
       features: ["Radicamos por ti ante la UPME", "Radicamos modelos no listados", "Respuesta a requerimientos UPME", "Certificado digital descargable", "Desbloquea tus beneficios"],
       accentColor: "var(--emerald-600)",
       iconBg: "rgba(5,150,105,0.1)",
@@ -1005,6 +999,11 @@ function Servicios() {
       // repetía la descripción de la tarjeta («…seguimos tu trámite hasta que la DIAN consigna tu
       // devolución»), así que salió el 20-nov-2026 (un dato, una vez, como la cita). Quien las
       // retoque, que cuente los renglones a 360, 375 y 390 px antes y después, aquí y en el portal.
+      // 22-dic-2026 (Julian): quién SÍ aplica. Pagó el IVA en la factura (con el certificado antes, la factura sale sin IVA y no hay
+      // devolución); la venta se cierra a los 4 años y 11 meses de la factura (`invoice-age.ts` del portal, Términos); la misma
+      // frontera de la Ley de Rescate (por la fecha de emisión de la factura); el certificado bancario de una cuenta a nombre de quien la
+      // pide. Solo eléctricos e híbridos: el IVA no se ofrece para gas natural (Términos).
+      aplica: ["Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura", "Factura anterior a la Ley de Rescate (con un día de margen) y con menos de 4 años y 11 meses", "Persona o empresa, con una cuenta bancaria propia"],
       features: ["Generamos tu expediente", "Correo listo para que lo reenvíes", "Firmas en línea, sin papeleo", "Respuesta a requerimientos DIAN"],
       // ⚠️ **AQUÍ VIVÍA LA NOTA «¿Cómo se radica?», Y SE RETIRÓ EL 9-SEP-2026 (Julian).** Su aviso
       // decía «ESTA NOTA NO SE QUITA», y el motivo era bueno: es la única tarea que la DIAN no
@@ -1022,7 +1021,7 @@ function Servicios() {
       accentColor: "var(--teal-500)",
       iconBg: "rgba(20,184,166,0.1)",
     },
-  ] as Array<{ icon: string; tag: string; title: string; desc: string; price: string; priceNote: string; features: string[]; accentColor: string; iconBg: string }>;
+  ] as Array<{ icon: string; tag: string; title: string; desc: string; price: string; priceNote: string; aplica: string[]; features: string[]; accentColor: string; iconBg: string }>;
   return (
     <section id="servicios" aria-label="Servicios CertiVeh" className="h-sec h-wrap">
       <div className="h-grid"><div className="h-intro rv">
@@ -1036,6 +1035,9 @@ function Servicios() {
             <div className="price">{s.price}</div>
             <p className="per">{s.priceNote}</p>
             <p className="d">{s.desc}</p>
+            <p className="svc-k">Para quién</p>
+            <ul className="svc-aplica">{s.aplica.map(f => <li key={f} className="cv-sq">{f}</li>)}</ul>
+            <p className="svc-k">Incluye</p>
             <ul>{s.features.map(f => <li key={f} className="cv-sq">{f}</li>)}</ul>
             <a className={`cv-btn ${i === 1 ? "cv-btn-w" : "cv-btn-a"}`} href={portalUrl} target="_blank" rel="noopener noreferrer">
               {i === 0 ? "Empezar mi trámite" : "Solicitar devolución de IVA"} <Arr />
@@ -1065,7 +1067,7 @@ function PorQueNoSolo() {
     {
       num: "03", // taste-skill-ignore: clave interna del dato, no se pinta
       title: "El valor debe registrarse antes de impuestos",
-      problema: "El valor en el certificado debe ser antes de impuestos y descuentos. Registrar el total de la factura puede impedir la aplicación de los beneficios.",
+      problema: "El valor en el certificado es el de la factura antes de impuestos y ya con los descuentos (el subtotal o base gravable). Registrar el total de la factura puede impedir la aplicación de los beneficios.",
       solucion: "Validamos todos los valores antes de radicar para que el certificado sea coherente con la DIAN.",
     },
     {
@@ -1185,17 +1187,11 @@ function PiezaDelPaso({ i }: { i: number }) {
   const c = cotizacionDeLaHome(120_000_000, false, tarifa, useInstanteDeLaTasa());
   const pz = (n: number) => formatoDelPortal(n);
   switch (i) {
-    /* Paso 1 con todo encendido (portal integracion/sinfact: lote 2 + V2): la pregunta con «Sí» marcada, la factura ARRIBA y
+    /* 21-dic-2026: sin la pregunta «¿El carro ya fue facturado?»: sin facturar no se reciben solicitudes y el portal quita «No,
+       todavía no». Antes (portal integracion/sinfact: lote 2 + V2): la pregunta con «Sí» marcada, la factura ARRIBA y
        «Placa del vehículo» con la placa que el RUNT dio al VIN de la factura, comprobada; la tarjeta solo como opción. Es el
        estado «encontrada» de `TarjetaConPlaca` (SolicitudStep1), con sus copies tal cual. Sin el RUT, que va debajo. */
     case 0: return (<div className="pp" data-ui>
-      <div className="pp-q">
-        <div className="pp-q-h"><span className="pp-q-i"><Receipt size={16} /></span><p className="pp-q-t">¿El carro ya fue facturado?</p></div>
-        <div className="pp-q-ops">
-          <div className="pp-q-op on"><div className="pp-q-l"><span className="pp-radio" /><span>Sí, ya fue facturado</span></div><p className="pp-q-a">Subes la factura y buscamos la placa con ella.</p></div>
-          <div className="pp-q-op"><div className="pp-q-l"><span className="pp-radio" /><span>No, todavía no</span></div><p className="pp-q-a">Subes la cotización del concesionario. Con el certificado, pide que lo facturen sin IVA.</p></div>
-        </div>
-      </div>
       <DocDelPortal listo titulo="Factura de compra" ayuda="Factura del concesionario. Puede tener varias páginas" />
       <div className="pp-doc">
         <div className="pp-doc-h">
@@ -1221,7 +1217,7 @@ function PiezaDelPaso({ i }: { i: number }) {
         <div className="pp-fld"><div className="pp-lab"><label>Cédula del propietario<span>*</span></label></div><span className="pp-in pp-off">1234567890</span><p className="pp-ayuda">Solo dígitos</p></div>
       </div></div>
       <div className="pp-bloque"><div className="pp-sep" /><p className="pp-sec">Información de compra</p><div className="pp-grid">
-        <div className="pp-fld"><div className="pp-lab"><label>Valor del vehículo sin IVA (COP)<span>*</span><span className="pp-tip"><Info size={14} className="pp-info" /></span></label></div><span className="pp-in">120.000.000</span><p className="pp-ayuda">Valor bruto del vehículo, sin IVA ni otros impuestos o descuentos</p></div>
+        <div className="pp-fld"><div className="pp-lab"><label>Valor del vehículo sin IVA (COP)<span>*</span><span className="pp-tip"><Info size={14} className="pp-info" /></span></label></div><span className="pp-in">120.000.000</span><p className="pp-ayuda">Ya con los descuentos de la factura, sin IVA ni otros impuestos</p></div>
         <div className="pp-fld pp-f-fecha"><div className="pp-lab"><label>Fecha de compra<span>*</span></label></div><span className="pp-in pp-cb">02/10/2026<Calendar size={16} /></span></div>
       </div></div>
       <p className="ej">Datos de ejemplo</p>
@@ -1240,7 +1236,7 @@ function PiezaDelPaso({ i }: { i: number }) {
 
 function ComoFunciona() {
   const steps = [
-    { num: "01", icon: "upload",      title: "Sube tus documentos",    subtitle: "Menos de 3 minutos",       desc: "Tu cédula y la factura: con ella buscamos la placa en el RUNT. Si aún no te facturan, la cotización del concesionario. El RUT puedes subirlo después de pagar.", detail: "Sin formularios manuales. Sin errores de digitación." }, // taste-skill-ignore: clave interna del dato, no se pinta
+    { num: "01", icon: "upload",      title: "Sube tus documentos",    subtitle: "Menos de 3 minutos",       desc: "Tu cédula y la factura: con ella buscamos la placa en el RUNT. El RUT puedes subirlo después de pagar.", detail: "Sin formularios manuales. Sin errores de digitación." }, // taste-skill-ignore: clave interna del dato, no se pinta
     { num: "02", icon: "checkCircle", title: "Revisa y confirma",      subtitle: "30 segundos",              desc: "Revisas los datos que leímos de tus documentos y corriges lo que haga falta.", detail: "Extracción automática de información con IA." }, // taste-skill-ignore: clave interna del dato, no se pinta
     { num: "03", icon: "lock",        title: "Solo pagas una vez",     subtitle: "Sin suscripciones",             desc: "Pagas nuestra tarifa de servicio. El costo del trámite ante la UPME va aparte.", detail: "Paga con tu método favorito. A cuotas con tu tarjeta de crédito, o en 4 sin interés con Bancolombia." }, // taste-skill-ignore: clave interna del dato, no se pinta
     // ⚠️ EL PASO 04 PROMETÍA «todo» Y «Tú no haces nada más», Y CON EL PASO 06 LAS DOS SON FALSAS.
@@ -1412,7 +1408,7 @@ function Calculadora() {
         {calc.costoTotal && calc.total && (
           <p className="per">Por cada <b>$1</b> de costo total, un beneficio estimado de{" "}<em>${(Math.round(calc.total / calc.costoTotal * 10) / 10).toLocaleString("es-CO")}</em> en beneficios.</p>
         )}
-        <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+        <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">{AL_PORTAL} <Arr /></a>
         <p className="note">Si la UPME rechaza, revisamos tu caso · Si el error es nuestro, corregimos sin costo</p>
       </div>
     </section>
@@ -1426,7 +1422,7 @@ function Confianza() {
     { icon: "zap",         title: "Agente automatizado",          desc: "Nuestra tecnología navega el portal UPME por ti, llena todos los formularios y radica la solicitud sin que tengas que hacer nada." },
     { icon: "smartphone",  title: "Actualización en tiempo real", desc: "Seguimiento completo por WhatsApp y email. Sabes exactamente en qué etapa está tu trámite, en todo momento." },
     { icon: "lock",        title: "Tus datos, protegidos",        desc: "Cifrados en tránsito y en reposo. Cumplimos la Ley 1581 de Habeas Data." },
-    { icon: "calendar",    title: "Radicación sin esperas",      desc: "La UPME recibe solicitudes de forma continua, sin ciclos. Radicamos tu trámite en cuanto tus documentos están completos y la UPME recibe solicitudes." },
+    { icon: "calendar",    title: "Radicación sin esperas",      desc: "La UPME recibe solicitudes de forma continua, sin ciclos, del 1 de febrero al 15 de diciembre. Dentro de la ventana, radicamos tu solicitud en cuanto tus documentos están completos." },
     { icon: "shield",      title: "Sin portal gubernamental",     desc: "Tú nunca tienes que entrar a la UPME. Nosotros creamos la cuenta, gestionamos el proceso y resolvemos cualquier imprevisto." },
     // ⚠️ El desglose de costos ajenos («aparte van el trámite ante la UPME y, si das poder, la
     // notaría») se retiró de AQUÍ el 9-sep-2026 por decisión de Julian. NO se ha quedado sin
@@ -1592,7 +1588,7 @@ function WinWin() {
             // 80 r3 (BAJO-7): sin la fecha fijada (solo en un borrador local), lo dice, en vez de «desde el PENDIENTE DE FIJAR».
             ? <strong data-borrador-de-la-vigencia>Borrador: la fecha desde la que rigen estas condiciones está pendiente de fijar.</strong>
             : <>Condiciones vigentes desde el {VIGENTE_DESDE}.</>}</p>
-          <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+          <a className="cv-btn cv-btn-w" href={portalUrl} target="_blank" rel="noopener noreferrer">{AL_PORTAL} <Arr /></a>
         </div>
         <div className="ww-ui rv" aria-hidden="true">
           <div className="ww-mod" data-ui>
@@ -1620,13 +1616,17 @@ function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
   const items = [
     { q: "¿Qué vehículos califican?",               a: "Vehículos eléctricos puros e híbridos nuevos. No aplica para vehículos usados ni para híbridos ligeros. El certificado va a nombre de quien compra el vehículo (con leasing, del locatario)." },
-    { q: "¿Cuándo puedo radicar mi solicitud?",     a: "Solo tienes que entrar a portal.certiveh.co, crear tu cuenta y cargar tu solicitud. La UPME recibe solicitudes de forma continua la mayor parte del año (Resolución UPME 563 de 2026) y la radicamos en cuanto tus documentos están completos. Cuando no estamos recibiendo solicitudes del certificado, lo decimos aquí mismo y te avisamos cuando volvamos a recibirlas; mientras tanto, la Devolución de IVA sigue disponible." },
-    { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Si aún no te facturan, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato firmado). Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
-    // Lote 7 (sin facturar, al encender a todos): la frase del plan §4.16. Lo que depende del concesionario se dice como
-    // instrucción («pide que salga sin IVA», también vale en leasing), nunca como promesa. Duplicada en el JSON-LD de index.astro y exotics.astro.
-    { q: "¿Aún no te facturan el carro, o todavía no tienes placa?", a: "Pide tu certificado igual: con la cotización del concesionario o con la factura. Si aún no te facturan, entrégale el certificado al concesionario antes de que emita la factura y pide que salga sin IVA (Concepto DIAN 2242 de 2026); si lo hace, no necesitas la Devolución de IVA (5% del valor del vehículo). El certificado vale para ese carro, ese año y ese concesionario, y te recomendamos que la factura salga por el mismo valor: puede ser menor, nunca mayor. Si ya te facturaron y no tienes placa, sigue con la factura: la placa te la pedimos después, solo si contratas la Devolución de IVA." },
+    { q: "¿Cuándo puedo radicar mi solicitud?",     a: "Puedes crear tu cuenta en portal.certiveh.co y cargar tu solicitud cuando quieras. La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026): las que recibimos mientras está cerrada las radicamos desde el 1 de febrero de 2027, y con la ventana abierta, en cuanto tus documentos están completos." },
+    // 21-dic-2026 (Julian): la frontera de la factura es la entrada en vigor de la ley (su promulgación, art. 166), nunca «el 1 de
+    // enero». La respuesta va fechada: cuando se sancione y promulgue, cambia. La DIAN es la de un correo de su Seccional de Bogotá,
+    // no un concepto: por eso se cita como «un correo informativo», no como norma. Duplicada en el JSON-LD de index.astro y exotics.astro.
+    { q: "¿Qué cambia con la Ley de Rescate?", a: "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 dejaría sin la Devolución de IVA (5% del valor del vehículo) y sin la deducción en renta de la Ley 1715 de 2014 a los carros eléctricos e híbridos livianos de uso particular, desde que la ley entre en vigor con su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN dice que quien compró con la ley vigente conserva su derecho. Por eso verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la ley." },
+    { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
+    // 21-dic-2026 (Julian): sin facturar NO se reciben solicitudes (con la Ley de Rescate, la factura es la que muestra la fecha de
+    // compra). Nada ofrece la cotización. Duplicada en el JSON-LD de index.astro y exotics.astro.
+    { q: "¿Aún no te facturan el carro, o todavía no tienes placa?", a: "Recibimos solicitudes del certificado UPME solo con la factura de compra: con la cotización del concesionario, por ahora no. Si ya te facturaron y no tienes placa, sigue con la factura: la placa te la pedimos después, solo si contratas la Devolución de IVA (5% del valor del vehículo)." },
     { q: "¿Cuánto toma el proceso completo?",       a: "Desde que subes tus documentos hasta la radicación: menos de 10 minutos de tu parte. Desde la radicación hasta el certificado UPME: la UPME tiene hasta 30 días hábiles para resolver de fondo (Resolución 563 de 2026, numeral 6.3.1). Si hace un requerimiento, ese plazo se suspende hasta que se responde." },
-    { q: "¿Qué pasa si la UPME rechaza mi solicitud?", a: "Si el rechazo se debe a un error de nuestra parte, gestionamos la corrección y volvemos a radicar sin costo adicional. Si se debe a información incorrecta proporcionada por el usuario, gestionamos la corrección contigo y la nueva solicitud se cobra según las condiciones vigentes; te informamos el valor antes de cualquier cobro. Si pediste el certificado con la cotización del concesionario y la UPME niega la solicitud, lo resolvemos contigo y la radicamos de nuevo sin cobrarte nada más." },
+    { q: "¿Qué pasa si la UPME rechaza mi solicitud?", a: "Si el rechazo se debe a un error de nuestra parte, gestionamos la corrección y volvemos a radicar sin costo adicional. Si se debe a información incorrecta proporcionada por el usuario, gestionamos la corrección contigo y la nueva solicitud se cobra según las condiciones vigentes; te informamos el valor antes de cualquier cobro." },
     { q: "¿Funciona para empresas e independientes?", a: "Sí. El servicio está disponible para personas naturales, independientes y empresas. Además, las empresas e independientes tienen un beneficio adicional: depreciación acelerada del vehículo a 3 años, lo que reduce la base gravable más rápido." },
     // ⚠️ La DIAN NEGÓ este beneficio a las personas naturales en el Concepto 012101 del 5-ago-2025
     // y se retractó un mes después en el 013853 del 5-sep-2025. Quien llega diciendo «esto es solo
@@ -1634,7 +1634,7 @@ function FAQ() {
     // los dos: sin la fecha de la reconsideración, el cliente cree que le estamos discutiendo su
     // fuente. Ratificado después en los conceptos 14611/2025, 146/2026, 673/2026 y 3086/2026.
     { q: "¿La devolución del IVA solo aplica a empresas?", a: "No. También aplica a personas naturales que compran para uso personal. La DIAN lo había negado en el Concepto 012101 de agosto de 2025, pero reconsideró esa posición un mes después en el Concepto 013853 del 5 de septiembre de 2025, que es el que está vigente. El Concepto 673 de 2026 incluso previó el caso de quien no lleva contabilidad: puede reemplazar las certificaciones de contador por una declaración juramentada." },
-    { q: "¿Cuánto tiempo tengo para reclamar mis beneficios?", a: "Para la devolución de IVA, tienes hasta 5 años desde la fecha de la factura de compra (artículo 2536 del Código Civil, Concepto DIAN 673 de 2026). Para la deducción en renta, tienes un periodo máximo de 15 años contados a partir del año gravable siguiente a la entrada en operación del vehículo (artículo 11, Ley 1715 de 2014). El certificado UPME puede obtenerse antes o después de la compra." },
+    { q: "¿Cuánto tiempo tengo para reclamar mis beneficios?", a: "Para la devolución de IVA, tienes hasta 5 años desde la fecha de la factura de compra (artículo 2536 del Código Civil, Concepto DIAN 673 de 2026). Para la deducción en renta, tienes un periodo máximo de 15 años contados a partir del año gravable siguiente a la entrada en operación del vehículo (artículo 11, Ley 1715 de 2014). El certificado UPME no tiene ese plazo. La norma permite pedirlo antes o después de la compra, pero por ahora en CertiVeh solo recibimos solicitudes con la factura ya emitida." },
     // ⚠️ Esta respuesta medía 780 caracteres, el triple que cualquier otra de la lista, y la
     // enumeración de las cinco seccionales se llevaba una línea entera para un dato que el cliente
     // no puede usar todavía (su vía se la decimos nosotros al leer su RUT). Acortada el
@@ -1698,7 +1698,7 @@ function CTAFinal() {
         <h2 className="cv-close-title rv">Tus beneficios tributarios te están esperando.</h2>
         <div className="close-r rv">
           <p className="cv-sec-intro">Certificado UPME y devolución de IVA. Miles de propietarios de vehículos eléctricos e híbridos en Colombia no han reclamado lo que les corresponde.</p>
-          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">{AL_PORTAL} <Arr /></a>
           <ul>{["Solo pagas una vez · Sin suscripciones","100% en línea","Notificaciones por WhatsApp"].map(t => <li key={t} className="cv-sq">{t}</li>)}</ul>
         </div>
       </div>
@@ -1729,8 +1729,8 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
           <h2 id="urgencia-titulo">Antes de irte:</h2>
           <h3>Tu IVA puede prescribir.</h3>
           <p>El plazo para reclamar la devolución del IVA ante la DIAN caduca <strong>5 años después de la factura de tu vehículo</strong>. Si la tuya es anterior al {corte.dia} de {corte.mes} de {corte.anio}, es muy probable que el plazo ya se te haya vencido; y si es del resto de {corte.anio}, se te vence este año. Escríbenos con la fecha de tu factura y te decimos cuánto te queda.</p>
-          <p className="fine">Además, la normativa tributaria puede cambiar. Empezar hoy te deja el trámite andando bajo las reglas vigentes.</p>
-          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">Empezar mi trámite ahora <Arr /></a>
+          
+          <a className="cv-btn cv-btn-a" href={portalUrl} target="_blank" rel="noopener noreferrer">{AL_PORTAL} <Arr /></a>
           <p className="fine" style={{ marginTop: 16, textAlign: "center" }}>Plazo legal: 5 años desde la factura · Art. 2536 Código Civil · Concepto DIAN 673/2026.</p>
         </motion.div>
       </motion.div>
@@ -1742,7 +1742,7 @@ function UrgencyModal({ onClose }: { onClose: () => void }) {
 export default function CertiVehLandingComplete({ portalUrl = "https://portal.certiveh.co", tarifaDelBuild, instanteDelBuild }: { portalUrl?: string; tarifaDelBuild?: string; instanteDelBuild?: number } = {}) {
   // La tarifa del build al pintar y, tras hidratar, la vigente con el reloj del cliente (lote 4).
   const tarifa = useTarifaDeLaIsla(tarifaDelBuild);
-  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (el 1-ene-2027).
+  // La tasa UPME, igual: el instante del build al pintar y el reloj del cliente después; cambia sola en cada cambio de la tasa (la reapertura de la recepción, 2026-12-22 00:00 COT).
   const instanteDeLaTasa = useInstanteDeLaTasaDeLaIsla(instanteDelBuild);
   const [showUrgencyModal, setShowUrgencyModal] = useState(false);
   useEntradas();

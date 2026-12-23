@@ -19,7 +19,7 @@ export async function getStaticPaths() {
 const { vehiculo: v } = Astro.props;
 
 // La tasa UPME con la misma regla de la calculadora y del portal: una sola fuente, `tasa-upme.ts`, la que se cobra en el instante
-// del BUILD. La ficha es estática: si por delante del build hay un cambio de la tasa de ESTE vehículo (el 1-ene-2027 a las 00:00
+// del BUILD. La ficha es estática: si por delante del build hay un cambio de la tasa de ESTE vehículo (la reapertura de la recepción, 2026-12-22 a las 00:00
 // COT; el corte de entrada dejó de ser un cambio el 9-dic-2026, al retirarse la regla de la tasa menor), lleva también las cifras de
 // después en `data-despues` y el script del final las pone en el navegador en ese instante, sin rebuild.
 const fmt = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
@@ -153,7 +153,7 @@ const faqLd = JSON.stringify({
       name: '¿Qué documentos necesito?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Si aún no te facturan, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato firmado). Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono.',
+        text: 'Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono.',
       },
     },
   ],
@@ -348,7 +348,7 @@ const faqLd = JSON.stringify({
           <span>¿Qué documentos necesito?</span>
           <div class="v-faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="2" x2="7" y2="12"/><line x1="2" y1="7" x2="12" y2="7"/></svg></div>
         </button>
-        <div class="v-faq-body" id="v-faq-5">Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Si aún no te facturan, la cotización del concesionario reemplaza la factura (con leasing, la cotización a nombre del banco y el contrato firmado). Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono.</div>
+        <div class="v-faq-body" id="v-faq-5">Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono.</div>
       </div>
     </div>
 
@@ -359,7 +359,7 @@ const faqLd = JSON.stringify({
 
   {cambioDeLaTasa && (
     <script is:inline define:vars={{ desdeDeLaTasa: cambioDeLaTasa.ms }}>
-      // La tasa de la UPME de este vehículo cambia en un instante conocido (el 1-ene-2027 a las 00:00 COT): las cifras marcadas
+      // La tasa de la UPME de este vehículo cambia en un instante conocido (la reapertura de la recepción, 2026-12-22 a las 00:00 COT): las cifras marcadas
       // pasan a las de después en ese instante, con el reloj del navegador, sin
       // esperar al rebuild. Sin JavaScript se quedan las del build.
       (function () {
