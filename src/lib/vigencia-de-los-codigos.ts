@@ -26,6 +26,14 @@ export const VIGENTE_DESDE_LA_BIENVENIDA: string = '19 de noviembre de 2026 a la
 export const laVigenciaDeLaBienvenidaEstaPendiente = (): boolean => VIGENTE_DESDE_LA_BIENVENIDA === PENDIENTE_DE_FIJAR;
 
 /**
+ * **Desde cuándo rige la Política de Tratamiento de Datos 2.4** (la aplicación móvil, la devolución del IVA, el Win Win y los
+ * Terceros Beneficiarios; auditoría del 23-dic-2026). Se fija el MISMO día en que se publica, con la forma de las demás, por
+ * ejemplo `'24 de diciembre de 2026'`. Mientras valga `PENDIENTE_DE_FIJAR`, la misma guarda impide publicar la Política.
+ */
+export const VIGENTE_DESDE_LA_POLITICA_2_4: string = PENDIENTE_DE_FIJAR;
+export const laVigenciaDeLaPolitica24EstaPendiente = (): boolean => VIGENTE_DESDE_LA_POLITICA_2_4 === PENDIENTE_DE_FIJAR;
+
+/**
  * El aviso del borrador, el MISMO en los Términos y en la home (80 r3, BAJO-7 de pantalla): con la fecha sin fijar, la home
  * también lo pinta, en vez de «Condiciones vigentes desde el PENDIENTE DE FIJAR» a secas.
  */

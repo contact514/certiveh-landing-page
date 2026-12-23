@@ -14,25 +14,33 @@ const p = readFileSync(new URL('../src/pages/politica-de-privacidad.astro', impo
 
 test('🔴 lo nuevo de la 2.4 está', () => {
   for (const dice of [
-    'aplicativo digital disponible en versión web y en aplicaciones móviles para dispositivos iOS y Android',
+    'aplicativo digital disponible en versión web y en aplicación móvil para dispositivos Android',
     'los Terceros Beneficiarios cuyos datos sean registrados por los Usuarios, los Referidores del Programa CertiVeh Win Win',
     '4.7 Base de datos de Referidores del Programa CertiVeh Win Win',
     '<strong>Datos para el servicio de devolución del IVA:</strong>',
     '<strong>Datos de Terceros Beneficiarios:</strong>',
-    'el token para el envío de notificaciones push y el sistema operativo del dispositivo (iOS o Android)',
-    'mediante los permisos de cámara y de almacenamiento del dispositivo',
+    // Los push están APAGADOS (VITE_PUSH_ENCENDIDO=false en la v6 y sin AVISOS_PUSH en el servidor): se dicen en condicional.
+    'cuando CertiVeh habilite las notificaciones push y el Usuario las autorice en su dispositivo, el token para su envío',
+    // El manifiesto de la v6 solo pide INTERNET: la cámara y los archivos van por el selector del sistema, sin permisos.
+    'tome con la cámara o seleccione en su dispositivo, solo cuando elige cargar un documento del trámite',
     'Enviar notificaciones push relacionadas con el estado del trámite',
     'Terceros Beneficiarios: la autorización la obtiene el Usuario que gestiona el trámite en su nombre',
-    '10.4 Eliminación de la Cuenta de Usuario',
-    'siempre que no tengan un trámite en curso',
+    // El botón está SOLO en la app (MiCuenta.tsx, ES_LA_APP); desde la web, por correo (/eliminar-cuenta). Bloquea, no borra.
+    '10.4 Cierre de la Cuenta de Usuario',
+    'desde la aplicación móvil o escribiendo a contacto@certiveh.co desde el correo registrado',
+    'siempre que no tengan un trámite en curso ni un pago en proceso',
+    'El cierre bloquea el acceso a la cuenta y cierra las sesiones abiertas, pero no borra los datos',
     'Wompi y Mercado Pago (pasarelas de pago)',
     'PostHog, Inc. (analítica de producto)',
     // `analytics.ts` del portal no arranca fuera de *.certiveh.co, y la build de la app no lleva su clave (`.env.app`).
-    'no se usa en las aplicaciones móviles',
-    'Google LLC (Firebase Cloud Messaging)',
+    'no se usa en la aplicación móvil',
+    'Google LLC (inicio de sesión con Google, Play Integrity y Firebase Cloud Messaging)',
+    'su placa parcialmente oculta',
+    // La app de las tiendas consulta a Capgo al abrir (capacitor.config.ts: autoUpdate onlyDownload).
+    'Capgo (actualizaciones de la aplicación móvil)',
     '13.2 Transferencia a la UPME y a la DIAN',
     'la solicitud de devolución la remite el propio titular a la DIAN',
-    'en la ficha de las aplicaciones móviles en App Store y Google Play',
+    'en la ficha de la aplicación móvil en Google Play',
   ]) assert.ok(p.includes(dice), dice);
 });
 
@@ -61,4 +69,14 @@ test('🔴 lo que el borrador decía y el portal no hace no está', () => {
     '[COMPLETAR',
     'por confirmar con el equipo técnico',
   ]) assert.ok(!p.includes(noDice), noDice);
+});
+
+test('🔴 la 2.4 no dice lo que la app de hoy no es (auditoría del 23-dic-2026)', () => {
+  const texto = p.split('---').slice(2).join('---');
+  // No hay app de iOS en la App Store (lookup de Apple con co.certiveh.app: 0 resultados).
+  for (const noDice of ['iOS', 'App Store', 'Apple Inc.', 'aplicaciones móviles', 'permisos de cámara',
+    'cuando el Usuario las haya habilitado', 'directamente desde la Plataforma', 'Eliminación de la Cuenta', 'bloqueados',
+    "'11 de diciembre de 2026'"]) assert.ok(!texto.includes(noDice), noDice);
+  // La fecha de la 2.4 se fija al publicar; sin fijar, la guarda tumba el build (como la de la 2.3).
+  assert.match(p, /laGuardaDeLaVigencia\(process\.env, laVigenciaDeLaPolitica24EstaPendiente\(\), 'VIGENTE_DESDE_LA_POLITICA_2_4'\)/);
 });
