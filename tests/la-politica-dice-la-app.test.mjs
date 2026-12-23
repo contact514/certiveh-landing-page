@@ -80,3 +80,17 @@ test('🔴 la 2.4 no dice lo que la app de hoy no es (auditoría del 23-dic-2026
   // La fecha de la 2.4 se fija al publicar; sin fijar, la guarda tumba el build (como la de la 2.3).
   assert.match(p, /laGuardaDeLaVigencia\(process\.env, laVigenciaDeLaPolitica24EstaPendiente\(\), 'VIGENTE_DESDE_LA_POLITICA_2_4'\)/);
 });
+
+test('🔴 la fecha de la 2.4, si está fijada, no es anterior a la auditoría (23-dic-2026)', () => {
+  // La guarda de la vigencia solo tumba el build con PENDIENTE_DE_FIJAR. Esto impide además fijar una fecha pasada,
+  // como el «11 de diciembre de 2026» que traía el PR: la 2.4 no puede regir antes de publicarse.
+  const v = readFileSync(new URL('../src/lib/vigencia-de-los-codigos.ts', import.meta.url), 'utf8');
+  const m = v.match(/export const VIGENTE_DESDE_LA_POLITICA_2_4: string = ([^;]+);/);
+  assert.ok(m, 'no encuentro VIGENTE_DESDE_LA_POLITICA_2_4');
+  if (m[1].trim() === 'PENDIENTE_DE_FIJAR') return;
+  const f = m[1].match(/'(\d{1,2}) de (diciembre|enero|febrero|marzo) de (\d{4})'/);
+  assert.ok(f, `fecha con forma inesperada: ${m[1]}`);
+  const mes = { enero: 1, febrero: 2, marzo: 3, diciembre: 12 }[f[2]];
+  const fecha = Number(f[3]) * 10000 + mes * 100 + Number(f[1]);
+  assert.ok(fecha >= 20261223, `la 2.4 no puede regir desde ${m[1]}`);
+});
