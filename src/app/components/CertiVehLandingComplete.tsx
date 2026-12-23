@@ -988,8 +988,8 @@ function Servicios() {
       // Si alguien la recorta, el reenvío desaparece de la tarjeta entera y volvemos al fallo del
       // 3-sep: gente que no reenviaba y cuyo expediente NO SE RADICABA sin enterarse. Puede cambiar
       // de palabras o de sitio; no puede desaparecer. Vale para TODAS las seccionales, Bogotá
-      // incluida: desde el 6-oct-2026 no hay videoatención ni poder a CertiVeh (decisiones 110, 111
-      // y 146). «Firmas en línea, sin papeleo» (8-oct-2026, Julian: la gente no sabe qué es el 010
+      // incluida: desde el 6-oct-2026 no hay poder a CertiVeh ni pedimos el enlace de la videoatención (decisiones 110, 111
+      // y 146; desde el 22-dic-2026 la DIAN atiende en Bogotá por videoatención en Teams, Comunicado de Prensa No. 152). «Firmas en línea, sin papeleo» (8-oct-2026, Julian: la gente no sabe qué es el 010
       // ni la declaración); qué se firma lo dice la FAQ de la devolución.
       //
       // ⚠️ **MEDIDAS (20-nov-2026; las cuatro también están en la minilanding del portal):** aquí,
@@ -1279,8 +1279,8 @@ function ComoFunciona() {
     // gestionamos nosotros. Tres cosas que no se pueden aflojar al retocarlo:
     //   · «Gestionamos», NUNCA «radicamos»: el correo lo reenvía siempre el cliente desde la
     //     dirección de su RUT, en todas las seccionales. Desde el 6-oct-2026 Bogotá radica igual
-    //     que las demás con cita: no hay videoatención ni poder a CertiVeh (decisiones 110, 111 y
-    //     146 de Julian). (Ante la UPME sí radicamos, y por eso el paso 04 sí puede decirlo.)
+    //     que las demás con cita: no hay poder a CertiVeh ni pedimos el enlace de la videoatención (decisiones 110, 111 y
+    //     146 de Julian; desde el 22-dic-2026 la DIAN atiende en Bogotá por videoatención en Teams, Comunicado de Prensa No. 152). (Ante la UPME sí radicamos, y por eso el paso 04 sí puede decirlo.)
     //   · La cita va CONDICIONADA a la seccional: solo la exigen seis de treinta y cuatro.
     //   · Es un servicio APARTE y opcional. Sin decirlo, la lista se lee como que el precio del
     //     certificado lo incluye.
@@ -1618,9 +1618,11 @@ function FAQ() {
     { q: "¿Qué vehículos califican?",               a: "Vehículos eléctricos puros e híbridos nuevos. No aplica para vehículos usados ni para híbridos ligeros. El certificado va a nombre de quien compra el vehículo (con leasing, del locatario)." },
     { q: "¿Cuándo puedo radicar mi solicitud?",     a: "Puedes crear tu cuenta en portal.certiveh.co y cargar tu solicitud cuando quieras. La UPME recibe solicitudes del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026): las que recibimos mientras está cerrada las radicamos desde el 1 de febrero de 2027, y con la ventana abierta, en cuanto tus documentos están completos." },
     // 21-dic-2026 (Julian): la frontera de la factura es la entrada en vigor de la ley (su promulgación, art. 166), nunca «el 1 de
-    // enero». La respuesta va fechada: cuando se sancione y promulgue, cambia. La DIAN es la de un correo de su Seccional de Bogotá,
-    // no un concepto: por eso se cita como «un correo informativo», no como norma. Duplicada en el JSON-LD de index.astro y exotics.astro.
-    { q: "¿Qué cambia con la Ley de Rescate?", a: "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 dejaría sin la Devolución de IVA (5% del valor del vehículo) y sin la deducción en renta de la Ley 1715 de 2014 a los carros eléctricos e híbridos livianos de uso particular, desde que la ley entre en vigor con su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y un correo informativo de la Dirección Seccional de Impuestos de Bogotá de la DIAN dice que quien compró con la ley vigente conserva su derecho. Por eso verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la ley." },
+    // enero». La respuesta va fechada: cuando se sancione y promulgue, cambia. 23-dic-2026: la DIAN se cita por su Comunicado de
+    // Prensa No. 152 (22-dic-2026), que es un comunicado y no una norma (nunca «resolución» ni «concepto»), y sin siglas (el
+    // comunicado dice PHEV y HEV). Antes se citaba un correo de su Seccional de Bogotá a una contribuyente. Duplicada en el JSON-LD
+    // de index.astro y exotics.astro.
+    { q: "¿Qué cambia con la Ley de Rescate?", a: "Al 21 de diciembre de 2026, el Congreso aprobó la Ley de Rescate y falta su sanción y su promulgación. Su artículo 60 dejaría sin la Devolución de IVA (5% del valor del vehículo) y sin la deducción en renta de la Ley 1715 de 2014 a los carros eléctricos e híbridos livianos de uso particular, desde que la ley entre en vigor con su promulgación. Las leyes tributarias no son retroactivas (artículo 363 de la Constitución), y en su Comunicado de Prensa No. 152, del 22 de diciembre de 2026, la DIAN informó que quien compró su carro eléctrico o híbrido de uso particular (enchufable o convencional) antes de que la ley entre en vigencia puede seguir pidiendo la devolución del IVA, si cumple los requisitos, dentro de los 5 años siguientes a la fecha de la factura. Por eso verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la ley. Los híbridos ligeros no tienen la devolución del IVA." },
     { q: "¿Qué documentos necesito?",               a: "Certificado UPME: tu cédula de ciudadanía o de extranjería, tu RUT y la factura de compra. El RUT puedes subirlo después de pagar, pero sin él no radicamos. Si eres empresa, en vez de tu cédula y tu RUT: el documento del representante legal y el certificado de cámara de comercio (de máximo 30 días). La tarjeta de propiedad no hace falta: buscamos la placa en el RUNT con tu factura. Devolución de IVA: se suman el certificado bancario de una cuenta a tu nombre y, si aún no los subiste, tu RUT y la factura; si eres empresa, también el certificado de cámara de comercio del mismo mes en que se radica. Todo en PDF, JPG o PNG desde tu teléfono." },
     // 21-dic-2026 (Julian): sin facturar NO se reciben solicitudes (con la Ley de Rescate, la factura es la que muestra la fecha de
     // compra). Nada ofrece la cotización. Duplicada en el JSON-LD de index.astro y exotics.astro.
@@ -1649,7 +1651,9 @@ function FAQ() {
     // ⚠️ Del 29-sep al 6-oct-2026 esta respuesta contaba que en Bogotá se radicaba en una
     // videollamada y que allí existía un poder. Las dos cosas dejaron de ser verdad (decisiones
     // 110, 111 y 146 de Julian) y NO vuelven: Bogotá radica igual que las demás seccionales con
-    // cita. Y esta respuesta está duplicada, letra por letra, en el JSON-LD `FAQPage` de
+    // cita. Desde el 22-dic-2026 la DIAN atiende en Bogotá por videoatención a través de Microsoft Teams
+    // (Comunicado de Prensa No. 152): no se dice que la cita no es videollamada; lo neutro es «la DIAN dice en la confirmación del
+    // turno cómo se atiende; en Bogotá puede ser por videollamada». Y esta respuesta está duplicada, letra por letra, en el JSON-LD `FAQPage` de
     // `src/pages/index.astro` y `src/pages/exotics.astro`: se cambian las tres a la vez.
     { q: "¿CertiVeh gestiona la devolución del IVA?", a: "Sí, de punta a punta. Preparamos tus documentos, generamos tu expediente y, si tu seccional exige cita, la pedimos nosotros a tu nombre. Tú firmas en línea la declaración juramentada y el Formulario 010, y reenvías el correo que te preparamos desde el correo de tu RUT: la DIAN exige que salga del contribuyente. Si hay cita, no es presencial: envías ese correo el día de tu cita, a la hora exacta o dentro de los 30 minutos siguientes (mejor en los primeros 10), ni antes ni después. Y seguimos tu trámite hasta que la DIAN consigna." },
     // ⚠️ «No es una auditoría» es cierto; «no proceden auditorías» NO lo es y no se puede publicar.
