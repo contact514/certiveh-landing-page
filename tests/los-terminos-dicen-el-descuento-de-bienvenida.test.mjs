@@ -14,7 +14,7 @@ const vigencia = readFileSync(new URL('../src/lib/vigencia-de-los-codigos.ts', i
 test('🔴 el ancla que enlaza Camila existe, una sola vez, en el párrafo del descuento', () => {
   assert.equal(tyc.split('id="descuento-de-bienvenida"').length - 1, 1);
   // 24-dic-2026 (Julian): la promoción del 10 % para todos, por tiempo limitado, con el mismo Código de bienvenida.
-  assert.match(tyc, /<p id="descuento-de-bienvenida"><strong>Descuento de bienvenida\.<\/strong> Por tiempo limitado, el Operador de la Plataforma ofrece a los Usuarios un descuento de bienvenida del diez por ciento \(10 %\), con estas condiciones:<\/p>/);
+  assert.match(tyc, /<p id="descuento-de-bienvenida"><strong>Descuento de bienvenida\.<\/strong> Desde el \{VIGENTE_DESDE_LA_PROMOCION_DEL_10\} y por tiempo limitado, hasta la fecha de terminación que se publique en este párrafo, el Operador de la Plataforma ofrece a los Usuarios un descuento de bienvenida del diez por ciento \(10 %\), con estas condiciones:<\/p>/);
 });
 
 test('🔴 la cláusula dice lo que dice Camila: 72 h, la gracia, un solo pago, no se acumula, el IVA sobre lo descontado, sin la UPME', () => {
@@ -51,7 +51,11 @@ test('🔴 lit. a: a todos (24-dic-2026), ya no «a algunos Usuarios nuevos, y n
   const clausula = tyc.slice(i, tyc.indexOf('</div>', i));
   assert.doesNotMatch(clausula, /algunos Usuarios nuevos|y no a todos|por WhatsApp|puede ser distinto entre Usuarios, y a algunos/);
   // Lo del experimento (19-nov al 9-dic), dicho como historia.
-  assert.ok(clausula.includes('Los descuentos de bienvenida ofrecidos desde el {VIGENTE_DESDE_LA_BIENVENIDA} y hasta el 9 de diciembre de 2026, con un porcentaje que podía ser distinto entre Usuarios, conservaron sus condiciones hasta su vencimiento.'));
+  assert.ok(clausula.includes('Los descuentos de bienvenida ofrecidos desde el {VIGENTE_DESDE_LA_BIENVENIDA} y hasta el 9 de diciembre de 2026, con un porcentaje que podía ser distinto entre Usuarios, conservaron, hasta su vencimiento, las condiciones de la redacción de este artículo vigente en esas fechas.'));
+  // Auditoría legal A-1 (24-dic): la terminación se publica en el párrafo; la fecha de inicio tiene su guarda.
+  assert.ok(clausula.includes('La fecha y la hora desde las que deja de ofrecerse, en hora de Colombia, se publican en este párrafo.'));
+  assert.match(vigencia, /export const VIGENTE_DESDE_LA_PROMOCION_DEL_10: string = (PENDIENTE_DE_FIJAR|'\d{1,2} de [a-z]+ de 20\d\d');/);
+  assert.match(tyc, /laGuardaDeLaVigencia\(process\.env, laVigenciaDeLaPromocionDel10EstaPendiente\(\), 'VIGENTE_DESDE_LA_PROMOCION_DEL_10'\)/);
   assert.ok(tyc.includes('se devuelve lo efectivamente pagado. El código no se restablece.</p>'));
   assert.doesNotMatch(tyc, /salvo que siga vigente/);
 });
