@@ -32,7 +32,7 @@ export const laVigenciaDeLaBienvenidaEstaPendiente = (): boolean => VIGENTE_DESD
  * (`~/publicacion-2026-11/promo-10/publicar-promo-10.sh`), en un commit que cambia SOLO esta línea. Mientras valga
  * `PENDIENTE_DE_FIJAR`, la misma guarda impide publicar los Términos.
  */
-export const VIGENTE_DESDE_LA_PROMOCION_DEL_10: string = PENDIENTE_DE_FIJAR;
+export const VIGENTE_DESDE_LA_PROMOCION_DEL_10: string = '24 de diciembre de 2026';
 export const laVigenciaDeLaPromocionDel10EstaPendiente = (): boolean => VIGENTE_DESDE_LA_PROMOCION_DEL_10 === PENDIENTE_DE_FIJAR;
 
 /**
