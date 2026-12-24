@@ -33,7 +33,7 @@ test('🔴 la cláusula dice lo que dice Camila: 72 h, la gracia, un solo pago, 
     'Es el diez por ciento (10 %) de la tarifa del servicio antes de IVA',
     'haya pagado o no un trámite antes, una sola vez',
     'No se ofrece en las cuentas ni en los trámites gestionados a través de un Aliado Comercial',
-    'la misma cédula (o, si es una empresa, el mismo NIT), se ofrece en una sola de ellas',
+    'cuya cédula (o, si es una empresa, cuyo NIT) ya consta, al ofrecerlo, en otra Cuenta de Usuario que lo recibió',
     'la cuenta regresiva y la fecha y la hora exactas de vencimiento, en hora de Colombia',
     'que la pantalla de pago de esa Cuenta de Usuario ya trae escrito',
   ]) assert.ok(clausula.includes(dice), dice);
