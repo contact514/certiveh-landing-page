@@ -13,8 +13,12 @@ const vigencia = readFileSync(new URL('../src/lib/vigencia-de-los-codigos.ts', i
 
 test('🔴 el ancla que enlaza Camila existe, una sola vez, en el párrafo del descuento', () => {
   assert.equal(tyc.split('id="descuento-de-bienvenida"').length - 1, 1);
-  // 24-dic-2026 (Julian): la promoción del 10 % para todos, por tiempo limitado, con el mismo Código de bienvenida.
-  assert.match(tyc, /<p id="descuento-de-bienvenida"><strong>Descuento de bienvenida\.<\/strong> Desde el \{VIGENTE_DESDE_LA_PROMOCION_DEL_10\} y por tiempo limitado, hasta la fecha de terminación que se publique en este párrafo, el Operador de la Plataforma ofrece a los Usuarios un descuento de bienvenida del diez por ciento \(10 %\), con estas condiciones:<\/p>/);
+  // 24-dic-2026 (Julian): la promoción del 10 % para todos, por tiempo limitado; como le sale a todos, ya no es «de bienvenida»
+  // (el ancla se queda: la enlazan el banner y Camila).
+  assert.match(tyc, /<p id="descuento-de-bienvenida"><strong>Descuento del 10 %\.<\/strong> Desde el \{VIGENTE_DESDE_LA_PROMOCION_DEL_10\} y por tiempo limitado, hasta la fecha de terminación que se publique en este párrafo, el Operador de la Plataforma ofrece a los Usuarios un descuento del diez por ciento \(10 %\), con estas condiciones:<\/p>/);
+  const i = tyc.indexOf('id="descuento-de-bienvenida"');
+  const promo = tyc.slice(tyc.indexOf('>', i), tyc.indexOf('Los descuentos de bienvenida ofrecidos desde', i));
+  assert.doesNotMatch(promo, /bienvenida/i, 'el párrafo de la promoción no dice «bienvenida» (solo la línea de historia)');
 });
 
 test('🔴 la cláusula dice lo que dice Camila: 72 h, la gracia, un solo pago, no se acumula, el IVA sobre lo descontado, sin la UPME', () => {
@@ -39,8 +43,9 @@ test('🔴 la cláusula dice lo que dice Camila: 72 h, la gracia, un solo pago, 
   ]) assert.ok(clausula.includes(dice), dice);
 });
 
-test('🔴 las dos definiciones: el Código de bienvenida, y el de 48 minutos hasta la fecha del de bienvenida (la flash sigue cubierta hasta que se apague)', () => {
-  assert.match(tyc, /<strong>Código de bienvenida:<\/strong> El código personal[^<]*Empieza por «CV» y vale durante setenta y dos \(72\) horas desde que se ofrece\./);
+test('🔴 las definiciones: el Código de descuento del 10 %, el Código de bienvenida (historia) y el de 48 minutos hasta la fecha del de bienvenida', () => {
+  assert.match(tyc, /<strong>Código de descuento del 10 %:<\/strong> El código personal[^<]*«Descuento del 10 %»[^<]*Empieza por «CV» y vale durante setenta y dos \(72\) horas desde que se ofrece\./);
+  assert.match(tyc, /<strong>Código de bienvenida:<\/strong> El código personal con el que se aplicaban los descuentos de bienvenida ofrecidos hasta el 9 de diciembre de 2026[^<]*Empezaba por «CV»/);
   assert.match(tyc, /<strong>Código de descuento de 48 minutos:<\/strong> Hasta el \{VIGENTE_DESDE_LA_BIENVENIDA\}, el código personal[^<]*cuarenta y ocho \(48\) minutos siguientes a su asignación/);
   assert.match(tyc, /<strong>Beneficios personales\.<\/strong> Hasta el \{VIGENTE_DESDE_LA_BIENVENIDA\}, el Operador de la Plataforma podrá asignar[^<]*Código de descuento de 48 minutos/);
 });
