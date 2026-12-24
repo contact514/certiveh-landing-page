@@ -26,6 +26,16 @@ export const VIGENTE_DESDE_LA_BIENVENIDA: string = '19 de noviembre de 2026 a la
 export const laVigenciaDeLaBienvenidaEstaPendiente = (): boolean => VIGENTE_DESDE_LA_BIENVENIDA === PENDIENTE_DE_FIJAR;
 
 /**
+ * **Desde cuándo rige la promoción del 10 %** (art. XXVIII, «Descuento del 10 %»; Julian, 24-dic-2026; auditoría legal A-1: la
+ * campaña lleva su fecha de inicio, Ley 1480 art. 33 y Circular Única SIC Tít. II num. 2.1.2.1). Se fija el MISMO día en que se publica
+ * y se enciende, con la forma de las demás (`'24 de diciembre de 2026'`): lo hace el guion de la publicación
+ * (`~/publicacion-2026-11/promo-10/publicar-promo-10.sh`), en un commit que cambia SOLO esta línea. Mientras valga
+ * `PENDIENTE_DE_FIJAR`, la misma guarda impide publicar los Términos.
+ */
+export const VIGENTE_DESDE_LA_PROMOCION_DEL_10: string = PENDIENTE_DE_FIJAR;
+export const laVigenciaDeLaPromocionDel10EstaPendiente = (): boolean => VIGENTE_DESDE_LA_PROMOCION_DEL_10 === PENDIENTE_DE_FIJAR;
+
+/**
  * **Desde cuándo rige la Política de Tratamiento de Datos 2.4** (la aplicación móvil, la devolución del IVA, el Win Win y los
  * Terceros Beneficiarios; auditoría del 23-dic-2026). Se fija el MISMO día en que se publica, con la forma de las demás, por
  * ejemplo `'24 de diciembre de 2026'`. Mientras valga `PENDIENTE_DE_FIJAR`, la misma guarda impide publicar la Política.
