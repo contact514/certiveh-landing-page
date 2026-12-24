@@ -13,7 +13,8 @@ const vigencia = readFileSync(new URL('../src/lib/vigencia-de-los-codigos.ts', i
 
 test('🔴 el ancla que enlaza Camila existe, una sola vez, en el párrafo del descuento', () => {
   assert.equal(tyc.split('id="descuento-de-bienvenida"').length - 1, 1);
-  assert.match(tyc, /<p id="descuento-de-bienvenida"><strong>Descuento de bienvenida\.<\/strong> Desde el \{VIGENTE_DESDE_LA_BIENVENIDA\}/);
+  // 24-dic-2026 (Julian): la promoción del 10 % para todos, por tiempo limitado, con el mismo Código de bienvenida.
+  assert.match(tyc, /<p id="descuento-de-bienvenida"><strong>Descuento de bienvenida\.<\/strong> Por tiempo limitado, el Operador de la Plataforma ofrece a los Usuarios un descuento de bienvenida del diez por ciento \(10 %\), con estas condiciones:<\/p>/);
 });
 
 test('🔴 la cláusula dice lo que dice Camila: 72 h, la gracia, un solo pago, no se acumula, el IVA sobre lo descontado, sin la UPME', () => {
@@ -28,6 +29,13 @@ test('🔴 la cláusula dice lo que dice Camila: 72 h, la gracia, un solo pago, 
     'personal e intransferible',
     'el Operador de la Plataforma respetará el descuento',
     'Ningún Usuario paga más que la tarifa publicada',
+    // 24-dic-2026: el 10 %, para todos una vez por persona, sin aliados, con la cuenta regresiva en la Cuenta de Usuario.
+    'Es el diez por ciento (10 %) de la tarifa del servicio antes de IVA',
+    'haya pagado o no un trámite antes, una sola vez',
+    'No se ofrece en las cuentas ni en los trámites gestionados a través de un Aliado Comercial',
+    'la misma cédula (o, si es una empresa, el mismo NIT), se ofrece en una sola de ellas',
+    'la cuenta regresiva y la fecha y la hora exactas de vencimiento, en hora de Colombia',
+    'que la pantalla de pago de esa Cuenta de Usuario ya trae escrito',
   ]) assert.ok(clausula.includes(dice), dice);
 });
 
@@ -37,8 +45,13 @@ test('🔴 las dos definiciones: el Código de bienvenida, y el de 48 minutos ha
   assert.match(tyc, /<strong>Beneficios personales\.<\/strong> Hasta el \{VIGENTE_DESDE_LA_BIENVENIDA\}, el Operador de la Plataforma podrá asignar[^<]*Código de descuento de 48 minutos/);
 });
 
-test('🔴 lit. a: también en la Plataforma; lit. g: el código no se restablece, sin salvedad', () => {
-  assert.ok(tyc.includes('por WhatsApp, por el chat del portal o en la Plataforma y aún no han pagado ningún trámite'));
+test('🔴 lit. a: a todos (24-dic-2026), ya no «a algunos Usuarios nuevos, y no a todos» ni por WhatsApp; lit. g: el código no se restablece, sin salvedad', () => {
+  assert.ok(tyc.includes('Se ofrece en la Plataforma la primera vez que el Usuario entra a su Cuenta de Usuario o a la pantalla de pago mientras el descuento esté disponible.'));
+  const i = tyc.indexOf('id="descuento-de-bienvenida"');
+  const clausula = tyc.slice(i, tyc.indexOf('</div>', i));
+  assert.doesNotMatch(clausula, /algunos Usuarios nuevos|y no a todos|por WhatsApp|puede ser distinto entre Usuarios, y a algunos/);
+  // Lo del experimento (19-nov al 9-dic), dicho como historia.
+  assert.ok(clausula.includes('Los descuentos de bienvenida ofrecidos desde el {VIGENTE_DESDE_LA_BIENVENIDA} y hasta el 9 de diciembre de 2026, con un porcentaje que podía ser distinto entre Usuarios, conservaron sus condiciones hasta su vencimiento.'));
   assert.ok(tyc.includes('se devuelve lo efectivamente pagado. El código no se restablece.</p>'));
   assert.doesNotMatch(tyc, /salvo que siga vigente/);
 });
