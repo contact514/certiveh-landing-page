@@ -66,7 +66,11 @@ test('🔴 lit. a: a todos (24-dic-2026), ya no «a algunos Usuarios nuevos, y n
 });
 
 test('🔴 el anexo del IVA: el Código de bienvenida desde su fecha, en cualquiera de sus modalidades, incluida la Premium', () => {
-  assert.ok(tyc.includes('Desde el {VIGENTE_DESDE_LA_BIENVENIDA}, le es aplicable también el Código de bienvenida, en cualquiera de sus modalidades, incluida la Premium'));
+  // 24-dic-2026: el Código de bienvenida ya es historia (hasta el 9-dic); desde la promoción, el Código de descuento del 10 %.
+  assert.ok(tyc.includes('Desde el {VIGENTE_DESDE_LA_BIENVENIDA} y hasta el 9 de diciembre de 2026, le fue aplicable también el Código de bienvenida, en cualquiera de sus modalidades, incluida la Premium'));
+  assert.ok(tyc.includes('desde el {VIGENTE_DESDE_LA_PROMOCION_DEL_10}, el Código de descuento del 10 %, en las mismas modalidades'));
+  assert.ok(tyc.includes('Es distinto del Código Win Win, de los códigos promocionales y del Código de bienvenida.</li>'));
+  assert.ok(tyc.includes('Es distinto del Código Win Win, de los códigos promocionales y del Código de descuento del 10 %.</li>'));
 });
 
 test('🔴 su fecha va aparte y la guarda la mira (sin fijar, impide publicar; fijada, esta prueba sigue en verde)', () => {
