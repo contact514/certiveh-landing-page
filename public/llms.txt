@@ -6,7 +6,7 @@ Información vigente a diciembre de 2026 (última revisión: 21 de diciembre de 
 
 ## Qué hace CertiVeh
 
-CertiVeh presta dos servicios. Recibe solicitudes del certificado UPME con la factura de compra ya emitida y, mientras la ventana de la UPME está cerrada, las radica desde el 1 de febrero de 2027, cuando reabre. Verifica la fecha de la factura del vehículo: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate. Los dos servicios:
+CertiVeh presta dos servicios. Recibe solicitudes del certificado UPME con la factura de compra ya emitida y, mientras la ventana de la UPME está cerrada, las radica desde el 1 de febrero de 2027, cuando reabre. Verifica la fecha de la factura del vehículo: la Ley de Rescate rige desde el 24 de diciembre de 2026, así que solo recibe facturas emitidas hasta el 23 de diciembre de 2026. Los dos servicios:
 
 1. **Certificado UPME.** CertiVeh prepara la solicitud y la radica ante la UPME en nombre del cliente: la radicación la hace un agente de software en el portal de la UPME. Después hace el seguimiento, prepara la respuesta si la UPME pide información adicional y avisa al cliente por WhatsApp y correo en cada etapa. El certificado es el requisito previo de los beneficios tributarios.
 2. **Devolución de IVA (5% del valor del vehículo).** Con el certificado UPME, CertiVeh arma y revisa el expediente para pedir la devolución ante la DIAN: diligencia el Formulario 010, prepara la declaración juramentada de IVA, el poder de los copropietarios cuando la factura tiene varios compradores y un instructivo, y pide la cita ante la DIAN si la seccional del RUT del cliente la exige. El cliente firma en línea el Formulario 010 y la declaración juramentada, y reenvía desde el correo inscrito en su RUT el correo de radicación que CertiVeh le deja preparado.
@@ -22,20 +22,20 @@ Pueden usarlo personas naturales, independientes y empresas. El certificado va a
 
 ## Beneficios tributarios que habilita el certificado UPME
 
-- **Devolución de IVA (5% del valor del vehículo)** (artículo 12 de la Ley 1715 de 2014). El valor del vehículo es la base gravable de la factura: el valor antes de impuestos (IVA, impoconsumo) y ya con los descuentos que trae la factura, normalmente su «Subtotal» o «Base gravable». No es el precio de lista antes del descuento ni el total a pagar. Aplica a vehículos eléctricos e híbridos, no a los híbridos ligeros. Si el certificado se obtiene antes de que el concesionario facture, el comprador puede pedir que la factura salga sin IVA (Concepto DIAN 2242 de 2026); el certificado vale para ese vehículo, ese año y ese concesionario, y la factura no debe superar el valor certificado. Es la regla general: hoy CertiVeh solo recibe solicitudes con la factura ya emitida, y la Ley de Rescate, aprobada y pendiente de sanción, quitaría la exclusión a los vehículos livianos de uso particular facturados desde su entrada en vigor.
+- **Devolución de IVA (5% del valor del vehículo)** (artículo 12 de la Ley 1715 de 2014). El valor del vehículo es la base gravable de la factura: el valor antes de impuestos (IVA, impoconsumo) y ya con los descuentos que trae la factura, normalmente su «Subtotal» o «Base gravable». No es el precio de lista antes del descuento ni el total a pagar. Aplica a vehículos eléctricos e híbridos, no a los híbridos ligeros. Si el certificado se obtiene antes de que el concesionario facture, el comprador puede pedir que la factura salga sin IVA (Concepto DIAN 2242 de 2026); el certificado vale para ese vehículo, ese año y ese concesionario, y la factura no debe superar el valor certificado. Es la regla general: hoy CertiVeh solo recibe solicitudes con la factura ya emitida, y la Ley de Rescate (Ley 2646 de 2026), vigente desde el 24 de diciembre de 2026, quita la exclusión a los vehículos livianos de uso particular facturados desde ese día.
 - **Deducción en renta del 50%** del valor de la inversión, en un periodo de hasta 15 años contados desde el año gravable siguiente a la entrada en operación del vehículo (artículo 11 de la Ley 1715 de 2014). Aplica a quien declara renta. En personas naturales está sujeta al límite del numeral 3 del artículo 336 del Estatuto Tributario (Concepto DIAN 017277 de 2025).
 - **Arancel del 0%** en importación directa (artículo 13 de la Ley 1715 de 2014).
 - **Depreciación acelerada** para independientes y empresas, a una tasa de hasta el 33,33% anual, es decir, en 3 años (artículo 14 de la Ley 1715 de 2014).
 
 La devolución del IVA también aplica a personas naturales que compran para uso personal (Concepto DIAN 013853 del 5 de septiembre de 2025, que reconsideró el 012101 de agosto de 2025).
 
-## Ley de Rescate (estado al 21 de diciembre de 2026)
+## Ley de Rescate (Ley 2646 de 2026, estado al 30 de diciembre de 2026)
 
-- El 21 de diciembre de 2026 las plenarias del Congreso aprobaron la conciliación de la Ley de Rescate Económico. Está pendiente de sanción presidencial y de promulgación.
-- Su artículo 60, que aún no rige, dice que los beneficios de los artículos 11 y 12 de la Ley 1715 de 2014 (la deducción en renta y la exclusión del IVA, de donde sale la devolución) no serán aplicables a los vehículos eléctricos o híbridos livianos de uso particular. El artículo tuvo los números 66, 70 y 69 en los textos anteriores del proyecto.
-- La ley rige desde su promulgación (artículo 166), salvo disposiciones particulares; el artículo 60 no tiene una fecha propia. El IVA del 19 % para los vehículos de las partidas 87.02 a 87.07 aplica desde el 1 de enero de 2028 (artículo 166, numeral 4, literal b), con dos salvedades del artículo 40: los vehículos eléctricos e híbridos de transporte público de pasajeros y de mercancías siguen en el 5 %, y únicamente durante 2028 los eléctricos puros de hasta 1.440 UVT también pagan el 5 %.
+- El 21 de diciembre de 2026 las plenarias del Congreso aprobaron la conciliación de la Ley de Rescate Económico. Se sancionó y se promulgó el 24 de diciembre de 2026 en el Diario Oficial No. 53.733: es la Ley 2646 de 2026.
+- Su artículo 60 dice que los beneficios de los artículos 11 y 12 de la Ley 1715 de 2014 (la deducción en renta y la exclusión del IVA, de donde sale la devolución) no serán aplicables a los vehículos eléctricos o híbridos livianos de uso particular. El artículo tuvo los números 66, 70 y 69 en los textos anteriores del proyecto.
+- La ley rige desde su promulgación (artículo 166), salvo disposiciones particulares, o sea desde el 24 de diciembre de 2026; el artículo 60 no tiene una fecha propia. El IVA del 19 % para los vehículos de las partidas 87.02 a 87.07 aplica desde el 1 de enero de 2028 (artículo 166, numeral 4, literal b), con dos salvedades del artículo 40: los vehículos eléctricos e híbridos de transporte público de pasajeros y de mercancías siguen en el 5 %, y únicamente durante 2028 los eléctricos puros de hasta 1.440 UVT también pagan el 5 %.
 - Las leyes tributarias no son retroactivas (artículo 363 de la Constitución). En su Comunicado de Prensa No. 152 del 22 de diciembre de 2026 (https://www.dian.gov.co/Prensa/Paginas/NG-Comunicado-de-Prensa-152-2026.aspx), la DIAN informó que los propietarios de vehículos eléctricos e híbridos de uso particular (enchufables o convencionales) adquiridos antes de la entrada en vigencia de la Ley de Rescate pueden seguir pidiendo la devolución del IVA, si cumplen los requisitos, dentro de los 5 años siguientes a la fecha de expedición de la factura, y que no es necesario hacerlo antes del 31 de diciembre de 2026. Es un comunicado de prensa, no una norma. Los híbridos ligeros no tienen la devolución del IVA.
-- La frontera es la fecha en que la ley entre en vigor, no una fecha fija como el 1 de enero. CertiVeh verifica la fecha de la factura: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación.
+- La frontera es la fecha en que la ley entró en vigor (el 24 de diciembre de 2026), no una fecha fija como el 1 de enero. CertiVeh verifica la fecha de la factura: solo recibe facturas emitidas hasta el 23 de diciembre de 2026; la del 24 de diciembre en adelante, no.
 
 ## Ventana y plazos de la UPME
 
@@ -73,7 +73,7 @@ La devolución del IVA también aplica a personas naturales que compran para uso
 
 **¿Cuándo se puede radicar?** Del 1 de febrero al 15 de diciembre de cada año (Resolución UPME 563 de 2026, numeral 6.1). Lo que se presente fuera de esa ventana se entiende como no presentado. CertiVeh recibe solicitudes del certificado aunque la ventana esté cerrada y las radica cuando reabre, desde el 1 de febrero de 2027.
 
-**¿Qué cambia con la Ley de Rescate?** Al 21 de diciembre de 2026 la ley está aprobada por el Congreso y pendiente de sanción y promulgación. Su artículo 60 quitaría la deducción en renta y la exclusión del IVA a los vehículos eléctricos e híbridos livianos de uso particular desde que la ley entre en vigor. Quien compró antes conserva su derecho (artículo 363 de la Constitución). CertiVeh verifica la fecha de la factura: por precaución, no recibe facturas emitidas desde el día anterior a la promulgación de la ley.
+**¿Qué cambia con la Ley de Rescate?** La Ley de Rescate (Ley 2646 de 2026) se promulgó el 24 de diciembre de 2026 (Diario Oficial 53.733) y rige desde ese día. Su artículo 60 quita la deducción en renta y la exclusión del IVA a los vehículos eléctricos e híbridos livianos de uso particular. Quien compró antes conserva su derecho (artículo 363 de la Constitución). CertiVeh verifica la fecha de la factura: la Ley de Rescate rige desde el 24 de diciembre de 2026, así que solo recibe facturas emitidas hasta el 23 de diciembre de 2026.
 
 **¿Cuánto tarda la UPME?** Hasta 30 días hábiles desde la radicación (numeral 6.3.1). Un requerimiento de la UPME suspende ese plazo hasta que se responde.
 
@@ -123,7 +123,7 @@ Cada página calcula los beneficios tributarios de ese modelo.
 
 ## Guías
 
-- [Ley de Rescate aprobada: qué pasa con el beneficio de tu carro eléctrico o híbrido](https://certiveh.co/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos/): el artículo 60, desde cuándo rige y qué pasa si compraste antes (21-dic-2026).
+- [Ley de Rescate aprobada: qué pasa con el beneficio de tu carro eléctrico o híbrido](https://certiveh.co/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos/): el artículo 60, desde cuándo rige (24-dic-2026) y qué pasa si compraste antes (actualizado el 30-dic-2026).
 - [Qué es el certificado UPME](https://certiveh.co/blog/que-es-certificado-upme-vehiculo-electrico-colombia/): para qué sirve y qué beneficios habilita.
 - [Certificación UPME: proceso, documentos y plazos](https://certiveh.co/blog/certificacion-upme-proceso-documentos-plazos/): el trámite según la Resolución UPME 563 de 2026.
 - [Ventana UPME 2026: cierra el 15 de diciembre](https://certiveh.co/blog/cierre-ventana-upme-15-diciembre-2026/): qué pasa con las solicitudes al cierre de la ventana de 2026.
@@ -150,7 +150,7 @@ Cada página calcula los beneficios tributarios de ese modelo.
 
 ## Optional
 
-- [Artículo 69 de la Ley de Rescate](https://certiveh.co/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos/): antecedente. El artículo en la ponencia para segundo debate (14-dic-2026); en el texto aprobado es el artículo 60.
+- [Artículo 69 de la Ley de Rescate](https://certiveh.co/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos/): antecedente. El artículo en la ponencia para segundo debate (14-dic-2026); en la Ley 2646 de 2026 es el artículo 60.
 - [Ley de Rescate: el texto radicado y el IVA de los carros eléctricos](https://certiveh.co/blog/ley-de-rescate-iva-carros-electricos-hibridos-ley-1715/): antecedente: lo que proponía el texto radicado y lo que cambió la ponencia del 2 de diciembre.
 - [Vehículos eléctricos e híbridos elegibles en 2026](https://certiveh.co/blog/vehiculos-electricos-hibridos-elegibles-beneficios-tributarios-2026/)
 - [Resolución UPME 400 de 2026](https://certiveh.co/blog/resolucion-upme-400-2026-ventana-continua-certificado/): antecedente histórico. La 400 eliminó los ciclos y hoy está derogada por la Resolución UPME 563 de 2026.

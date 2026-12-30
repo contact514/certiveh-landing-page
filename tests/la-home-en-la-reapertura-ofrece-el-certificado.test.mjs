@@ -3,7 +3,8 @@
  *
  * - La ventana de la UPME (Res. 563, art. 6.1) en hora de Colombia: abierta del 1-feb al corte del 15-dic; cerrada, «la radicamos
  *   desde el 1 de febrero de <año>», con el año de la reapertura que toca. Se EJECUTA `src/lib/la-ventana-upme.ts`.
- * - La factura frente a la entrada en vigor de la Ley de Rescate (su promulgación), nunca «el 1 de enero».
+ * - La factura frente a la entrada en vigor de la Ley de Rescate (su promulgación, el 24-dic-2026): solo facturas hasta el 23-dic-2026,
+ *   nunca «el 1 de enero».
  * - Sin facturar (con la cotización) no se recibe: nada lo ofrece.
  * - Si hay dist/: el HTML y el JSON-LD de la home y de exotics ofrecen el certificado y el paquete, y ninguna página conserva la pausa.
  */
@@ -46,7 +47,7 @@ test('la ventana en hora de Colombia: abierta del 1-feb 00:00 al 15-dic 00:00; c
 
 test('las frases: la recepción con el año y la factura frente a la entrada en vigor, nunca «el 1 de enero»', () => {
   assert.equal(recibimos(2027), 'Recibimos tu solicitud del certificado UPME y la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME.');
-  assert.equal(LA_FACTURA, 'Verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate.');  // 22-dic-2026: un día de margen (cambio deliberado)
+  assert.equal(LA_FACTURA, 'Verificamos la fecha de la factura de tu vehículo: la Ley de Rescate rige desde el 24 de diciembre de 2026, así que solo recibimos facturas emitidas hasta el 23 de diciembre de 2026.');  // 30-dic-2026: la ley se promulgó el 24-dic-2026; se reciben facturas hasta el 23 (cambio deliberado)
   assert.equal(ENLACE_DE_LA_LEY_DE_RESCATE, '/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos');
   assert.ok(existsSync(new URL(`../src/pages${ENLACE_DE_LA_LEY_DE_RESCATE}.astro`, import.meta.url)), 'el enlace lleva a una página que existe');
 });
@@ -111,7 +112,7 @@ test('si hay dist/: la home prerenderizada ofrece el certificado y dice la recep
   const h = readFileSync(new URL('index.html', DIST), 'utf8');
   for (const debe of [
     'La UPME reabre el 1 de febrero de <!-- -->2027',
-    'Recibimos tu solicitud del certificado UPME y la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME. Verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate.',
+    'Recibimos tu solicitud del certificado UPME y la radicamos desde el 1 de febrero de 2027, cuando reabre la ventana de la UPME. Verificamos la fecha de la factura de tu vehículo: la Ley de Rescate rige desde el 24 de diciembre de 2026, así que solo recibimos facturas emitidas hasta el 23 de diciembre de 2026.',
     'CertiVeh gestiona el certificado UPME y la devolución de tu IVA ante la DIAN.',
     'Desde $606.000',
     '+ IVA · contratando junto al certificado UPME',
@@ -153,7 +154,7 @@ test('si hay dist/: ninguna página conserva la pausa ni ofrece pedir el certifi
 
 test('llms.txt: sin la pausa, con la recepción, la ley y el artículo nuevo', () => {
   const l = leer('../public/llms.txt');
-  for (const fuera of ['pausa', 'reemplaza la factura', 'antes del 1 de enero', 'Si se pidió con la cotización']) assert.ok(!l.includes(fuera), fuera);
-  for (const debe of ['las radica desde el 1 de febrero de 2027', 'no recibe facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate', '## Ley de Rescate (estado al 21 de diciembre de 2026)',
+  for (const fuera of ['pausa', 'reemplaza la factura', 'antes del 1 de enero', 'Si se pidió con la cotización', 'por precaución', 'día anterior a la promulgación', 'pendiente de sanción', 'aún no rige']) assert.ok(!l.includes(fuera), fuera);
+  for (const debe of ['las radica desde el 1 de febrero de 2027', 'la Ley de Rescate rige desde el 24 de diciembre de 2026, así que solo recibe facturas emitidas hasta el 23 de diciembre de 2026', '## Ley de Rescate (Ley 2646 de 2026, estado al 30 de diciembre de 2026)',
     'https://certiveh.co/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos/']) assert.ok(l.includes(debe), debe);
 });

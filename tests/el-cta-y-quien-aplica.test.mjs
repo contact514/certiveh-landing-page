@@ -29,8 +29,8 @@ test('la barra pasa al menú del celular por debajo de 1220 px; los márgenes si
   assert.ok(css.includes('.shared-nav { padding: 0 20px; } .shared-mobile-menu { padding-inline: 20px; } }'));
 });
 
-const APLICA_UPME = ['Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros', 'Factura anterior a la Ley de Rescate, con un día de margen', 'Persona o empresa; con leasing, el locatario'];
-const APLICA_IVA = ['Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura', 'Factura anterior a la Ley de Rescate (con un día de margen) y con menos de 4 años y 11 meses', 'Persona o empresa, con una cuenta bancaria propia'];
+const APLICA_UPME = ['Carros eléctricos e híbridos comprados nuevos, no los híbridos ligeros', 'Factura emitida hasta el 23 de diciembre de 2026', 'Persona o empresa; con leasing, el locatario'];
+const APLICA_IVA = ['Carro eléctrico o híbrido (no ligero), con el IVA pagado en la factura', 'Factura emitida hasta el 23 de diciembre de 2026 y con menos de 4 años y 11 meses', 'Persona o empresa, con una cuenta bancaria propia'];
 
 test('las tarjetas: «Para quién» con lo que SÍ aplica, antes de «Incluye», y sus partes alineadas en fila con dos columnas', () => {
   assert.ok(HOME.replace(/\s+/g, ' ').includes('@supports (grid-template-rows: subgrid) { @media (min-width: 901px) { .svc-col { display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 0; align-content: start; }'));
@@ -38,7 +38,7 @@ test('las tarjetas: «Para quién» con lo que SÍ aplica, antes de «Incluye»,
   assert.ok(HOME.includes(`aplica: ${JSON.stringify(APLICA_IVA).replace(/","/g, '", "')},`));
   const tarjeta = HOME.slice(HOME.indexOf('<p className="d">{s.desc}</p>'), HOME.indexOf('<a className={`cv-btn ${i === 1'));
   assert.ok(tarjeta.indexOf('Para quién') < tarjeta.indexOf('s.aplica.map') && tarjeta.indexOf('s.aplica.map') < tarjeta.indexOf('Incluye') && tarjeta.indexOf('Incluye') < tarjeta.indexOf('s.features.map'));
-  for (const t of [...APLICA_UPME, ...APLICA_IVA]) assert.doesNotMatch(t, /—|garantiz|pierdes|\b(BEV|PHEV|HEV|MHEV|EV)\b|cotizaci|antes del 1 de enero/, t);
+  for (const t of [...APLICA_UPME, ...APLICA_IVA]) assert.doesNotMatch(t, /—|garantiz|pierdes|margen|precauci|\b(BEV|PHEV|HEV|MHEV|EV)\b|cotizaci|antes del 1 de enero/, t);
 });
 
 const DIST = new URL('../dist/', import.meta.url);
