@@ -2,7 +2,7 @@
 
 > CertiVeh es una plataforma colombiana que tramita ante la UPME (Unidad de Planeación Minero Energética) el certificado que habilita los beneficios tributarios de los vehículos eléctricos e híbridos (Ley 1715 de 2014, Ley 2099 de 2021 y Resolución UPME 563 de 2026), y arma el expediente para pedir la devolución del IVA ante la DIAN. Opera en toda Colombia, en línea, desde https://portal.certiveh.co.
 
-Información vigente a diciembre de 2026 (última revisión: 21 de diciembre de 2026). CertiVeh es una marca de CERTIVEH S.A.S., NIT 902051875-8, con domicilio en Medellín (Antioquia), fundada en 2025. Contacto: contacto@certiveh.co.
+Información vigente a diciembre de 2026 (última revisión: 30 de diciembre de 2026). CertiVeh es una marca de CERTIVEH S.A.S., NIT 902051875-8, con domicilio en Medellín (Antioquia), fundada en 2025. Contacto: contacto@certiveh.co.
 
 ## Qué hace CertiVeh
 
@@ -131,7 +131,7 @@ Cada página calcula los beneficios tributarios de ese modelo.
 - [Devolución del IVA en vehículos eléctricos e híbridos](https://certiveh.co/blog/devolucion-iva-vehiculos-electricos-hibridos-colombia/): cómo funciona.
 - [Cómo recuperar el IVA paso a paso](https://certiveh.co/blog/como-recuperar-iva-carro-electrico-paso-a-paso/): documentos y radicación ante la DIAN.
 - [Cita en la DIAN para la devolución del IVA](https://certiveh.co/blog/cita-dian-devolucion-iva-carro-electrico-hibrido/): qué seccionales la exigen y cómo se atiende.
-- [Certificado UPME antes de comprar](https://certiveh.co/blog/certificado-upme-antes-de-comprar-factura-sin-iva/): cómo funciona la factura sin IVA (CertiVeh, por ahora, solo recibe solicitudes con la factura ya emitida).
+- [Certificado UPME antes de comprar](https://certiveh.co/blog/certificado-upme-antes-de-comprar-factura-sin-iva/): cómo funcionaba la factura sin IVA; desde el 24 de diciembre de 2026 la Ley de Rescate la quita a los carros livianos de uso particular (CertiVeh solo recibe facturas emitidas hasta el 23 de diciembre de 2026).
 - [Deducción del 50% en renta](https://certiveh.co/blog/deduccion-renta-vehiculo-electrico-hibrido-colombia/): cómo funciona y qué errores evitar.
 - [Cuánto se ahorra en impuestos](https://certiveh.co/blog/cuanto-ahorro-impuestos-vehiculo-electrico-colombia/): ejemplos con cifras.
 - [Beneficios después de comprar](https://certiveh.co/blog/beneficios-tributarios-vehiculo-electrico-despues-de-comprar/): si ya compró el vehículo y no reclamó los beneficios.

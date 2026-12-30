@@ -107,3 +107,41 @@ test('si hay dist/: ninguna página construida dice las frases viejas, y la home
   const tc = readFileSync(join(DIST, 'terminos-y-condiciones/index.html'), 'utf8').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert.ok(tc.includes('haya sido emitida hasta el 23 de diciembre de 2026, inclusive.'));
 });
+
+/**
+ * Ronda 1 de la auditoría legal (30-dic-2026): los mutantes que vivían. Sin distinguir mayúsculas; cualquier «rige desde el N»,
+ * «se promulgó el N» o «vigente desde el N» de diciembre con N ≠ 24; cualquier «Diario Oficial (No.) N» con N ≠ 53.733; «pendiente de
+ * promulgación»; «quitaría» fuera del análisis histórico del art. 66/69; la nota del 30-dic en los blogs de la ley; y el art. 60 en llms.txt.
+ */
+test('ronda 1: la fecha, el Diario y el estado de la ley, sin variantes que se escapen', () => {
+  const lista = [...ficheros(join(RAIZ, 'src'), ['.astro', '.ts', '.tsx', '.js', '.mjs', '.json', '.md']), join(RAIZ, 'public/llms.txt')];
+  assert.ok(lista.length > 80);
+  const malas = [];
+  for (const p of lista) {
+    const t = readFileSync(p, 'utf8');
+    const r = relative(RAIZ, p);
+    if (r.startsWith('tests/')) continue;
+    const bajo = t.toLowerCase();
+    for (const v of VIEJAS) if (bajo.includes(v.toLowerCase())) malas.push(`${r}: «${v}»`);
+    for (const v of ['pendiente de promulgación', 'pendiente de promulgacion', 'hasta el 24 de diciembre de 2026', 'desde el 25 de diciembre de 2026'])
+      if (bajo.includes(v)) malas.push(`${r}: «${v}»`);
+    for (const m of t.matchAll(/(rige desde el|se promulgó el|promulgada el|vigente desde el|promulgó el)\s+(\d{1,2}) de diciembre de 2026/gi))
+      if (m[2] !== '24') malas.push(`${r}: «${m[0]}»`);
+    for (const m of t.matchAll(/Diario Oficial(?: No\.)?\s+(\d{2}\.?\d{3})/g))
+      if (m[1].replace('.', '') !== '53733') malas.push(`${r}: «${m[0]}»`);
+    if (!r.endsWith('articulo-66-ley-de-rescate-carros-electricos-hibridos.astro') && !r.endsWith('ley-de-rescate-iva-carros-electricos-hibridos-ley-1715.astro') && /quitar[ií]a/i.test(t))
+      malas.push(`${r}: «quitaría» fuera del análisis histórico`);
+  }
+  assert.deepEqual(malas, []);
+  // El control: el barrido ve las variantes.
+  assert.ok(/(rige desde el)\s+(\d{1,2}) de diciembre de 2026/i.test('Rige desde el 25 de diciembre de 2026') );
+});
+
+test('ronda 1: la nota del 30-dic en los blogs de la ley, y el art. 60 con su ley en llms.txt', () => {
+  for (const b of ['articulo-66-ley-de-rescate-carros-electricos-hibridos', 'certificado-upme-antes-de-comprar-factura-sin-iva', 'cierre-ventana-upme-15-diciembre-2026',
+    'ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos', 'ley-de-rescate-iva-carros-electricos-hibridos-ley-1715'])
+    assert.ok(leer(`src/pages/blog/${b}.astro`).includes('Actualización del 30 de diciembre de 2026'), b);
+  const llms = leer('public/llms.txt');
+  assert.ok(/art[ií]culo 60/.test(llms) && !/art[ií]culo 6[1-9]\b[^.]*Ley 1715/.test(llms));
+  assert.ok(llms.includes('Ley 2646 de 2026') && llms.includes('53.733'));
+});
