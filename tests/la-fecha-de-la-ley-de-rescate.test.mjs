@@ -145,3 +145,116 @@ test('ronda 1: la nota del 30-dic en los blogs de la ley, y el art. 60 con su le
   assert.ok(/art[ií]culo 60/.test(llms) && !/art[ií]culo 6[1-9]\b[^.]*Ley 1715/.test(llms));
   assert.ok(llms.includes('Ley 2646 de 2026') && llms.includes('53.733'));
 });
+
+/**
+ * Ronda 2 de la auditoría (30-dic-2026). (a) Ninguna fecha de factura distinta de la regla: nunca «antes del 23 de diciembre de 2026»;
+ * junto a «factura» (150 caracteres a cada lado), «hasta el N de diciembre de 2026» solo con N = 23 y «antes del N…» solo con N = 24.
+ * (b) Cualquier fórmula de vigencia o promulgación con cualquier día de cualquier mes de 2026 o 2027 dice el 24 de diciembre de 2026.
+ * (c) Nunca «desde el 1 de enero de 2027» cerca de «Ley de Rescate» (la ley rige desde su promulgación, no desde una fecha fija).
+ * Las excepciones son de OTRAS cosas, con su motivo, y cada una se cuenta para que no se vuelva un comodín.
+ */
+const EXCEPCIONES_DE_FECHA = [
+  // El Reglamento del Código Win Win (Términos): su versión 1.0 rige desde el 14 de mayo de 2026. No es la Ley de Rescate.
+  { fichero: 'src/pages/terminos-y-condiciones.astro', texto: 'vigente desde el 14 de mayo de 2026', veces: 2 },
+  { fichero: 'src/pages/terminos-y-condiciones.astro', texto: 'rige desde el 14 de mayo de 2026', veces: 1 },
+  // El Comunicado DIAN 152: no hace falta PEDIR la devolución antes del 31-dic-2026 (plazo para radicar, no fecha de la factura).
+  { fichero: 'src/pages/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos.astro', texto: 'hacerlo antes del 31 de diciembre de 2026', veces: 1 },
+  { fichero: 'public/llms.txt', texto: 'hacerlo antes del 31 de diciembre de 2026', veces: 1 },
+];
+const VIGENCIA = /(rige desde el|entró en vigor el|en vigor desde el|vigente desde el|en vigencia desde el|aplica desde el|se promulgó el|promulgada el)\s+(\d{1,2}) de ([a-záéíóú]+) de (2026|2027)/gi;
+/** Las fechas malas de un texto (sin las excepciones permitidas en ese fichero). */
+function fechasMalas(t, r) {
+  const permitidas = EXCEPCIONES_DE_FECHA.filter((e) => e.fichero === r).map((e) => e.texto.toLowerCase());
+  const permitida = (i, largo) => permitidas.some((p) => {
+    const bajo = t.toLowerCase();
+    for (let j = bajo.indexOf(p); j !== -1; j = bajo.indexOf(p, j + 1)) if (j <= i && i + largo <= j + p.length) return true;
+    return false;
+  });
+  const malas = [];
+  if (/antes del 23 de diciembre de 2026/i.test(t)) malas.push('«antes del 23 de diciembre de 2026»');
+  for (const m of t.matchAll(/(hasta el|antes del)\s+(\d{1,2}) de diciembre de 2026/gi)) {
+    const v = t.slice(Math.max(0, m.index - 150), m.index + m[0].length + 150).toLowerCase();
+    if (!v.includes('factura')) continue;
+    const bien = m[1].toLowerCase() === 'hasta el' ? '23' : '24';
+    if (m[2] !== bien && !permitida(m.index, m[0].length)) malas.push(`«${m[0]}» junto a «factura»`);
+  }
+  for (const m of t.matchAll(VIGENCIA))
+    if (!(m[2] === '24' && m[3].toLowerCase() === 'diciembre' && m[4] === '2026') && !permitida(m.index, m[0].length)) malas.push(`«${m[0]}»`);
+  for (const m of t.matchAll(/desde el 1 de enero de 2027/gi))
+    if (/ley de rescate/i.test(t.slice(Math.max(0, m.index - 300), m.index + m[0].length + 300))) malas.push(`«${m[0]}» cerca de «Ley de Rescate»`);
+  return malas;
+}
+test('ronda 2: ninguna fecha de factura, de vigencia ni de promulgación distinta de la regla, en src/ y llms.txt', () => {
+  const lista = [...ficheros(join(RAIZ, 'src'), ['.astro', '.ts', '.tsx', '.js', '.mjs', '.json', '.md']), join(RAIZ, 'public/llms.txt')];
+  assert.ok(lista.length > 80);
+  const malas = [];
+  for (const p of lista) {
+    const r = relative(RAIZ, p);
+    for (const m of fechasMalas(readFileSync(p, 'utf8'), r)) malas.push(`${r}: ${m}`);
+  }
+  assert.deepEqual(malas, []);
+  // Las excepciones existen tal cual y no más veces (si desaparecen o se multiplican, se revisan).
+  for (const e of EXCEPCIONES_DE_FECHA) {
+    const n = leer(e.fichero).toLowerCase().split(e.texto.toLowerCase()).length - 1;
+    assert.equal(n, e.veces, `${e.fichero}: «${e.texto}» ${n} veces`);
+  }
+});
+test('ronda 2, el control: los mutantes no pasan', () => {
+  for (const t of [
+    'solo recibimos facturas emitidas antes del 23 de diciembre de 2026.',
+    'solo recibimos facturas emitidas hasta el 22 de diciembre de 2026.',
+    'la factura debe ser de antes del 25 de diciembre de 2026.',
+    'La Ley de Rescate entró en vigor el 25 de diciembre de 2026.',
+    'La ley está vigente desde el 1 de enero de 2027.',
+    'La Ley 2646 aplica desde el 26 de diciembre de 2026.',
+    'La Ley de Rescate cambia las reglas desde el 1 de enero de 2027.',
+    'promulgada el 23 de diciembre de 2026',
+  ]) assert.ok(fechasMalas(t, 'x').length > 0, t);
+  assert.deepEqual(fechasMalas('Solo recibimos facturas emitidas hasta el 23 de diciembre de 2026; la ley rige desde el 24 de diciembre de 2026.', 'x'), []);
+  assert.deepEqual(fechasMalas('Una factura emitida antes del 24 de diciembre de 2026.', 'x'), []);
+});
+
+test('ronda 2: las fichas de vehículo dicen la condición de la fecha en la FAQ visible, en su JSON-LD y bajo el beneficio', () => {
+  const f = leer('src/pages/vehiculos/[slug].astro');
+  const CONDICION = 'Si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.';
+  assert.ok(f.includes(`const LA_CONDICION_DE_LA_LEY = '${CONDICION}';`));
+  assert.ok(f.includes("const SOLO_HASTA_EL_23 = 'Para vehículos livianos de uso particular, solo con factura hasta el 23 de diciembre de 2026.';"));
+  assert.ok(f.includes('si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.`;'));
+  // La FAQ visible y el JSON-LD salen de las mismas constantes.
+  for (const c of ['faqElegible', 'faqIva', 'faqRenta']) {
+    assert.ok(f.includes(`text: ${c},`), `JSON-LD sin ${c}`);
+    assert.ok(new RegExp(`<div class="v-faq-body" id="v-faq-\\d">\\{${c}\\}</div>`).test(f), `FAQ visible sin ${c}`);
+  }
+  assert.ok(f.includes('${SOLO_HASTA_EL_23}`;'));
+  assert.ok(f.includes('(incluye base gravable en renta). {LA_CONDICION_DE_LA_LEY}</div>'));
+  assert.ok(!/es elegible para los beneficios tributarios que otorga el certificado UPME en Colombia\.`/.test(f), 'la FAQ sin la condición');
+  // En el HTML construido, las 16 fichas.
+  const dist = join(DIST, 'vehiculos');
+  if (!existsSync(dist)) return;
+  const fichas = readdirSync(dist).filter((n) => existsSync(join(dist, n, 'index.html')));
+  assert.equal(fichas.length, 16, `${fichas.length} fichas`);
+  for (const n of fichas) {
+    const html = readFileSync(join(dist, n, 'index.html'), 'utf8');
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((j) => j['@type'] === 'FAQPage');
+    assert.ok(ld, n);
+    const visibles = [...html.matchAll(/<div class="v-faq-body" id="v-faq-(\d)">([\s\S]*?)<\/div>/g)].map((m) => m[2].replace(/<[^>]+>/g, '').replace(/&#36;/g, '$'));
+    const textoLd = ld.mainEntity.map((q) => q.acceptedAnswer.text);
+    for (const i of [0, 1, 2]) assert.equal(visibles[i], textoLd[i], `${n}: la pregunta ${i + 1}`);
+    assert.ok(textoLd[0].includes('si tu factura es de hasta el 23 de diciembre de 2026'), n);
+    assert.ok(textoLd[1].endsWith('solo con factura hasta el 23 de diciembre de 2026.') && textoLd[2].endsWith('solo con factura hasta el 23 de diciembre de 2026.'), n);
+    assert.ok(html.includes(CONDICION), `${n}: bajo el beneficio`);
+  }
+});
+
+test('ronda 2: el blog de la factura sin IVA, sin «Vas a comprar» y con el CTA de quien ya compró', () => {
+  const b = leer('src/pages/blog/certificado-upme-antes-de-comprar-factura-sin-iva.astro');
+  assert.ok(!/vas a comprar/i.test(b) && !/voy%20a%20comprar/i.test(b));
+  assert.ok(b.includes('<p><strong>¿Ya compraste?</strong> Si tu factura es de hasta el 23 de diciembre de 2026, tramitamos tu certificado UPME y tu Devolución de IVA (5% del valor del vehículo).'));
+  assert.ok(b.includes('Para los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026, la Ley de Rescate quita también la deducción en renta (artículo 60).'));
+  assert.ok(!b.includes('te sirve igual'));
+  // El art. 66: su descripción (la de Google) ya no habla en condicional.
+  const a66 = leer('src/pages/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos.astro');
+  const desc = a66.match(/description="([^"]*)"/)[1];
+  assert.ok(!/quitar[ií]a|aplicar[ií]a/.test(desc) && desc.includes('artículo 60 de la Ley 2646 de 2026'));
+  assert.ok(!/quitar[ií]a|aplicar[ií]a/.test(a66.match(/<div class="banner-subtitle">([\s\S]*?)<\/div>/)[1]));
+});

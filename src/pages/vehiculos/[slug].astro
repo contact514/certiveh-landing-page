@@ -80,8 +80,19 @@ const pctIva = (iva / totalBeneficio) * 100;
 const pctRenta = (renta / totalBeneficio) * 100;
 const CSS_FICHA_CALC = `${CSS_CALC}\n  @media (max-width: 900px) {\n${CSS_CALC_MOVIL}\n  }`;
 
+/**
+ * La Ley de Rescate (Ley 2646 de 2026, art. 60; rige desde el 24-dic-2026): sin la exclusión del IVA ni la deducción en renta de la
+ * Ley 1715 para los vehículos eléctricos o híbridos livianos de uso particular. Cada ficha dice la condición de la fecha de la factura
+ * en la FAQ visible, en su JSON-LD (los mismos textos) y bajo el beneficio estimado (30-dic-2026).
+ */
+const LA_CONDICION_DE_LA_LEY = 'Si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.';
+const SOLO_HASTA_EL_23 = 'Para vehículos livianos de uso particular, solo con factura hasta el 23 de diciembre de 2026.';
+const faqElegible = `Sí. El ${v.marca} ${v.modelo} es un vehículo ${v.tipoLabel.toLowerCase()} y es elegible para los beneficios tributarios que otorga el certificado UPME en Colombia, si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.`;
+const faqIva = `El IVA de los eléctricos e híbridos es del 5% sobre el valor del vehículo antes de impuestos, y con el certificado UPME puedes solicitar a la DIAN la devolución del 100% de ese IVA. Sobre un precio de referencia de ${fmt(v.precioCOP)} el estimado es de ${fmt(iva)}; la cifra exacta es la que aparece discriminada como IVA en tu factura. ${SOLO_HASTA_EL_23}`;
+const faqRenta = `Puedes deducir hasta el 50% del valor del vehículo, es decir ${fmt(renta)}, de tu base gravable en la declaración de renta, en un periodo máximo de 15 años desde la entrada en operación del vehículo. ${SOLO_HASTA_EL_23}`;
+
 const title = `${v.marca} ${v.modelo}, Certificado UPME y Devolución de IVA | CertiVeh`;
-const description = `¿Tienes un ${v.marca} ${v.modelo}? Estima cuánto IVA puedes solicitar (aprox. ${fmt(iva)}) y cuánto deducir en renta (aprox. ${fmt(renta)}). CertiVeh gestiona tu certificado UPME y la devolución de IVA ante la DIAN.`;
+const description = `¿Tienes un ${v.marca} ${v.modelo} facturado hasta el 23 de diciembre de 2026? Estima cuánto IVA puedes solicitar (aprox. ${fmt(iva)}) y cuánto deducir en renta (aprox. ${fmt(renta)}). CertiVeh gestiona tu certificado UPME y la devolución de IVA ante la DIAN.`;
 const keywords = `${v.marca} ${v.modelo} certificado UPME, ${v.marca} ${v.modelo} beneficios tributarios, ${v.marca} ${v.modelo} devolución IVA Colombia, gestión IVA DIAN ${v.marca}, ${v.slug.replace(/-/g, ' ')}`;
 
 const breadcrumbLd = JSON.stringify({
@@ -121,7 +132,7 @@ const faqLd = JSON.stringify({
       name: `¿El ${v.marca} ${v.modelo} aplica para el certificado UPME?`,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: `Sí. El ${v.marca} ${v.modelo} es un vehículo ${v.tipoLabel.toLowerCase()} y es elegible para los beneficios tributarios que otorga el certificado UPME en Colombia.`,
+        text: faqElegible,
       },
     },
     {
@@ -129,7 +140,7 @@ const faqLd = JSON.stringify({
       name: `¿Cuánto me devuelve la DIAN por el IVA de mi ${v.marca} ${v.modelo}?`,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: `El IVA de los eléctricos e híbridos es del 5% sobre el valor del vehículo antes de impuestos, y con el certificado UPME puedes solicitar a la DIAN la devolución del 100% de ese IVA. Sobre un precio de referencia de ${fmt(v.precioCOP)} el estimado es de ${fmt(iva)}; la cifra exacta es la que aparece discriminada como IVA en tu factura.`,
+        text: faqIva,
       },
     },
     {
@@ -137,7 +148,7 @@ const faqLd = JSON.stringify({
       name: '¿Cuánto puedo deducir en mi declaración de renta?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: `Puedes deducir hasta el 50% del valor del vehículo, es decir ${fmt(renta)}, de tu base gravable en la declaración de renta, en un periodo máximo de 15 años desde la entrada en operación del vehículo.`,
+        text: faqRenta,
       },
     },
     {
@@ -295,7 +306,7 @@ const faqLd = JSON.stringify({
 
           <div class="res" data-ui>
             <div class="big">{fmt(totalBeneficio)}</div>
-            <div class="s">Beneficio total estimado para tu {v.marca} {v.modelo} (incluye base gravable en renta)</div>
+            <div class="s">Beneficio total estimado para tu {v.marca} {v.modelo} (incluye base gravable en renta). {LA_CONDICION_DE_LA_LEY}</div>
             <div class="row">
               <b>Por cada $1 de costo total, un beneficio estimado de $<span {...conCambio(despues ? despues.roi.toLocaleString('es-CO') : '')}>{roi.toLocaleString('es-CO')}</span></b>
               <span class="k">Beneficio estimado menos el costo total (incluye base gravable): <span {...conCambio(despues ? fmt(despues.neto) : '')}>{fmt(neto)}</span> COP</span>
@@ -320,21 +331,21 @@ const faqLd = JSON.stringify({
           <span>¿El {v.marca} {v.modelo} aplica para el certificado UPME?</span>
           <div class="v-faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="2" x2="7" y2="12"/><line x1="2" y1="7" x2="12" y2="7"/></svg></div>
         </button>
-        <div class="v-faq-body" id="v-faq-1">Sí. El {v.marca} {v.modelo} es un vehículo {v.tipoLabel.toLowerCase()} y es elegible para los beneficios tributarios que otorga el certificado UPME en Colombia.</div>
+        <div class="v-faq-body" id="v-faq-1">{faqElegible}</div>
       </div>
       <div class="v-faq-item">
         <button class="v-faq-btn" onclick="this.parentElement.classList.toggle('open')" aria-expanded="false" aria-controls="v-faq-2">
           <span>¿Cuánto me devuelve la DIAN por el IVA de mi {v.marca} {v.modelo}?</span>
           <div class="v-faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="2" x2="7" y2="12"/><line x1="2" y1="7" x2="12" y2="7"/></svg></div>
         </button>
-        <div class="v-faq-body" id="v-faq-2">El IVA de los eléctricos e híbridos es del 5% sobre el valor del vehículo antes de impuestos, y con el certificado UPME puedes solicitar a la DIAN la devolución del 100% de ese IVA. Sobre un precio de referencia de {fmt(v.precioCOP)} el estimado es de {fmt(iva)}; la cifra exacta es la que aparece discriminada como IVA en tu factura.</div>
+        <div class="v-faq-body" id="v-faq-2">{faqIva}</div>
       </div>
       <div class="v-faq-item">
         <button class="v-faq-btn" onclick="this.parentElement.classList.toggle('open')" aria-expanded="false" aria-controls="v-faq-3">
           <span>¿Cuánto puedo deducir en mi declaración de renta?</span>
           <div class="v-faq-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="2" x2="7" y2="12"/><line x1="2" y1="7" x2="12" y2="7"/></svg></div>
         </button>
-        <div class="v-faq-body" id="v-faq-3">Puedes deducir hasta el 50% del valor del vehículo, es decir {fmt(renta)}, de tu base gravable en la declaración de renta, en un periodo máximo de 15 años desde la entrada en operación del vehículo.</div>
+        <div class="v-faq-body" id="v-faq-3">{faqRenta}</div>
       </div>
       <div class="v-faq-item">
         <button class="v-faq-btn" onclick="this.parentElement.classList.toggle('open')" aria-expanded="false" aria-controls="v-faq-4">
