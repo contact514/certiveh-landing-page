@@ -1,0 +1,21 @@
+---
+/**
+ * **La nota de la Ley de Rescate en los artículos evergreen del blog** (30-dic-2026). Va arriba de cada artículo que explica la
+ * exclusión del IVA, su devolución o la deducción en renta, como primer bloque de `.article-body`, con la misma pieza que las notas de
+ * «Actualización del 30 de diciembre de 2026» de los blogs de la ley (`.callout.red` de `BlogLayout`). Un solo texto, aquí.
+ *
+ * Hechos (Diario Oficial No. 53.733): la Ley 2646 de 2026 se promulgó el 24-dic-2026 y rige desde ese día (art. 166); su art. 60
+ * deja sin los arts. 11 y 12 de la Ley 1715 a los vehículos eléctricos o híbridos livianos de uso particular. CertiVeh solo recibe
+ * facturas emitidas hasta el 23-dic-2026; nunca aplica al gas natural.
+ *
+ * `flotas`: el artículo de las flotas de empresa. El art. 60 no nombra los vehículos de carga ni los de transporte público, pero
+ * CertiVeh recibe solo facturas hasta el 23-dic-2026 para todos los eléctricos e híbridos.
+ */
+interface Props { flotas?: boolean }
+const { flotas = false } = Astro.props;
+const NOTA_DE_LA_LEY = 'La Ley de Rescate (Ley 2646 de 2026) rige desde el 24 de diciembre de 2026 y su artículo 60 quita la exclusión del IVA y la deducción en renta a los vehículos eléctricos e híbridos livianos de uso particular facturados desde ese día.';
+const resto = flotas
+  ? 'El artículo no nombra los vehículos de carga ni los de transporte público, que no son de uso particular, pero en CertiVeh solo recibimos facturas de vehículos eléctricos e híbridos emitidas hasta el 23 de diciembre de 2026. Lo que sigue vale para esas facturas (y para el gas natural, al que no aplica).'
+  : 'Lo que sigue vale para las facturas emitidas hasta el 23 de diciembre de 2026 (y para el gas natural, al que no aplica).';
+---
+<div class="callout red" data-nota-de-la-ley-de-rescate><strong>Actualización del 30 de diciembre de 2026.</strong> {NOTA_DE_LA_LEY} {resto}</div>

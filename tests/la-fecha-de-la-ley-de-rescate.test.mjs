@@ -258,3 +258,54 @@ test('ronda 2: el blog de la factura sin IVA, sin «Vas a comprar» y con el CTA
   assert.ok(!/quitar[ií]a|aplicar[ií]a/.test(desc) && desc.includes('artículo 60 de la Ley 2646 de 2026'));
   assert.ok(!/quitar[ií]a|aplicar[ií]a/.test(a66.match(/<div class="banner-subtitle">([\s\S]*?)<\/div>/)[1]));
 });
+
+/**
+ * La nota de la Ley de Rescate arriba de cada artículo del blog que habla de la exclusión del IVA, de su devolución o de la deducción
+ * en renta (30-dic-2026). El conjunto sale del árbol; vale la nota compartida (`NotaDeLaLeyDeRescate.astro`) o la nota propia de los
+ * blogs de la ley. En la fuente, como primer bloque de `.article-body`; en dist/, el texto antes del primer párrafo del cuerpo.
+ */
+const HABLA_DE_LOS_BENEFICIOS = /exclusi[óo]n del IVA|devoluci[óo]n (?:del |de )?IVA|deducci[óo]n (?:del 50\s?% )?en (?:la )?renta/i;
+const NOTA_COMPARTIDA = 'La Ley de Rescate (Ley 2646 de 2026) rige desde el 24 de diciembre de 2026 y su artículo 60 quita la exclusión del IVA y la deducción en renta a los vehículos eléctricos e híbridos livianos de uso particular facturados desde ese día.';
+test('la nota de la Ley de Rescate: arriba de cada artículo del blog que habla de los beneficios', () => {
+  const blogs = ficheros(join(RAIZ, 'src/pages/blog'), ['.astro']).filter((p) => !p.endsWith('/index.astro'));
+  const conBeneficios = blogs.filter((p) => HABLA_DE_LOS_BENEFICIOS.test(readFileSync(p, 'utf8')));
+  // Control: el barrido llega y el filtro no deja fuera los que sabemos.
+  assert.ok(blogs.length >= 20, `solo ${blogs.length} artículos`);
+  for (const s of ['flotas-electricas-hibridas-beneficios-tributarios-empresas', 'cita-dian-devolucion-iva-carro-electrico-hibrido', 'deduccion-renta-vehiculo-electrico-hibrido-colombia', 'resolucion-upme-400-2026-ventana-continua-certificado'])
+    assert.ok(conBeneficios.some((p) => p.endsWith(`/${s}.astro`)), s);
+  assert.ok(conBeneficios.length >= 19, `solo ${conBeneficios.length} con los beneficios`);
+  const sinNota = [];
+  for (const p of conBeneficios) {
+    const t = readFileSync(p, 'utf8');
+    const cuerpo = t.indexOf('<div class="article-body">');
+    const primero = t.slice(cuerpo + '<div class="article-body">'.length).trimStart();
+    const compartida = /^<NotaDeLaLeyDeRescate(?: flotas)? \/>/.test(primero) && t.includes("import NotaDeLaLeyDeRescate from '../../app/components/NotaDeLaLeyDeRescate.astro';");
+    // La nota propia de un blog de la ley: antes del primer <h2> del cuerpo (en `ley-1715` va justo detrás del párrafo de entrada).
+    const h2 = primero.indexOf('<h2');
+    const propia = /<div class="callout red">\s*<strong>Actualización del 30 de diciembre de 2026\.<\/strong>/.test(primero.slice(0, h2 < 0 ? 3000 : h2));
+    if (!compartida && !propia) sinNota.push(relative(RAIZ, p));
+    if (compartida && !t.includes('dateModified="2026-12-30"')) sinNota.push(`${relative(RAIZ, p)}: dateModified`);
+  }
+  assert.deepEqual(sinNota, []);
+  // El componente: su texto, el de las flotas, y la pieza de las notas de la ley.
+  const c = leer('src/app/components/NotaDeLaLeyDeRescate.astro');
+  assert.ok(c.includes(`const NOTA_DE_LA_LEY = '${NOTA_COMPARTIDA}';`));
+  assert.ok(c.includes("  : 'Lo que sigue vale para las facturas emitidas hasta el 23 de diciembre de 2026 (y para el gas natural, al que no aplica).';"));
+  assert.ok(c.includes('<div class="callout red" data-nota-de-la-ley-de-rescate><strong>Actualización del 30 de diciembre de 2026.</strong> {NOTA_DE_LA_LEY} {resto}</div>'));
+  assert.equal(leer('src/pages/blog/flotas-electricas-hibridas-beneficios-tributarios-empresas.astro').split('<NotaDeLaLeyDeRescate flotas />').length, 2);
+  // En dist/: cada página con la nota antes del primer párrafo del cuerpo.
+  if (!existsSync(join(DIST, 'blog'))) return;
+  const malas = [];
+  for (const p of conBeneficios) {
+    const slug = p.split('/').pop().replace(/\.astro$/, '');
+    const html = readFileSync(join(DIST, 'blog', slug, 'index.html'), 'utf8');
+    const cuerpo = html.indexOf('class="article-body"');
+    const nota = html.indexOf('<strong>Actualización del 30 de diciembre de 2026.</strong>', cuerpo);
+    const h2 = html.indexOf('<h2', cuerpo);
+    if (cuerpo < 0 || nota < 0 || (h2 >= 0 && nota > h2)) malas.push(slug);
+    // La nota compartida, antes del primer párrafo del cuerpo y con su texto entero.
+    const compartida = html.indexOf('data-nota-de-la-ley-de-rescate', cuerpo);
+    if (compartida >= 0 && (compartida > html.indexOf('<p', cuerpo) || !html.includes(NOTA_COMPARTIDA))) malas.push(`${slug}: la compartida`);
+  }
+  assert.deepEqual(malas, []);
+});
