@@ -265,7 +265,7 @@ test('ronda 2: el blog de la factura sin IVA, sin «Vas a comprar» y con el CTA
  * blogs de la ley. En la fuente, como primer bloque de `.article-body`; en dist/, el texto antes del primer párrafo del cuerpo.
  */
 const HABLA_DE_LOS_BENEFICIOS = /exclusi[óo]n del IVA|devoluci[óo]n (?:del |de )?IVA|deducci[óo]n (?:del 50\s?% )?en (?:la )?renta/i;
-const NOTA_COMPARTIDA = 'La Ley de Rescate (Ley 2646 de 2026) rige desde el 24 de diciembre de 2026 y su artículo 60 quita la exclusión del IVA y la deducción en renta a los vehículos eléctricos e híbridos livianos de uso particular facturados desde ese día.';
+const NOTA_COMPARTIDA = 'La Ley de Rescate (Ley 2646 de 2026) rige desde el 24 de diciembre de 2026: su artículo 60 quita la exclusión del IVA y la deducción en renta de la Ley 1715 a los vehículos eléctricos e híbridos livianos de uso particular.';
 test('la nota de la Ley de Rescate: arriba de cada artículo del blog que habla de los beneficios', () => {
   const blogs = ficheros(join(RAIZ, 'src/pages/blog'), ['.astro']).filter((p) => !p.endsWith('/index.astro'));
   const conBeneficios = blogs.filter((p) => HABLA_DE_LOS_BENEFICIOS.test(readFileSync(p, 'utf8')));
