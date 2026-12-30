@@ -82,17 +82,20 @@ const CSS_FICHA_CALC = `${CSS_CALC}\n  @media (max-width: 900px) {\n${CSS_CALC_M
 
 /**
  * La Ley de Rescate (Ley 2646 de 2026, art. 60; rige desde el 24-dic-2026): sin la exclusión del IVA ni la deducción en renta de la
- * Ley 1715 para los vehículos eléctricos o híbridos livianos de uso particular. Cada ficha dice la condición de la fecha de la factura
- * en la FAQ visible, en su JSON-LD (los mismos textos) y bajo el beneficio estimado (30-dic-2026).
+ * Ley 1715 para los vehículos eléctricos o híbridos livianos de uso particular. La ficha lo dice en la FAQ visible, en su JSON-LD
+ * (los mismos textos) y bajo el beneficio estimado (30-dic-2026). El IVA va con la fecha de la factura (CertiVeh solo recibe facturas
+ * hasta el 23-dic-2026); la renta, NO: es un impuesto de periodo (art. 338 de la Constitución) y desde cuándo aplica a cada
+ * declaración no se afirma aquí (hallazgo C1 de la auditoría final).
  */
-const LA_CONDICION_DE_LA_LEY = 'Si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.';
-const SOLO_HASTA_EL_23 = 'Para vehículos livianos de uso particular, solo con factura hasta el 23 de diciembre de 2026.';
-const faqElegible = `Sí. El ${v.marca} ${v.modelo} es un vehículo ${v.tipoLabel.toLowerCase()} y es elegible para los beneficios tributarios que otorga el certificado UPME en Colombia, si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.`;
-const faqIva = `El IVA de los eléctricos e híbridos es del 5% sobre el valor del vehículo antes de impuestos, y con el certificado UPME puedes solicitar a la DIAN la devolución del 100% de ese IVA. Sobre un precio de referencia de ${fmt(v.precioCOP)} el estimado es de ${fmt(iva)}; la cifra exacta es la que aparece discriminada como IVA en tu factura. ${SOLO_HASTA_EL_23}`;
-const faqRenta = `Puedes deducir hasta el 50% del valor del vehículo, es decir ${fmt(renta)}, de tu base gravable en la declaración de renta, en un periodo máximo de 15 años desde la entrada en operación del vehículo. ${SOLO_HASTA_EL_23}`;
+const LA_LEY_Y_EL_IVA = 'Para los vehículos livianos de uso particular, la Ley de Rescate quita la Devolución de IVA a los facturados desde el 24 de diciembre de 2026: solo recibimos facturas emitidas hasta el 23 de diciembre de 2026.';
+const LA_LEY_Y_LA_RENTA = 'A esos vehículos, la Ley de Rescate (artículo 60) también les quita la deducción en renta: desde cuándo aplica a tu declaración, revísalo con tu contador.';
+const LA_CONDICION_DE_LA_LEY = `${LA_LEY_Y_EL_IVA} ${LA_LEY_Y_LA_RENTA}`;
+const faqElegible = `Sí. El ${v.marca} ${v.modelo} es un vehículo ${v.tipoLabel.toLowerCase()} y es elegible para los beneficios tributarios que otorga el certificado UPME en Colombia. ${LA_CONDICION_DE_LA_LEY}`;
+const faqIva = `El IVA de los eléctricos e híbridos es del 5% sobre el valor del vehículo antes de impuestos, y con el certificado UPME puedes solicitar a la DIAN la devolución del 100% de ese IVA. Sobre un precio de referencia de ${fmt(v.precioCOP)} el estimado es de ${fmt(iva)}; la cifra exacta es la que aparece discriminada como IVA en tu factura. ${LA_LEY_Y_EL_IVA}`;
+const faqRenta = `Puedes deducir hasta el 50% del valor del vehículo, es decir ${fmt(renta)}, de tu base gravable en la declaración de renta, en un periodo máximo de 15 años desde la entrada en operación del vehículo. Para los vehículos livianos de uso particular, la Ley de Rescate (artículo 60) quita la deducción en renta: desde cuándo aplica a tu declaración, revísalo con tu contador.`;
 
 const title = `${v.marca} ${v.modelo}, Certificado UPME y Devolución de IVA | CertiVeh`;
-const description = `¿Tienes un ${v.marca} ${v.modelo} facturado hasta el 23 de diciembre de 2026? Estima cuánto IVA puedes solicitar (aprox. ${fmt(iva)}) y cuánto deducir en renta (aprox. ${fmt(renta)}). CertiVeh gestiona tu certificado UPME y la devolución de IVA ante la DIAN.`;
+const description = `¿Tienes un ${v.marca} ${v.modelo}? Estima cuánto IVA puedes solicitar (aprox. ${fmt(iva)}) y cuánto deducir en renta (aprox. ${fmt(renta)}). CertiVeh gestiona tu certificado UPME y la devolución de IVA ante la DIAN, con facturas emitidas hasta el 23 de diciembre de 2026.`;
 const keywords = `${v.marca} ${v.modelo} certificado UPME, ${v.marca} ${v.modelo} beneficios tributarios, ${v.marca} ${v.modelo} devolución IVA Colombia, gestión IVA DIAN ${v.marca}, ${v.slug.replace(/-/g, ' ')}`;
 
 const breadcrumbLd = JSON.stringify({

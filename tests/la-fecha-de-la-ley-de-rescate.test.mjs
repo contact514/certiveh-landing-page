@@ -216,16 +216,22 @@ test('ronda 2, el control: los mutantes no pasan', () => {
 
 test('ronda 2: las fichas de vehículo dicen la condición de la fecha en la FAQ visible, en su JSON-LD y bajo el beneficio', () => {
   const f = leer('src/pages/vehiculos/[slug].astro');
-  const CONDICION = 'Si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.';
-  assert.ok(f.includes(`const LA_CONDICION_DE_LA_LEY = '${CONDICION}';`));
-  assert.ok(f.includes("const SOLO_HASTA_EL_23 = 'Para vehículos livianos de uso particular, solo con factura hasta el 23 de diciembre de 2026.';"));
-  assert.ok(f.includes('si tu factura es de hasta el 23 de diciembre de 2026: la Ley de Rescate quita estos beneficios a los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026.`;'));
+  // C1 (auditoría final): el IVA con la fecha de la factura; la renta sin fecha propia (impuesto de periodo, art. 338).
+  const IVA = 'Para los vehículos livianos de uso particular, la Ley de Rescate quita la Devolución de IVA a los facturados desde el 24 de diciembre de 2026: solo recibimos facturas emitidas hasta el 23 de diciembre de 2026.';
+  const RENTA = 'A esos vehículos, la Ley de Rescate (artículo 60) también les quita la deducción en renta: desde cuándo aplica a tu declaración, revísalo con tu contador.';
+  const RENTA_SOLA = 'Para los vehículos livianos de uso particular, la Ley de Rescate (artículo 60) quita la deducción en renta: desde cuándo aplica a tu declaración, revísalo con tu contador.';
+  const CONDICION = `${IVA} ${RENTA}`;
+  assert.ok(f.includes(`const LA_LEY_Y_EL_IVA = '${IVA}';`));
+  assert.ok(f.includes(`const LA_LEY_Y_LA_RENTA = '${RENTA}';`));
+  assert.ok(f.includes('const LA_CONDICION_DE_LA_LEY = `${LA_LEY_Y_EL_IVA} ${LA_LEY_Y_LA_RENTA}`;'));
+  assert.ok(f.includes('en Colombia. ${LA_CONDICION_DE_LA_LEY}`;'));
+  assert.ok(f.includes('discriminada como IVA en tu factura. ${LA_LEY_Y_EL_IVA}`;'));
+  assert.ok(f.includes(`desde la entrada en operación del vehículo. ${RENTA_SOLA}\`;`));
   // La FAQ visible y el JSON-LD salen de las mismas constantes.
   for (const c of ['faqElegible', 'faqIva', 'faqRenta']) {
     assert.ok(f.includes(`text: ${c},`), `JSON-LD sin ${c}`);
     assert.ok(new RegExp(`<div class="v-faq-body" id="v-faq-\\d">\\{${c}\\}</div>`).test(f), `FAQ visible sin ${c}`);
   }
-  assert.ok(f.includes('${SOLO_HASTA_EL_23}`;'));
   assert.ok(f.includes('(incluye base gravable en renta). {LA_CONDICION_DE_LA_LEY}</div>'));
   assert.ok(!/es elegible para los beneficios tributarios que otorga el certificado UPME en Colombia\.`/.test(f), 'la FAQ sin la condición');
   // En el HTML construido, las 16 fichas.
@@ -240,8 +246,8 @@ test('ronda 2: las fichas de vehículo dicen la condición de la fecha en la FAQ
     const visibles = [...html.matchAll(/<div class="v-faq-body" id="v-faq-(\d)">([\s\S]*?)<\/div>/g)].map((m) => m[2].replace(/<[^>]+>/g, '').replace(/&#36;/g, '$'));
     const textoLd = ld.mainEntity.map((q) => q.acceptedAnswer.text);
     for (const i of [0, 1, 2]) assert.equal(visibles[i], textoLd[i], `${n}: la pregunta ${i + 1}`);
-    assert.ok(textoLd[0].includes('si tu factura es de hasta el 23 de diciembre de 2026'), n);
-    assert.ok(textoLd[1].endsWith('solo con factura hasta el 23 de diciembre de 2026.') && textoLd[2].endsWith('solo con factura hasta el 23 de diciembre de 2026.'), n);
+    assert.ok(textoLd[0].endsWith(CONDICION), n);
+    assert.ok(textoLd[1].endsWith(IVA) && textoLd[2].endsWith(RENTA_SOLA), n);
     assert.ok(html.includes(CONDICION), `${n}: bajo el beneficio`);
   }
 });
@@ -250,7 +256,7 @@ test('ronda 2: el blog de la factura sin IVA, sin «Vas a comprar» y con el CTA
   const b = leer('src/pages/blog/certificado-upme-antes-de-comprar-factura-sin-iva.astro');
   assert.ok(!/vas a comprar/i.test(b) && !/voy%20a%20comprar/i.test(b));
   assert.ok(b.includes('<p><strong>¿Ya compraste?</strong> Si tu factura es de hasta el 23 de diciembre de 2026, tramitamos tu certificado UPME y tu Devolución de IVA (5% del valor del vehículo).'));
-  assert.ok(b.includes('Para los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026, la Ley de Rescate quita también la deducción en renta (artículo 60).'));
+  assert.ok(b.includes('Para los vehículos livianos de uso particular, la Ley de Rescate quita también la deducción en renta (artículo 60): desde cuándo aplica a tu declaración, revísalo con tu contador.'));
   assert.ok(!b.includes('te sirve igual'));
   // El art. 66: su descripción (la de Google) ya no habla en condicional.
   const a66 = leer('src/pages/blog/articulo-66-ley-de-rescate-carros-electricos-hibridos.astro');
@@ -308,4 +314,66 @@ test('la nota de la Ley de Rescate: arriba de cada artículo del blog que habla 
     if (compartida >= 0 && (compartida > html.indexOf('<p', cuerpo) || !html.includes(NOTA_COMPARTIDA))) malas.push(`${slug}: la compartida`);
   }
   assert.deepEqual(malas, []);
+});
+
+/**
+ * C1 de la auditoría final (30-dic-2026): la renta es un impuesto de periodo (art. 338 de la Constitución, explicado en
+ * `ley-de-rescate-aprobada…`), así que ninguna frase ata la deducción en renta a la fecha de la factura: ni «facturados desde…», ni
+ * «desde el 24 de diciembre» (salvo la vigencia de la ley: «rige/vigente desde el 24»), ni «hasta el 23 de diciembre». Se mira la
+ * MISMA oración (cortada en «. », fin de párrafo, de fila de tabla o de viñeta; una fila entera cuenta como una oración), hasta 120 caracteres a cada lado de «deducción en renta» o
+ * «deducir en renta». Lo del IVA sí va con la fecha de la factura.
+ */
+const LA_RENTA = /deduc(?:ción|cion|ir)(?: del 50\s?%)? en (?:la )?renta/gi;
+const FECHA_DE_FACTURA = /facturad[oa]s? desde|(?<!(?:rige|vigente|en vigor|en vigencia|que rige)\s)desde el 24 de diciembre|hasta el 23 de diciembre/i;
+// Sin excepciones hoy (revisado 30-dic-2026). La tabla «Tu factura / … / Deducción en renta» de la Ley de Rescate aprobada no casa:
+// su cabecera es otra fila (`</tr>` corta) y sus celdas no dicen «deducción en renta». Una excepción futura va aquí, con su motivo.
+const EXCEPCIONES_DE_LA_RENTA = [];
+function rentaConFecha(t, r) {
+  const permitidas = EXCEPCIONES_DE_LA_RENTA.filter((e) => e.fichero === r);
+  const malas = [];
+  for (const m of t.matchAll(LA_RENTA)) {
+    if (permitidas.some((e) => t.slice(Math.max(0, m.index - 4), m.index + m[0].length + 5) === e.texto)) continue;
+    const antes = t.slice(Math.max(0, m.index - 120), m.index);
+    const despues = t.slice(m.index + m[0].length, m.index + m[0].length + 120);
+    const corte = /\.\s|<\/(?:p|li|tr)>|\n\s*-\s|\n\s*\n/g;
+    const ini = [...antes.matchAll(corte)].pop();
+    const fin = despues.search(corte);
+    const oracion = antes.slice(ini ? ini.index + ini[0].length : 0) + m[0] + (fin < 0 ? despues : despues.slice(0, fin));
+    if (FECHA_DE_FACTURA.test(oracion)) malas.push(`«${oracion.replace(/\s+/g, ' ').trim()}»`);
+  }
+  return malas;
+}
+test('C1: ninguna frase ata la deducción en renta a la fecha de la factura, en src/ y llms.txt', () => {
+  const lista = [...ficheros(join(RAIZ, 'src'), ['.astro', '.ts', '.tsx', '.js', '.mjs', '.json', '.md']), join(RAIZ, 'public/llms.txt')];
+  assert.ok(lista.length > 80 && lista.some((p) => p.includes('/vehiculos/')) && lista.some((p) => p.endsWith('llms.txt')));
+  const malas = [];
+  let vistas = 0;
+  for (const p of lista) {
+    const t = readFileSync(p, 'utf8');
+    vistas += [...t.matchAll(LA_RENTA)].length;
+    for (const m of rentaConFecha(t, relative(RAIZ, p))) malas.push(`${relative(RAIZ, p)}: ${m}`);
+  }
+  assert.ok(vistas > 40, `solo ${vistas} menciones de la deducción en renta: el barrido no llega`);
+  assert.deepEqual(malas, []);
+  for (const e of EXCEPCIONES_DE_LA_RENTA) assert.equal(leer(e.fichero).split(e.texto).length - 1, e.veces, e.texto);
+  // En dist/, las fichas (los textos salen de constantes y plantillas).
+  if (existsSync(join(DIST, 'vehiculos'))) {
+    const fichas = ficheros(join(DIST, 'vehiculos'), ['.html']);
+    assert.ok(fichas.length >= 17);
+    for (const p of fichas) for (const m of rentaConFecha(readFileSync(p, 'utf8'), 'dist')) malas.push(`${relative(DIST, p)}: ${m}`);
+    assert.deepEqual(malas, []);
+  }
+});
+test('C1, el control: los mutantes no pasan y la vigencia de la ley sí', () => {
+  for (const t of [
+    'Para los vehículos livianos de uso particular facturados desde el 24 de diciembre de 2026, la Ley de Rescate quita también la deducción en renta (artículo 60).',
+    'Si tu factura es de hasta el 23 de diciembre de 2026, conservas la deducción en renta.',
+    'La deducción en renta no aplica desde el 24 de diciembre de 2026.',
+    'Puedes deducir en renta el 50% si tu factura es de hasta el 23 de diciembre de 2026.',
+    '<td>Hasta el 23 de diciembre de 2026</td> la deducción en renta, con el certificado.',
+  ]) assert.ok(rentaConFecha(t, 'x').length > 0, t);
+  for (const t of [
+    'La Ley de Rescate rige desde el 24 de diciembre de 2026: su artículo 60 quita la exclusión del IVA y la deducción en renta.',
+    'Solo recibimos facturas emitidas hasta el 23 de diciembre de 2026. A esos vehículos también les quita la deducción en renta: con tu contador.',
+  ]) assert.deepEqual(rentaConFecha(t, 'x'), [], t);
 });
