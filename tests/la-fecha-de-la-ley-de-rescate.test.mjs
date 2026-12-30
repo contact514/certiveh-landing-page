@@ -214,11 +214,19 @@ test('ronda 2, el control: los mutantes no pasan', () => {
   assert.deepEqual(fechasMalas('Una factura emitida antes del 24 de diciembre de 2026.', 'x'), []);
 });
 
+test('r4 (M4): la renta no se ata a la fecha por una anáfora («A esos vehículos…» tras «facturados desde el 24»)', () => {
+  for (const r of ['src/pages/vehiculos/[slug].astro', 'src/pages/vehiculos/index.astro']) {
+    assert.ok(!/A esos vehículos[^.]{0,80}renta/.test(leer(r)), r);
+    assert.ok(leer(r).includes('La Ley de Rescate (artículo 60) también quita la deducción en renta a los vehículos livianos de uso particular; como la renta es un impuesto de periodo, desde cuándo aplica a tu declaración lo revisas con tu contador.'), r);
+  }
+  assert.ok(!leer('src/pages/blog/resolucion-upme-400-2026-ventana-continua-certificado.astro').includes('beneficios tributarios (para vehículos livianos de uso particular, solo con factura hasta el 23'));
+});
+
 test('ronda 2: las fichas de vehículo dicen la condición de la fecha en la FAQ visible, en su JSON-LD y bajo el beneficio', () => {
   const f = leer('src/pages/vehiculos/[slug].astro');
   // C1 (auditoría final): el IVA con la fecha de la factura; la renta sin fecha propia (impuesto de periodo, art. 338).
   const IVA = 'Para los vehículos livianos de uso particular, la Ley de Rescate quita la Devolución de IVA a los facturados desde el 24 de diciembre de 2026: solo recibimos facturas emitidas hasta el 23 de diciembre de 2026.';
-  const RENTA = 'A esos vehículos, la Ley de Rescate (artículo 60) también les quita la deducción en renta: desde cuándo aplica a tu declaración, revísalo con tu contador.';
+  const RENTA = 'La Ley de Rescate (artículo 60) también quita la deducción en renta a los vehículos livianos de uso particular; como la renta es un impuesto de periodo, desde cuándo aplica a tu declaración lo revisas con tu contador.';
   const RENTA_SOLA = 'Para los vehículos livianos de uso particular, la Ley de Rescate (artículo 60) quita la deducción en renta: desde cuándo aplica a tu declaración, revísalo con tu contador.';
   const CONDICION = `${IVA} ${RENTA}`;
   assert.ok(f.includes(`const LA_LEY_Y_EL_IVA = '${IVA}';`));
@@ -374,6 +382,5 @@ test('C1, el control: los mutantes no pasan y la vigencia de la ley sí', () => 
   ]) assert.ok(rentaConFecha(t, 'x').length > 0, t);
   for (const t of [
     'La Ley de Rescate rige desde el 24 de diciembre de 2026: su artículo 60 quita la exclusión del IVA y la deducción en renta.',
-    'Solo recibimos facturas emitidas hasta el 23 de diciembre de 2026. A esos vehículos también les quita la deducción en renta: con tu contador.',
   ]) assert.deepEqual(rentaConFecha(t, 'x'), [], t);
 });
