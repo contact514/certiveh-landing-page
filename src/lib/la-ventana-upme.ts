@@ -7,12 +7,13 @@
  * ese corte. Con la ventana cerrada no hay cuenta: recibimos la solicitud y la radicamos cuando reabre, el 1 de febrero.
  *
  * 21-dic-2026 (Julian): CertiVeh vuelve a recibir solicitudes del certificado UPME (también el paquete) y las radica desde el 1 de
- * febrero de 2027. Por la Ley de Rescate (art. 60 del texto conciliado: los artículos 11 y 12 de la Ley 1715 no aplican a los
- * eléctricos o híbridos livianos de uso particular; rige desde su promulgación, art. 166), verificamos la fecha de la factura: por
- * precaución (Julian, 22-dic-2026), no se reciben las emitidas desde el día ANTERIOR a la promulgación. ⚠️ Ese día de margen va
- * escrito aquí; el portal lo lee de la base (`margen_dias`): si cambia, hay que cambiar estos textos. Nunca «antes del 1 de enero»
- * como regla de la ley: la frontera es la promulgación. Sin facturar (con la
- * cotización) no se reciben solicitudes por ahora.
+ * febrero de 2027. Por la Ley de Rescate (Ley 2646 de 2026, art. 60: los artículos 11 y 12 de la Ley 1715 no aplican a los
+ * eléctricos o híbridos livianos de uso particular; rige desde su promulgación, art. 166), verificamos la fecha de la factura. La ley
+ * se promulgó el 24-dic-2026 (Diario Oficial No. 53.733), así que (Julian, 30-dic-2026) solo se reciben facturas emitidas hasta el
+ * 23-dic-2026, inclusive: la del 24 en adelante, no. La regla del 22-dic-2026 (un día de más antes de la promulgación) se retiró. ⚠️ La fecha va escrita aquí y
+ * en los textos del sitio; el portal aplica la regla con sus propios datos: si cambia, hay que cambiar los dos lados. Nunca «antes
+ * del 1 de enero» como regla de la ley: la frontera es la promulgación. Sin facturar (con la cotización) no se reciben solicitudes
+ * por ahora.
  */
 
 // ⚠️ **Las fechas se cuentan en hora de Colombia, no en la del navegador.** Con `new Date(año, 11, 15)` un visitante en Madrid veía
@@ -41,4 +42,4 @@ export const ANIO_ANTES_DE_MONTAR = 2027;
 
 export const recibimos = (anio: number) =>
   `Recibimos tu solicitud del certificado UPME y la radicamos desde el 1 de febrero de ${anio}, cuando reabre la ventana de la UPME.`;
-export const LA_FACTURA = 'Verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la Ley de Rescate.';
+export const LA_FACTURA = 'Verificamos la fecha de la factura de tu vehículo: la Ley de Rescate rige desde el 24 de diciembre de 2026, así que solo recibimos facturas emitidas hasta el 23 de diciembre de 2026.';

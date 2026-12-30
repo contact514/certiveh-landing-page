@@ -1,5 +1,6 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
+import NotaDeLaLeyDeRescate from '../../app/components/NotaDeLaLeyDeRescate.astro';
 import { costoIvaBundled, tarifaVigente, textoDeLaRegla } from '../../lib/tipos-de-activo.ts';
 
 // Las tarifas de la gestión del IVA, de la tarifa vigente AL CONSTRUIR (ajuste de precios, lote 4): la frase de cada
@@ -14,7 +15,7 @@ const ejemploConIvaMiles = Math.round(costoIvaBundled(120_000_000, tarifa) * 1.1
   keywords="cómo recuperar IVA carro eléctrico Colombia, devolución IVA DIAN vehículo eléctrico paso a paso, requisitos devolución IVA auto eléctrico, solicitar devolución IVA vehículo híbrido, gestión devolución IVA DIAN 2026"
   isArticle={true}
   datePublished="2026-07-07"
-  dateModified="2026-12-23"
+  dateModified="2026-12-30"
 >
   <div class="blog-wrapper">
 
@@ -41,6 +42,8 @@ const ejemploConIvaMiles = Math.round(costoIvaBundled(120_000_000, tarifa) * 1.1
       </div>
 
       <div class="article-body">
+
+        <NotaDeLaLeyDeRescate />
 
         <p class="lead">Si compraste un vehículo eléctrico o híbrido en Colombia y el concesionario te facturó con IVA porque aún no tenías el certificado UPME, la ley te permite recuperar ese IVA del 5%: es un reembolso que solicitas después. Así funciona el proceso, paso a paso.</p>
 
@@ -191,7 +194,7 @@ const ejemploConIvaMiles = Math.round(costoIvaBundled(120_000_000, tarifa) * 1.1
         </div>
 
         <div class="article-cta">
-          <p><strong>¿Quieres recuperar el IVA de tu vehículo?</strong> Calcula con nuestra calculadora cuánto es tu Devolución de IVA (5% del valor del vehículo). Verificamos la fecha de la factura de tu vehículo: por precaución, no recibimos facturas emitidas desde el día anterior a la promulgación de la <a href="/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos">Ley de Rescate</a>.</p>
+          <p><strong>¿Quieres recuperar el IVA de tu vehículo?</strong> Calcula con nuestra calculadora cuánto es tu Devolución de IVA (5% del valor del vehículo). Verificamos la fecha de la factura de tu vehículo: la <a href="/blog/ley-de-rescate-aprobada-beneficios-carros-electricos-hibridos">Ley de Rescate</a> rige desde el 24 de diciembre de 2026, así que solo recibimos facturas emitidas hasta el 23 de diciembre de 2026.</p>
           <a href="https://portal.certiveh.co" target="_blank" rel="noopener noreferrer" class="cta-btn">Recuperar mi IVA →</a>
         </div>
 
