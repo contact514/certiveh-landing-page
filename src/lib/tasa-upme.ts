@@ -46,14 +46,14 @@ export interface UvtDeUnAnio {
 }
 
 /**
- * **La UVT de cada año. ÚNICO sitio donde se cambia.** Cuando la DIAN firme la de 2027: su cifra, `oficial: true` y la
+ * **La UVT de cada año. ÚNICO sitio donde se cambia.** Cuando la DIAN firme la del año siguiente: su cifra, `oficial: true` y la
  * resolución en `fuente` (y `scripts/copiar-la-tasa-upme.sh`). Con `oficial: true` la acepta también el formulario 010.
  * Si la cifra firmada difiere de la del proyecto, lo ya cobrado no cambia (se guardó con su UVT en `billing.tasa_upme`); la
  * diferencia con lo que pague CertiVeh al radicar la asume CertiVeh o se ajusta aparte (decisión de Julian si llega a pasar).
  */
 export const UVT_DE_LA_TASA_UPME: Readonly<Record<number, UvtDeUnAnio>> = {
   2026: { cop: 52_374, oficial: true, fuente: 'Res. DIAN 000238 del 15-dic-2025' },
-  2027: { cop: 55_673, oficial: false, fuente: 'Proyecto de resolución DIAN del 25-nov-2026 (comentarios hasta el 4-dic-2026)' },
+  2027: { cop: 55_673, oficial: true, fuente: 'Res. DIAN 000045 del 23-dic-2026 (Diario Oficial 53.733 del 24-dic-2026)' },
 };
 
 /**
